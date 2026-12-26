@@ -42,6 +42,9 @@ a { color: var(--red-dark); }
   justify-content: space-between;
   gap: 12px;
 }
+.site-nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 17px; }
+.site-nav a { font-size: 13px; font-weight: 650; text-decoration: none; }
+.site-nav a:hover { text-decoration: underline; }
 .brand { display: flex; align-items: center; gap: 11px; }
 .brand h1 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: .055em; }
 .brand-icon {
@@ -268,4 +271,38 @@ dialog h2 { margin: 0; font-size: 21px; }
 @media (pointer: coarse) {
   .task-actions button { min-height: 44px; }
   .item-label { min-height: 44px; }
+}
+
+.workspace-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(12px, 2.2vw, 28px); width: min(1150px, calc(100% - 32px)); margin: 14px auto 42px; align-items: start; }
+.workspace-shell .workspace { width: 100%; margin: 0; min-width: 0; container-type: inline-size; }
+.workspace-shell .clock-card { padding: clamp(14px, 4.6cqi, 31px); }
+.workspace-shell .timer { font-size: clamp(50px, 24cqi, 128px); }
+.import-panel { display: grid; gap: 8px; margin-top: 10px; }
+.import-url input { font-size: 16px; flex: 1 1 180px; }
+.file-drop, .source-attach { color: var(--red-dark); cursor: pointer; position: relative; }
+.file-drop { padding: 11px; min-height: 42px; border: 1px dashed #bba89c; border-radius: 9px; text-align: center; background: var(--paper); font-size: 13px; }
+.file-drop.dragging { background: var(--tint); }
+.file-drop:focus-within, .source-attach:focus-within { outline: 3px solid #b34d40; outline-offset: 3px; }
+.file-drop[aria-disabled="true"] { opacity: .55; }
+.source-view { width: min(760px, calc(100% - 24px)); padding: clamp(15px, 2.6vw, 24px); }
+.source-pane { position: sticky; display: block; top: 12px; width: 100%; max-width: none; max-height: calc(100dvh - 24px); overflow: auto; margin: 0; padding: clamp(13px, 2.4vw, 23px); border-radius: 16px; }
+.source-head { display: flex; align-items: start; justify-content: space-between; gap: 7px; }
+.source-head h2 { min-width: 0; overflow-wrap: anywhere; }
+.source-head button { flex: none; }
+.source-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0; }
+.source-actions a, .source-attach { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px; }
+.document-body { min-width: 0; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; }
+.document-body h3, .document-body h4, .document-body h5, .document-body h6 { color: var(--ink); margin: 14px 0 6px; }
+.document-body p { margin: 5px 0; }
+.document-body ul, .document-body ol { padding-inline-start: 23px; margin: 6px 0; }
+.document-body pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px; background: var(--paper); }
+.document-body canvas { display: block; max-width: 100%; height: auto; margin: 8px auto; border: 1px solid var(--line); background: white; }
+.pdf-navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.document-tasks { padding: 9px 0 0; margin-top: 9px; border-top: 1px solid var(--line); }
+.document-tasks h3 { font-size: 15px; margin: 0; }
+.suggested-tasks { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.suggested-tasks label { display: flex; align-items: start; gap: 5px; font-size: 14px; min-height: 26px; overflow-wrap: anywhere; }
+@media (max-width: 699px) {
+  .workspace-shell { grid-template-columns: minmax(0, 1fr); }
+  .source-pane { position: static; max-height: none; overflow: visible; scroll-margin-top: 12px; }
 }

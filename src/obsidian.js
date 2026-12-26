@@ -1,4 +1,4 @@
-const { ItemView, Plugin } = require("obsidian");
+const { ItemView, Plugin, requestUrl } = require("obsidian");
 const replayViewType = "replay-focus-clock";
 
 class ReplayFocusView extends ItemView {
@@ -16,7 +16,7 @@ class ReplayFocusView extends ItemView {
     root.className = "replay-surface replay-plugin";
     this.contentEl.classList.add("replay-obsidian-content");
     this.contentEl.replaceChildren(root);
-    this.unmountReplay = mountReplayView(root, this.plugin.session);
+    this.unmountReplay = mountReplayView(root, this.plugin.session, { documents: this.plugin.documents });
   }
 
   async onClose() {
@@ -39,6 +39,11 @@ module.exports = class ReplayFocusClockPlugin extends Plugin {
       writes = writes.catch(() => {}).then(() => this.saveData(data));
       return writes;
     }, loadFailed);
+    const directory = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
+    this.documents = {
+      attachments: vaultAttachments(this.app.vault.adapter, directory),
+      fetchUrl: address => ReplayNetwork.obsidian(address, requestUrl),
+    };
     this.registerView(replayViewType, leaf => new ReplayFocusView(leaf, this));
     this.addRibbonIcon("timer", "打开重放专注钟", () => this.openClock());
     this.addCommand({ id: "open-clock", name: "打开专注钟", callback: () => this.openClock() });

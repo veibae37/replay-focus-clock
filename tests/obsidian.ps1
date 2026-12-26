@@ -13,7 +13,9 @@ $replayUtf8 = [Text.UTF8Encoding]::new($false)
 } | ConvertTo-Json -Depth 5 -Compress), $replayUtf8)
 [IO.File]::WriteAllText((Join-Path $replayVaultConfig 'community-plugins.json'), '["replay-focus-clock"]', $replayUtf8)
 [IO.File]::WriteAllText((Join-Path $replayVault 'Demo.md'), '# Replay Focus Clock', $replayUtf8)
-Expand-Archive -LiteralPath 'dist/replay-focus-clock-0.2.0.zip' -DestinationPath $replayPlugin
+$replayVersion = (Get-Content -LiteralPath 'manifest.json' -Raw -Encoding UTF8 | ConvertFrom-Json).version
+Expand-Archive -LiteralPath ('dist/replay-focus-clock-' + $replayVersion + '.zip') -DestinationPath $replayPlugin
+$replaySite = Start-Process -FilePath 'python.exe' -ArgumentList @('tests/fixture-server.py') -WindowStyle Hidden -PassThru
 $replayExe = Join-Path $env:LOCALAPPDATA 'Programs/Obsidian/Obsidian.exe'
 $replayApp = Start-Process -FilePath $replayExe -ArgumentList @(
     '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
@@ -24,4 +26,5 @@ try {
     exit $LASTEXITCODE
 } finally {
     if (!$replayApp.HasExited) { Stop-Process -Id $replayApp.Id -ErrorAction SilentlyContinue }
+    if (!$replaySite.HasExited) { Stop-Process -Id $replaySite.Id -ErrorAction SilentlyContinue }
 }

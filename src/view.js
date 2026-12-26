@@ -1,4 +1,4 @@
-function mountReplayView(root, session, { web = false, styles = "" } = {}) {
+function mountReplayView(root, session, { web = false, styles = "", documents } = {}) {
   const doc = root.ownerDocument;
   const win = doc.defaultView;
   const views = new Set();
@@ -141,7 +141,7 @@ function mountReplayView(root, session, { web = false, styles = "" } = {}) {
     }
     if (web) doc.title = clock.phase === "idle" ? "重放专注钟" : `${digits} · ${labels[clock.phase]} · 重放专注钟`;
     renderSound(state, soundStatus);
-    renderTasks(state.tasks, now);
+    tasksView.render(state.tasks, now);
   }
 
   function repaint() {
@@ -237,7 +237,7 @@ function mountReplayView(root, session, { web = false, styles = "" } = {}) {
 
   const main = mountClock(root);
   const renderSound = mountSound(main.card);
-  const renderTasks = mountReplayTasks(root, session, clone);
+  const tasksView = mountReplayTasks(root, session, clone, documents, web);
   const unsubscribe = session.subscribe({
     render,
     visible: () => (root.isConnected && doc.visibilityState === "visible")
@@ -247,6 +247,7 @@ function mountReplayView(root, session, { web = false, styles = "" } = {}) {
   return () => {
     disposed = true;
     unsubscribe();
+    tasksView.dispose();
     pip?.close();
     inline?.remove();
     root.removeEventListener("pointerdown", session.unlock);

@@ -29,7 +29,8 @@ const ReplayTasks = (() => {
         const text = title(row?.text);
         if (!text || typeof row.id !== "string" || !row.id || used.has(row.id)) return [];
         used.add(row.id);
-        return [{ id: row.id, text, done: row.done === true, ...(plan ? { due: dateValue(row.due) } : {}) }];
+        const source = plan ? ReplaySource.restore(row.source) : null;
+        return [{ id: row.id, text, done: row.done === true, ...(plan ? { due: dateValue(row.due) } : {}), ...(source ? { source } : {}) }];
       });
     };
     const days = Object.fromEntries(Object.entries(saved?.days ?? {}).flatMap(([key, rows]) =>
@@ -47,6 +48,23 @@ const ReplayTasks = (() => {
       const plan = state.plans.find(row => row.id === id);
       if (!plan) return state;
       updated = [...rows, { id: makeId(), text: plan.text, done: false }];
+    } else if (action.endsWith("-from-document")) {
+      if (!Array.isArray(payload.items)) return state;
+      const key = value => value.normalize("NFKC").replace(/\s+/g, " ").toLowerCase();
+      const seen = new Set(rows.map(row => key(row.text)));
+      const accepted = [];
+      for (const row of payload.items) {
+        const label = title(row?.text);
+        if (!label || seen.has(key(label))) continue;
+        seen.add(key(label));
+        accepted.push({ id: makeId(), text: label, done: row.done === true, ...(isPlan ? { due: "" } : {}) });
+      }
+      if (!accepted.length) return state;
+      updated = [...rows, ...accepted];
+    } else if (action === "plan-import") {
+      const source = ReplaySource.restore(payload.source);
+      if (!source || !title(text) || typeof id !== "string" || rows.some(row => row.id === id)) return state;
+      updated = [...rows, { id, text: title(text), done: false, due: "", source }];
     } else if (action.endsWith("-add")) {
       if (!title(text)) return state;
       updated = [...rows, { id: makeId(), text: title(text), done: false, ...(isPlan ? { due: dateValue(due) } : {}) }];
@@ -54,7 +72,11 @@ const ReplayTasks = (() => {
       if (!isPlan && payload.day !== day) return state;
       const existing = rows.find(row => row.id === id);
       if (!existing) return state;
-      if (action === "task-delete") updated = rows.filter(row => row.id !== id);
+      if (action.endsWith("-delete")) updated = rows.filter(row => row.id !== id);
+      if (action === "plan-attach") {
+        const source = ReplaySource.restore(payload.source);
+        if (source) updated = rows.map(row => row === existing ? { ...row, source } : row);
+      }
       if (action.endsWith("-toggle")) updated = rows.map(row => row === existing ? { ...row, done: !row.done } : row);
       if (action.endsWith("-edit") && title(text)) {
         updated = rows.map(row => row === existing ? { ...row, text: title(text), ...(isPlan ? { due: dateValue(due) } : {}) } : row);

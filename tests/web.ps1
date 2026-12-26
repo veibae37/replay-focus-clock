@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $replayProfile = Join-Path (Get-Location).Path ('.build-cache/chrome-' + [Guid]::NewGuid().ToString('N'))
-$replaySite = Start-Process -FilePath 'python.exe' -ArgumentList @('-m','http.server','8766','--bind','127.0.0.1','--directory','dist/web') -WindowStyle Hidden -PassThru
+$replaySite = Start-Process -FilePath 'python.exe' -ArgumentList @('tests/fixture-server.py') -WindowStyle Hidden -PassThru
 $replayChrome = Start-Process -FilePath 'C:\Program Files\Google\Chrome\Application\chrome.exe' -ArgumentList @(
     '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
     ('--user-data-dir="{0}"' -f $replayProfile), '--disable-background-networking', '--no-first-run',

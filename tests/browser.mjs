@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { attach, connect, sleep, wait, watchAudio } from "./cdp.mjs";
+import { verifyWebImports } from "./imports.mjs";
 
 const browser = await connect(process.argv[2]);
 const site = process.argv[3];
@@ -25,8 +26,8 @@ const phase = (page, expected) => wait(() => page.js(`document.querySelector("#m
 
 try {
   console.log((await browser.send("Browser.getVersion")).product);
-  const redirect = await fetch(site.slice(0, -1), { redirect: "manual" });
-  assert.ok(redirect.status >= 300 && redirect.status < 400);
+  const direct = await open(site.slice(0, -1));
+  assert.equal(await direct.getText(".timer span"), "90:00");
   assert.equal((await fetch(site + "assets/audio.js")).status, 200);
   const page = await open(site);
   assert.equal(await page.getText(".timer span"), "90:00");
@@ -193,6 +194,7 @@ try {
   assert.equal(await ready(legacy), "66:00");
   assert.equal(await legacy.js("document.querySelector('.switch').getAttribute('aria-checked')"), "true");
   console.log("初版 Web 保存格式迁移通过");
+  await verifyWebImports(await open(site));
 } finally {
   await browser.send("Browser.close").catch(() => {});
   browser.close();

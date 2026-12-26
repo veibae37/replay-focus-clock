@@ -52,6 +52,9 @@
   justify-content: space-between;
   gap: 12px;
 }
+.replay-surface .site-nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 17px; }
+.replay-surface .site-nav a { font-size: 13px; font-weight: 650; text-decoration: none; }
+.replay-surface .site-nav a:hover { text-decoration: underline; }
 .replay-surface .brand { display: flex; align-items: center; gap: 11px; }
 .replay-surface .brand h1 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: .055em; }
 .replay-surface .brand-icon {
@@ -279,17 +282,58 @@
   .replay-surface .task-actions button { min-height: 44px; }
   .replay-surface .item-label { min-height: 44px; }
 }
+
+.replay-surface .workspace-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(12px, 2.2vw, 28px); width: min(1150px, calc(100% - 32px)); margin: 14px auto 42px; align-items: start; }
+.replay-surface .workspace-shell .workspace { width: 100%; margin: 0; min-width: 0; container-type: inline-size; }
+.replay-surface .workspace-shell .clock-card { padding: clamp(14px, 4.6cqi, 31px); }
+.replay-surface .workspace-shell .timer { font-size: clamp(50px, 24cqi, 128px); }
+.replay-surface .import-panel { display: grid; gap: 8px; margin-top: 10px; }
+.replay-surface .import-url input { font-size: 16px; flex: 1 1 180px; }
+.replay-surface .file-drop, .replay-surface .source-attach { color: var(--red-dark); cursor: pointer; position: relative; }
+.replay-surface .file-drop { padding: 11px; min-height: 42px; border: 1px dashed #bba89c; border-radius: 9px; text-align: center; background: var(--paper); font-size: 13px; }
+.replay-surface .file-drop.dragging { background: var(--tint); }
+.replay-surface .file-drop:focus-within, .replay-surface .source-attach:focus-within { outline: 3px solid #b34d40; outline-offset: 3px; }
+.replay-surface .file-drop[aria-disabled="true"] { opacity: .55; }
+.replay-surface .source-view { width: min(760px, calc(100% - 24px)); padding: clamp(15px, 2.6vw, 24px); }
+.replay-surface .source-pane { position: sticky; display: block; top: 12px; width: 100%; max-width: none; max-height: calc(100dvh - 24px); overflow: auto; margin: 0; padding: clamp(13px, 2.4vw, 23px); border-radius: 16px; }
+.replay-surface .source-head { display: flex; align-items: start; justify-content: space-between; gap: 7px; }
+.replay-surface .source-head h2 { min-width: 0; overflow-wrap: anywhere; }
+.replay-surface .source-head button { flex: none; }
+.replay-surface .source-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0; }
+.replay-surface .source-actions a, .replay-surface .source-attach { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px; }
+.replay-surface .document-body { min-width: 0; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; }
+.replay-surface .document-body h3, .replay-surface .document-body h4, .replay-surface .document-body h5, .replay-surface .document-body h6 { color: var(--ink); margin: 14px 0 6px; }
+.replay-surface .document-body p { margin: 5px 0; }
+.replay-surface .document-body ul, .replay-surface .document-body ol { padding-inline-start: 23px; margin: 6px 0; }
+.replay-surface .document-body pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px; background: var(--paper); }
+.replay-surface .document-body canvas { display: block; max-width: 100%; height: auto; margin: 8px auto; border: 1px solid var(--line); background: white; }
+.replay-surface .pdf-navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.replay-surface .document-tasks { padding: 9px 0 0; margin-top: 9px; border-top: 1px solid var(--line); }
+.replay-surface .document-tasks h3 { font-size: 15px; margin: 0; }
+.replay-surface .suggested-tasks { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.replay-surface .suggested-tasks label { display: flex; align-items: start; gap: 5px; font-size: 14px; min-height: 26px; overflow-wrap: anywhere; }
+@media (max-width: 699px) {
+  .replay-surface .workspace-shell { grid-template-columns: minmax(0, 1fr); }
+  .replay-surface .source-pane { position: static; max-height: none; overflow: visible; scroll-margin-top: 12px; }
+}
   </style>
 </head>
 <body class="replay-page replay-surface">
   <header class="site-header">
     <div class="brand"><span class="brand-icon" aria-hidden="true"></span><h1>重放专注钟</h1></div>
+    <nav class="site-nav" aria-label="项目链接">
+      <a href="https://github.com/veibae37/replay-focus-clock" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/veibae37/replay-focus-clock/releases/latest" target="_blank" rel="noopener noreferrer">Obsidian 插件</a>
+    </nav>
   </header>
-  <main class="workspace" id="main-view"></main>
+  <div class="workspace-shell">
+    <main class="workspace" id="main-view"></main>
+  </div>
   <noscript>请在浏览器中启用 JavaScript 以使用计时。</noscript>
+  <script>if (location.pathname.endsWith("/clock")) {const base=document.createElement("base");base.href=location.pathname+"/";document.head.append(base);}</script>
   <script src="./assets/audio.js"></script>
   <script>
-const ReplayTemplates = "<template id=\"clock-template\">\n  <section class=\"clock-card\" aria-label=\"专注计时器\">\n    <div class=\"card-header\">\n      <span class=\"phase\" role=\"status\"></span>\n      <button class=\"float-button\" type=\"button\" aria-expanded=\"false\">悬浮</button>\n    </div>\n    <div class=\"timer-area\">\n      <button class=\"timer\" type=\"button\" aria-label=\"编辑计时设置\" aria-haspopup=\"dialog\"><span role=\"timer\"></span></button>\n      <p class=\"edit-hint\">点击倒计时调整设置</p>\n    </div>\n    <progress class=\"progress\" max=\"1\" value=\"0\" aria-label=\"当前阶段进度\"></progress>\n    <div class=\"actions\">\n      <button class=\"primary toggle\" type=\"button\">开始专注</button>\n      <button class=\"reset\" type=\"button\">重置</button>\n      <button class=\"skip-active\" type=\"button\" hidden>跳过微休</button>\n    </div>\n    <div class=\"pending\" hidden>\n      <span role=\"status\">可以微休了</span>\n      <button class=\"accept\" type=\"button\">开始微休</button>\n      <button class=\"skip-pending\" type=\"button\">跳过</button>\n    </div>\n  </section>\n  <section class=\"mode-row\" aria-label=\"计时模式\">\n    <div>\n      <strong>连续模式</strong>\n      <p>随机提醒只做标记，微休和长休由你确认开始。</p>\n    </div>\n    <button class=\"switch\" type=\"button\" role=\"switch\" aria-label=\"连续模式\" aria-checked=\"false\"></button>\n  </section>\n  <p class=\"details summary\"></p>\n  <p class=\"details storage-note\" role=\"status\" hidden>暂时未能保存数据。</p>\n</template>\n<template id=\"sound-template\">\n  <section class=\"sound-panel\" aria-label=\"提示音\">\n    <div class=\"sound-row\">\n      <label>提示音 <select class=\"cue-select\"></select></label>\n      <button class=\"preview-cue\" type=\"button\">试听</button>\n      <button class=\"mute-cue\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\">静音</button>\n    </div>\n    <p class=\"cue-status\" role=\"status\" hidden></p>\n  </section>\n</template>\n<template id=\"float-header-template\">\n  <div class=\"float-header\">\n    <strong class=\"float-label\"></strong>\n    <div class=\"float-tools\">\n      <button class=\"float-sound\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\"></button>\n      <button class=\"collapse\" type=\"button\">收起</button>\n    </div>\n  </div>\n</template>\n<template id=\"settings-template\">\n  <dialog aria-label=\"计时设置\">\n    <form novalidate>\n      <h2>计时设置</h2>\n      <p class=\"dialog-note\">学习段包含微休，最后 10 分钟保留给专注。短学习段会缩短保护时间。计时中保存的设置从下一轮生效。</p>\n      <div class=\"form-grid\">\n        <label>学习段（分钟）<input type=\"number\" name=\"focus\" required autofocus></label>\n        <label>长休（分钟）<input type=\"number\" name=\"long\" required></label>\n        <label>随机间隔下界（分钟）<input type=\"number\" name=\"min\" required></label>\n        <label>随机间隔上界（分钟）<input type=\"number\" name=\"max\" required></label>\n        <label>微休（秒）<input type=\"number\" name=\"micro\" required></label>\n      </div>\n      <p class=\"error\" role=\"alert\" hidden></p>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n<template id=\"tasks-template\">\n  <section class=\"work-card\" aria-label=\"今日任务\">\n    <div class=\"work-head\">\n      <h2>今日任务</h2>\n      <select class=\"task-date\" aria-label=\"查看近 7 天\"></select>\n    </div>\n    <form class=\"new-task work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新任务\" placeholder=\"写下要做的事\" maxlength=\"180\" required>\n      <button class=\"primary\" type=\"submit\">添加任务</button>\n    </form>\n    <ul class=\"task-list work-list\"></ul>\n    <p class=\"task-empty work-empty\">今天还没有任务。</p>\n    <p class=\"task-status sr-only\" role=\"status\"></p>\n  </section>\n  <section class=\"work-card\" aria-label=\"长期计划\">\n    <div class=\"work-head\"><h2>长期计划</h2></div>\n    <form class=\"new-plan work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新计划\" placeholder=\"写下长期计划\" maxlength=\"180\" required>\n      <label class=\"due-label\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <button class=\"primary\" type=\"submit\">添加计划</button>\n    </form>\n    <ul class=\"plan-list work-list\"></ul>\n    <p class=\"plan-empty work-empty\">还没有长期计划。</p>\n  </section>\n  <dialog class=\"work-edit\" aria-label=\"编辑\">\n    <form class=\"work-edit-form\">\n      <h2></h2>\n      <label>内容 <input type=\"text\" name=\"text\" maxlength=\"180\" required autofocus></label>\n      <label class=\"edit-due\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n";
+const ReplayTemplates = "<template id=\"clock-template\">\n  <section class=\"clock-card\" aria-label=\"专注计时器\">\n    <div class=\"card-header\">\n      <span class=\"phase\" role=\"status\"></span>\n      <button class=\"float-button\" type=\"button\" aria-expanded=\"false\">悬浮</button>\n    </div>\n    <div class=\"timer-area\">\n      <button class=\"timer\" type=\"button\" aria-label=\"编辑计时设置\" aria-haspopup=\"dialog\"><span role=\"timer\"></span></button>\n      <p class=\"edit-hint\">点击倒计时调整设置</p>\n    </div>\n    <progress class=\"progress\" max=\"1\" value=\"0\" aria-label=\"当前阶段进度\"></progress>\n    <div class=\"actions\">\n      <button class=\"primary toggle\" type=\"button\">开始专注</button>\n      <button class=\"reset\" type=\"button\">重置</button>\n      <button class=\"skip-active\" type=\"button\" hidden>跳过微休</button>\n    </div>\n    <div class=\"pending\" hidden>\n      <span role=\"status\">可以微休了</span>\n      <button class=\"accept\" type=\"button\">开始微休</button>\n      <button class=\"skip-pending\" type=\"button\">跳过</button>\n    </div>\n  </section>\n  <section class=\"mode-row\" aria-label=\"计时模式\">\n    <div>\n      <strong>连续模式</strong>\n      <p>随机提醒只做标记，微休和长休由你确认开始。</p>\n    </div>\n    <button class=\"switch\" type=\"button\" role=\"switch\" aria-label=\"连续模式\" aria-checked=\"false\"></button>\n  </section>\n  <p class=\"details summary\"></p>\n  <p class=\"details storage-note\" role=\"status\" hidden>暂时未能保存数据。</p>\n</template>\n<template id=\"sound-template\">\n  <section class=\"sound-panel\" aria-label=\"提示音\">\n    <div class=\"sound-row\">\n      <label>提示音 <select class=\"cue-select\"></select></label>\n      <button class=\"preview-cue\" type=\"button\">试听</button>\n      <button class=\"mute-cue\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\">静音</button>\n    </div>\n    <p class=\"cue-status\" role=\"status\" hidden></p>\n  </section>\n</template>\n<template id=\"float-header-template\">\n  <div class=\"float-header\">\n    <strong class=\"float-label\"></strong>\n    <div class=\"float-tools\">\n      <button class=\"float-sound\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\"></button>\n      <button class=\"collapse\" type=\"button\">收起</button>\n    </div>\n  </div>\n</template>\n<template id=\"settings-template\">\n  <dialog aria-label=\"计时设置\">\n    <form novalidate>\n      <h2>计时设置</h2>\n      <p class=\"dialog-note\">学习段包含微休，最后 10 分钟保留给专注。短学习段会缩短保护时间。计时中保存的设置从下一轮生效。</p>\n      <div class=\"form-grid\">\n        <label>学习段（分钟）<input type=\"number\" name=\"focus\" required autofocus></label>\n        <label>长休（分钟）<input type=\"number\" name=\"long\" required></label>\n        <label>随机间隔下界（分钟）<input type=\"number\" name=\"min\" required></label>\n        <label>随机间隔上界（分钟）<input type=\"number\" name=\"max\" required></label>\n        <label>微休（秒）<input type=\"number\" name=\"micro\" required></label>\n      </div>\n      <p class=\"error\" role=\"alert\" hidden></p>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n<template id=\"tasks-template\">\n  <section class=\"work-card\" aria-label=\"今日任务\">\n    <div class=\"work-head\">\n      <h2>今日任务</h2>\n      <select class=\"task-date\" aria-label=\"查看近 7 天\"></select>\n    </div>\n    <form class=\"new-task work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新任务\" placeholder=\"写下要做的事\" maxlength=\"180\" required>\n      <button class=\"primary\" type=\"submit\">添加任务</button>\n    </form>\n    <ul class=\"task-list work-list\"></ul>\n    <p class=\"task-empty work-empty\">今天还没有任务。</p>\n    <p class=\"task-status sr-only\" role=\"status\"></p>\n  </section>\n  <section class=\"work-card\" aria-label=\"长期计划\">\n    <div class=\"work-head\"><h2>长期计划</h2></div>\n    <form class=\"new-plan work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新计划\" placeholder=\"写下长期计划\" maxlength=\"180\" required>\n      <label class=\"due-label\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <button class=\"primary\" type=\"submit\">添加计划</button>\n    </form>\n    <div class=\"import-panel\">\n      <form class=\"import-url work-form\">\n        <input type=\"url\" name=\"url\" aria-label=\"来源链接\" placeholder=\"粘贴 HTTP 或 HTTPS 链接\" required>\n        <button type=\"submit\" name=\"mode\" value=\"import\">导入链接</button>\n        <button type=\"submit\" name=\"mode\" value=\"save\">仅保存链接</button>\n      </form>\n      <label class=\"file-drop\">选择或拖入 DOCX、PDF、Markdown\n        <input class=\"import-file sr-only\" type=\"file\" accept=\".docx,.pdf,.md,.markdown\">\n      </label>\n      <p class=\"import-message work-empty\" role=\"status\" hidden></p>\n    </div>\n    <ul class=\"plan-list work-list\"></ul>\n    <p class=\"plan-empty work-empty\">还没有长期计划。</p>\n  </section>\n  <dialog class=\"work-edit\" aria-label=\"编辑\">\n    <form class=\"work-edit-form\">\n      <h2></h2>\n      <label>内容 <input type=\"text\" name=\"text\" maxlength=\"180\" required autofocus></label>\n      <label class=\"edit-due\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n  <dialog class=\"source-view\" aria-label=\"计划资料\">\n    <div class=\"source-head\">\n      <h2 class=\"source-title\"></h2>\n      <button class=\"source-close\" type=\"button\">关闭</button>\n    </div>\n    <p class=\"source-empty work-empty\" hidden>导入资料后，可从长期计划点「查看资料」。</p>\n    <p class=\"source-notice work-empty\" role=\"status\" hidden></p>\n    <div class=\"source-actions source-links\">\n      <a class=\"source-link\" target=\"_blank\" rel=\"noopener noreferrer\" hidden>打开来源</a>\n      <a class=\"source-file\" hidden>保存原文件</a>\n      <label class=\"source-attach\" hidden><span class=\"source-attach-label\">添加本机附件</span>\n        <input class=\"source-replace sr-only\" type=\"file\" accept=\".docx,.pdf,.md,.markdown\">\n      </label>\n      <button class=\"source-raw\" type=\"button\" hidden>查看原文</button>\n    </div>\n    <div class=\"document-body\"></div>\n    <section class=\"document-tasks\" aria-label=\"文档中的任务\" hidden>\n      <h3>文档中的任务</h3>\n      <p class=\"work-empty\">勾选要加入的项目，已存在的项目会跳过。</p>\n      <div class=\"suggested-tasks\"></div>\n      <div class=\"source-actions\">\n        <button class=\"import-to-today\" type=\"button\">加入今日任务</button>\n        <button class=\"import-to-plans\" type=\"button\">加入长期计划</button>\n      </div>\n      <p class=\"suggestion-status work-empty\" role=\"status\"></p>\n    </section>\n  </dialog>\n</template>\n";
 // 独立计时逻辑。时间戳和随机数由调用方传入，不依赖 DOM、音频或存储。
 const ReplayClock = (() => {
   const minute = 60000;
@@ -443,6 +487,42 @@ const ReplayClock = (() => {
   return { fields, validate, restore, advance, act, display };
 })();
 
+const ReplaySource = (() => {
+  const maxFile = 20 * 1024 * 1024;
+  const maxText = 2 * 1024 * 1024;
+  const kinds = { md: "text/plain;charset=utf-8", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf: "application/pdf", html: "text/plain;charset=utf-8" };
+
+  function url(value) {
+    if (typeof value !== "string" || value.length > 4096) return "";
+    try {
+      const address = new URL(value.trim());
+      if ((address.protocol === "http:" || address.protocol === "https:") && !address.username && !address.password) return address.href;
+    } catch { /* 仅接受完整的 HTTP(S) 地址。 */ }
+    return "";
+  }
+
+  function fileName(value) {
+    return typeof value === "string" ? value.replace(/[\\/\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, "_").trim().slice(0, 180) : "";
+  }
+
+  function validId(value) {
+    return typeof value === "string" && /^[a-z0-9-]{8,100}$/i.test(value);
+  }
+
+  function restore(value) {
+    if (!value || typeof value !== "object") return null;
+    const address = url(value.url);
+    const stored = value.attachment;
+    const attachment = stored && validId(stored.id) && Object.hasOwn(kinds, stored.kind) && fileName(stored.name)
+      ? { id: stored.id, kind: stored.kind, name: fileName(stored.name) } : null;
+    if (!address && !attachment) return null;
+    const notice = address && typeof value.notice === "string" ? value.notice.trim().slice(0, 240) : "";
+    return { url: address, attachment, notice };
+  }
+
+  return { maxFile, maxText, kinds, url, fileName, validId, restore };
+})();
+
 const ReplayTasks = (() => {
   const textLimit = 180;
   const dateKey = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
@@ -474,7 +554,8 @@ const ReplayTasks = (() => {
         const text = title(row?.text);
         if (!text || typeof row.id !== "string" || !row.id || used.has(row.id)) return [];
         used.add(row.id);
-        return [{ id: row.id, text, done: row.done === true, ...(plan ? { due: dateValue(row.due) } : {}) }];
+        const source = plan ? ReplaySource.restore(row.source) : null;
+        return [{ id: row.id, text, done: row.done === true, ...(plan ? { due: dateValue(row.due) } : {}), ...(source ? { source } : {}) }];
       });
     };
     const days = Object.fromEntries(Object.entries(saved?.days ?? {}).flatMap(([key, rows]) =>
@@ -492,6 +573,23 @@ const ReplayTasks = (() => {
       const plan = state.plans.find(row => row.id === id);
       if (!plan) return state;
       updated = [...rows, { id: makeId(), text: plan.text, done: false }];
+    } else if (action.endsWith("-from-document")) {
+      if (!Array.isArray(payload.items)) return state;
+      const key = value => value.normalize("NFKC").replace(/\s+/g, " ").toLowerCase();
+      const seen = new Set(rows.map(row => key(row.text)));
+      const accepted = [];
+      for (const row of payload.items) {
+        const label = title(row?.text);
+        if (!label || seen.has(key(label))) continue;
+        seen.add(key(label));
+        accepted.push({ id: makeId(), text: label, done: row.done === true, ...(isPlan ? { due: "" } : {}) });
+      }
+      if (!accepted.length) return state;
+      updated = [...rows, ...accepted];
+    } else if (action === "plan-import") {
+      const source = ReplaySource.restore(payload.source);
+      if (!source || !title(text) || typeof id !== "string" || rows.some(row => row.id === id)) return state;
+      updated = [...rows, { id, text: title(text), done: false, due: "", source }];
     } else if (action.endsWith("-add")) {
       if (!title(text)) return state;
       updated = [...rows, { id: makeId(), text: title(text), done: false, ...(isPlan ? { due: dateValue(due) } : {}) }];
@@ -499,7 +597,11 @@ const ReplayTasks = (() => {
       if (!isPlan && payload.day !== day) return state;
       const existing = rows.find(row => row.id === id);
       if (!existing) return state;
-      if (action === "task-delete") updated = rows.filter(row => row.id !== id);
+      if (action.endsWith("-delete")) updated = rows.filter(row => row.id !== id);
+      if (action === "plan-attach") {
+        const source = ReplaySource.restore(payload.source);
+        if (source) updated = rows.map(row => row === existing ? { ...row, source } : row);
+      }
       if (action.endsWith("-toggle")) updated = rows.map(row => row === existing ? { ...row, done: !row.done } : row);
       if (action.endsWith("-edit") && title(text)) {
         updated = rows.map(row => row === existing ? { ...row, text: title(text), ...(isPlan ? { due: dateValue(due) } : {}) } : row);
@@ -632,6 +734,7 @@ function createReplaySession(win, saved, save, loadFailed = false) {
   let audioRequest = 0;
   let saveVersion = 0;
   let idSuffix = 0;
+  let pendingSave = Promise.resolve(!loadFailed);
   let disposed = false;
 
   function notify(now = Date.now()) {
@@ -650,10 +753,14 @@ function createReplaySession(win, saved, save, loadFailed = false) {
     };
     try {
       const result = save(next);
-      if (result?.then) result.then(() => setFailed(false), () => setFailed(true));
-      else setFailed(false);
+      if (result?.then) pendingSave = Promise.resolve(result).then(() => { setFailed(false); return true; }, () => { setFailed(true); return false; });
+      else {
+        setFailed(false);
+        pendingSave = Promise.resolve(true);
+      }
     } catch {
       setFailed(true);
+      pendingSave = Promise.resolve(false);
     }
   }
 
@@ -711,9 +818,12 @@ function createReplaySession(win, saved, save, loadFailed = false) {
     notify();
   }
 
+  function makeId() {
+    return win.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}-${++idSuffix}`;
+  }
+
   function tasks(action, payload) {
     const now = Date.now();
-    const makeId = () => win.crypto?.randomUUID?.() ?? `${now}-${Math.random().toString(36).slice(2)}-${++idSuffix}`;
     const next = ReplayTasks.change(state.tasks, action, payload, now, makeId);
     if (next === state.tasks) {
       notify(now);
@@ -745,10 +855,716 @@ function createReplaySession(win, saved, save, loadFailed = false) {
     audio.close();
   }
 
-  return { timer, tasks, select, preview: () => play(true), unlock, subscribe, dispose, getState: () => state };
+  return { timer, tasks, select, preview: () => play(true), unlock, subscribe, dispose, makeId, saved: () => pendingSave, getState: () => state };
 }
 
-function mountReplayTasks(root, session, clone) {
+function webAttachments(win) {
+  let opening;
+  function database() {
+    if (!opening) {
+      opening = new Promise((resolve, reject) => {
+        const request = win.indexedDB.open("replay-focus-clock-attachments", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("documents");
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      opening.catch(() => { opening = null; });
+    }
+    return opening;
+  }
+  async function transact(mode, action) {
+    const db = await database();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("documents", mode);
+      const operation = action(tx.objectStore("documents"));
+      tx.oncomplete = () => resolve(operation.result);
+      tx.onabort = tx.onerror = () => reject(tx.error ?? operation.error);
+    });
+  }
+  return {
+    read: id => transact("readonly", store => store.get(id)),
+    write: (id, bytes) => transact("readwrite", store => store.put(bytes, id)),
+    remove: id => transact("readwrite", store => store.delete(id)),
+  };
+}
+
+function vaultAttachments(adapter, pluginDirectory) {
+  const directory = pluginDirectory + "/attachments";
+  function path(id) {
+    if (!ReplaySource.validId(id)) throw new Error("无效的附件记录。");
+    return directory + "/" + id;
+  }
+  let creating;
+  async function ensureDirectory() {
+    creating ??= (async () => {
+      if (!await adapter.exists(directory)) await adapter.mkdir(directory);
+    })();
+    try { await creating; } catch (error) { creating = null; throw error; }
+  }
+  return {
+    read: id => adapter.readBinary(path(id)),
+    write: async (id, bytes) => { await ensureDirectory(); await adapter.writeBinary(path(id), bytes); },
+    remove: async id => {
+      const managed = path(id);
+      if (await adapter.exists(managed)) await adapter.remove(managed);
+    },
+  };
+}
+
+const ReplayDocuments = (() => {
+  const decoder = new TextDecoder();
+  const text = value => value.replace(/\s+/g, " ").trim();
+  const tasks = lines => lines.map(taskLine).filter(Boolean);
+
+  class ImportError extends Error {}
+
+  function taskLine(line) {
+    const match = /^\s*(?:[-*+•]\s+|\d+[.)]\s+)?(?:\[([ xX])\]|([☐☑☒□✓✔]))\s*(.+)$/.exec(line);
+    return match && { text: text(match[3]), done: /[xX☑☒✓✔]/.test(match[1] ?? match[2]) };
+  }
+
+  function markdown(raw) {
+    const blocks = [];
+    let fence = null;
+    let title = "";
+    for (const line of raw.split(/\r?\n/).slice(0, 4000)) {
+      const marker = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
+      if (fence) {
+        if (marker?.[1][0] === fence[0] && marker[1].length >= fence.length) fence = null;
+        else if (blocks.length < 1200) blocks.push({ kind: "code", text: line });
+        continue;
+      }
+      if (marker) { fence = marker[1]; continue; }
+      if (!line.trim()) continue;
+      const heading = /^\s{0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/.exec(line);
+      if (heading && !title) title = heading[2];
+      const task = taskLine(line);
+      const item = /^\s*(?:([-*+])\s+|(\d+[.)])\s+)(.*)$/.exec(line);
+      if (blocks.length < 1200) {
+        if (heading) blocks.push({ kind: "heading", level: heading[1].length, text: heading[2] });
+        else if (task) blocks.push({ kind: "task", ...task });
+        else if (item) blocks.push({ kind: item[2] ? "ordered" : "list", text: item[3] });
+        else blocks.push({ kind: "paragraph", text: line });
+      }
+    }
+    return { blocks, title, raw };
+  }
+
+  function parseXml(input, doc) {
+    const raw = decoder.decode(input);
+    if (/<!\s*(?:DOCTYPE|ENTITY)/i.test(raw)) throw new ImportError("Word 文档含不支持的 XML 声明。");
+    const xml = new doc.defaultView.DOMParser().parseFromString(raw, "application/xml");
+    if (xml.getElementsByTagName("parsererror").length) throw new ImportError("Word 文档的 XML 损坏，无法读取。");
+    return xml;
+  }
+
+  function docx(bytes, doc) {
+    const files = new Set(["word/document.xml", "docProps/core.xml", "word/numbering.xml"]);
+    let entries;
+    try {
+      entries = ReplayImportLibs.unzipSync(new Uint8Array(bytes), {
+        filter: entry => files.has(entry.name) && entry.originalSize <= 6 * 1024 * 1024,
+      });
+    } catch {
+      throw new ImportError("DOCX 压缩包无效或损坏。");
+    }
+    if (!entries["word/document.xml"]) throw new ImportError("DOCX 没有可读取的正文，或正文过大。");
+    const xml = parseXml(entries["word/document.xml"], doc);
+    const namespace = xml.documentElement.namespaceURI;
+    const word = (node, name) => [...node.getElementsByTagNameNS(namespace, name)];
+    const attribute = (node, name) => node?.getAttributeNS(namespace, name) ?? node?.getAttribute("w:" + name);
+    const metadata = entries["docProps/core.xml"];
+    let title = metadata ? parseXml(metadata, doc).getElementsByTagNameNS("*", "title")[0]?.textContent ?? "" : "";
+    const blocks = [];
+    for (const paragraph of word(xml, "p").slice(0, 1200)) {
+      const line = text(word(paragraph, "t").map(node => node.textContent).join(""));
+      if (!line) continue;
+      const style = attribute(word(paragraph, "pStyle")[0], "val") ?? "";
+      const heading = /^(?:Title|Heading\s*([1-6]))$/i.exec(style);
+      let wrapper = paragraph.parentElement;
+      while (wrapper && wrapper.localName !== "sdt") wrapper = wrapper.parentElement;
+      const properties = wrapper && word(wrapper, "p")[0] === paragraph
+        ? [...wrapper.children].find(child => child.localName === "sdtPr") : null;
+      const box = paragraph.getElementsByTagNameNS("*", "checkbox")[0] ?? properties?.getElementsByTagNameNS("*", "checkbox")[0];
+      const marker = box?.getElementsByTagNameNS("*", "checked")[0];
+      const checked = marker?.getAttributeNS(marker.namespaceURI, "val") ?? marker?.getAttribute("w14:val");
+      const explicit = taskLine(line);
+      if (box || explicit) blocks.push({ kind: "task", text: explicit?.text ?? line, done: box ? /^(1|true|on)$/i.test(checked ?? "") : explicit.done });
+      else if (heading) {
+        title ||= line;
+        blocks.push({ kind: "heading", level: Number(heading[1] ?? 1), text: line });
+      } else blocks.push({ kind: word(paragraph, "numPr").length ? "list" : "paragraph", text: line });
+    }
+    return { title: text(title), blocks };
+  }
+
+  function html(raw) {
+    const tree = ReplayImportLibs.parseHtml(raw);
+    const children = node => node.childNodes ?? [];
+    const attribute = (node, name) => node.attrs?.find(item => item.name === name)?.value;
+    const ignored = new Set(["script", "style", "template", "iframe", "object", "embed", "svg", "noscript", "nav", "footer", "form"]);
+    function flatten(node) {
+      const pieces = [];
+      const stack = [node];
+      let length = 0;
+      while (stack.length && length < 24000) {
+        const child = stack.pop();
+        if (ignored.has(child.tagName)) continue;
+        if (child.value) { pieces.push(child.value); length += child.value.length; }
+        const descendants = children(child);
+        for (let index = descendants.length - 1; index >= 0; index--) stack.push(descendants[index]);
+      }
+      return pieces.join("").slice(0, 24000);
+    }
+    const all = [];
+    const queue = [tree];
+    while (queue.length && all.length < 24000) {
+      const node = queue.pop();
+      all.push(node);
+      for (let index = children(node).length - 1; index >= 0; index--) queue.push(children(node)[index]);
+    }
+    const body = all.find(node => node.tagName === "article" || node.tagName === "main") ?? all.find(node => node.tagName === "body") ?? tree;
+    const headingText = text(flatten(all.find(node => node.tagName === "title") ?? {}));
+    if (all.some(node => node.tagName === "input" && attribute(node, "type")?.toLowerCase() === "password")
+      && (text(flatten(body)).length < 500 || /log[ -]?in|sign[ -]?in|登录/i.test(headingText))) {
+      throw new ImportError("来源返回登录页面。可打开原链接，登录后下载文件再导入。");
+    }
+    const blocks = [];
+    const pending = [body];
+    while (pending.length && blocks.length < 1200) {
+      const node = pending.pop();
+      if (ignored.has(node.tagName)) continue;
+      const kind = /^h[1-6]$/.test(node.tagName) ? "heading" : node.tagName === "li" ? "list" : "paragraph";
+      if (kind !== "paragraph" || /^(p|blockquote|pre|dt|dd)$/.test(node.tagName)) {
+        const line = text(flatten(node));
+        if (line) blocks.push({ kind, text: line.slice(0, 4000), level: Number(node.tagName.slice(1)) });
+      } else {
+        for (let index = children(node).length - 1; index >= 0; index--) pending.push(children(node)[index]);
+      }
+    }
+    if (!blocks.length) {
+      const bodyText = text(flatten(body));
+      if (bodyText) blocks.push({ kind: "paragraph", text: bodyText.slice(0, 12000) });
+    }
+    if (!blocks.length) throw new ImportError("网页未提供可读取的正文。可打开来源或导入文件。");
+    return { title: headingText || blocks.find(block => block.kind === "heading")?.text || "", blocks };
+  }
+
+  function detectFile(name, bytes, mime = "", remote = false) {
+    const type = mime.toLowerCase().split(";")[0].trim();
+    const extension = /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase();
+    const header = decoder.decode(new Uint8Array(bytes, 0, Math.min(1024, bytes.byteLength)));
+    if (remote && (type === "text/html" || type === "application/xhtml+xml")) return "html";
+    if (extension === "doc" || type === "application/msword") throw new ImportError("旧版 .doc 不支持本地预览。请另存为 .docx 后导入。");
+    if (extension === "pdf" || type === "application/pdf" || (remote && header.includes("%PDF-"))) {
+      if (!header.includes("%PDF-")) throw new ImportError("文件内容不是有效的 PDF。");
+      return "pdf";
+    }
+    if (extension === "docx" || type === ReplaySource.kinds.docx) return "docx";
+    if (extension === "md" || extension === "markdown" || (remote && /^(text\/markdown|text\/plain)$/.test(type))) {
+      if (header.includes("\0")) throw new ImportError("Markdown 文件应使用 UTF-8 文本编码。");
+      return "md";
+    }
+    throw new ImportError(remote ? "来源没有返回支持的网页或文件。可打开原链接。" : "请选择 .docx、.pdf、.md 或 .markdown 文件。");
+  }
+
+  function checkSize(bytes, limit = ReplaySource.maxFile) {
+    if (!bytes || !bytes.byteLength) throw new ImportError("文件没有内容。");
+    if (bytes.byteLength > limit) throw new ImportError(limit === ReplaySource.maxText ? "正文超过 2 MB，无法预览。" : "文件超过 20 MB 的导入上限。");
+  }
+
+  function read(kind, bytes, doc) {
+    checkSize(bytes, kind === "md" || kind === "html" ? ReplaySource.maxText : ReplaySource.maxFile);
+    if (kind === "md") {
+      try { return markdown(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+      catch { throw new ImportError("无法按 UTF-8 读取 Markdown。请另存为 UTF-8 后重试。"); }
+    }
+    if (kind === "html") return html(decoder.decode(bytes));
+    if (kind === "docx") return docx(bytes, doc);
+    throw new ImportError("此文件没有文本预览。");
+  }
+
+  async function identify(kind, bytes, doc) {
+    checkSize(bytes);
+    if (kind !== "pdf") return read(kind, bytes, doc).title;
+    const loading = ReplayImportLibs.openPdf(bytes, doc);
+    try {
+      const document = await loading.promise;
+      const metadata = await document.getMetadata().catch(() => null);
+      return metadata?.info?.Title ?? "";
+    } catch (error) {
+      if (error.name === "PasswordException") return "";
+      throw new ImportError("无法读取 PDF，文件可能损坏。");
+    } finally {
+      await loading.close();
+    }
+  }
+
+  return { ImportError, tasks, read, identify, detectFile, checkSize };
+})();
+
+const ReplayNetwork = (() => {
+  const error = message => new ReplayDocuments.ImportError(message);
+
+  function status(response) {
+    if (response.status === 401 || response.status === 403) throw error("来源要求登录或拒绝访问，可打开链接后下载文件再导入。");
+    if (response.status < 200 || response.status >= 300) throw error(`来源返回 HTTP ${response.status}，已保留链接。`);
+    return response;
+  }
+
+  async function browser(address, win) {
+    const controller = new win.AbortController();
+    const timer = win.setTimeout(() => controller.abort(), 12000);
+    const limit = ReplaySource.maxFile;
+    try {
+      const response = status(await win.fetch(address, {
+        credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", signal: controller.signal,
+      }));
+      if (Number(response.headers.get("content-length")) > limit) throw error("来源文件超过 20 MB，已保留链接。");
+      const reader = response.body.getReader();
+      const chunks = [];
+      let total = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > limit) {
+          await reader.cancel();
+          throw error("来源文件超过 20 MB，已保留链接。");
+        }
+        chunks.push(value);
+      }
+      const bytes = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      return { bytes: bytes.buffer, mime: response.headers.get("content-type") ?? "", disposition: response.headers.get("content-disposition") ?? "" };
+    } catch (cause) {
+      if (cause instanceof ReplayDocuments.ImportError) throw cause;
+      if (controller.signal.aborted) throw error("读取来源超时，可打开来源或导入文件。");
+      throw error("浏览器无法读取来源，可能是跨域限制、网络故障或重定向。可打开链接后导入下载的文件。");
+    } finally { win.clearTimeout(timer); }
+  }
+
+  async function obsidian(address, requestUrl) {
+    let response;
+    try { response = await requestUrl({ url: address, method: "GET", throw: false }); }
+    catch { throw error("无法访问来源，可打开来源或导入文件。"); }
+    status(response);
+    if (response.arrayBuffer.byteLength > ReplaySource.maxFile) throw error("来源文件超过 20 MB，已保留链接。");
+    const headers = Object.fromEntries(Object.entries(response.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
+    return { bytes: response.arrayBuffer, mime: headers["content-type"] ?? "", disposition: headers["content-disposition"] ?? "" };
+  }
+
+  function name(address, disposition) {
+    const location = new URL(address);
+    const candidate = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposition)?.[1]
+      ?? /filename\s*=\s*(?:"([^"]+)"|([^;]+))/i.exec(disposition)?.slice(1).find(Boolean)
+      ?? location.pathname.split("/").filter(Boolean).at(-1) ?? location.hostname;
+    try { return ReplaySource.fileName(decodeURIComponent(candidate)); }
+    catch { return ReplaySource.fileName(candidate); }
+  }
+
+  return { browser, obsidian, name };
+})();
+
+function mountReplayImports(root, session, environment, showToday, web) {
+  const doc = root.ownerDocument;
+  const win = doc.defaultView;
+  const { attachments, fetchUrl } = environment;
+  const find = selector => root.querySelector(selector);
+  const form = find(".import-url");
+  const picker = find(".import-file");
+  const zone = find(".file-drop");
+  const message = find(".import-message");
+  const modal = find(".source-view");
+  const heading = find(".source-title");
+  const notice = find(".source-notice");
+  const link = find(".source-link");
+  const file = find(".source-file");
+  const attach = find(".source-attach");
+  const replace = find(".source-replace");
+  const rawToggle = find(".source-raw");
+  const body = find(".document-body");
+  const suggestions = find(".document-tasks");
+  const suggestionList = find(".suggested-tasks");
+  const suggestionStatus = find(".suggestion-status");
+  const empty = find(".source-empty");
+  const closeButton = find(".source-close");
+  const sourceActions = find(".source-links");
+  let busy = false;
+  let disposed = false;
+  let viewing;
+  let viewerSequence = 0;
+  let releasePdf;
+  let objectURL;
+  let selectedRows = [];
+
+  if (web) {
+    modal.classList.add("source-pane");
+    doc.querySelector(".workspace-shell").append(modal);
+    modal.show();
+    blankPane();
+  }
+
+  function el(tag, value = "") {
+    const element = doc.createElement(tag);
+    element.textContent = value;
+    return element;
+  }
+
+  function say(node, value) {
+    node.textContent = value;
+    node.hidden = !value;
+  }
+
+  function assetError(cause) {
+    if (cause?.name === "QuotaExceededError") return "本机储存空间不足，无法保存附件。";
+    return "无法保存本机附件。请检查浏览器存储权限或笔记库写入权限。";
+  }
+
+  function setBusy(value) {
+    busy = value;
+    for (const element of [...form.elements, picker, replace]) element.disabled = value;
+    zone.setAttribute("aria-disabled", String(value));
+  }
+
+  function label(title, filename) {
+    return typeof title === "string" && title.trim() ? title.trim() : filename.replace(/\.(?:docx|pdf|md|markdown|html?)$/i, "");
+  }
+
+  async function store(bytes, kind, filename) {
+    const id = session.makeId();
+    const type = kind === "html" ? "html" : kind === "md" ? "md" : kind;
+    const clean = ReplaySource.fileName(filename) || `导入资料.${type}`;
+    const name = new RegExp(`\\.${type}$`, "i").test(clean) || (type === "md" && /\.markdown$/i.test(clean)) ? clean : `${clean}.${type}`;
+    try { await attachments.write(id, bytes); }
+    catch (cause) { throw new ReplayDocuments.ImportError(assetError(cause)); }
+    return { id, kind, name };
+  }
+
+  async function removeAsset(asset) {
+    if (!asset) return;
+    try { await attachments.remove(asset.id); }
+    catch { say(message, "计划已更新，旧附件副本暂未清理。"); }
+  }
+
+  async function importFile(input, replaceId) {
+    if (busy || !input) return;
+    const status = replaceId ? notice : message;
+    setBusy(true);
+    say(status, "正在读取文件…");
+    try {
+      if (!input.size) throw new ReplayDocuments.ImportError("文件没有内容。");
+      if (input.size > ReplaySource.maxFile) throw new ReplayDocuments.ImportError("文件超过 20 MB 的导入上限。");
+      const bytes = await input.arrayBuffer();
+      const kind = ReplayDocuments.detectFile(input.name, bytes, input.type);
+      const title = await ReplayDocuments.identify(kind, bytes, doc);
+      if (disposed) return;
+      const attachment = await store(bytes, kind, input.name);
+      if (disposed) { await removeAsset(attachment); return; }
+      const plan = replaceId ? current(replaceId) : null;
+      if (replaceId && !plan) { await removeAsset(attachment); return; }
+      const source = { url: plan?.source?.url ?? "", attachment, notice: "" };
+      const id = plan?.id ?? session.makeId();
+      const action = plan ? "plan-attach" : "plan-import";
+      session.tasks(action, { id, text: label(title, attachment.name), source });
+      const saved = await session.saved();
+      if (saved) await removeAsset(plan?.source?.attachment);
+      say(message, saved ? (plan ? "已添加本机附件。" : "已导入长期计划。") : "资料已打开，计划记录暂时无法保存。");
+      if (!disposed && (!replaceId || (viewing === replaceId && modal.open))) await open(id);
+    } catch (cause) {
+      say(status, cause instanceof ReplayDocuments.ImportError ? cause.message : "无法读取文件，请重新选择本机文件。");
+    } finally { setBusy(false); }
+  }
+
+  function current(id) {
+    return session.getState().tasks.plans.find(row => row.id === id);
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (busy) return;
+    const input = form.elements.namedItem("url");
+    const address = ReplaySource.url(input.value);
+    if (!address) { say(message, "请输入完整的 HTTP 或 HTTPS 链接。"); return; }
+    setBusy(true);
+    const source = { url: address, attachment: null, notice: "" };
+    let title = new URL(address).hostname;
+    try {
+      if (event.submitter?.value === "import") {
+        say(message, "正在读取来源…");
+        const { bytes, mime, disposition } = await fetchUrl(address, win);
+        const filename = ReplayNetwork.name(address, disposition);
+        const kind = ReplayDocuments.detectFile(filename, bytes, mime, true);
+        title = label(await ReplayDocuments.identify(kind, bytes, doc), filename) || title;
+        if (!disposed) source.attachment = await store(bytes, kind, filename);
+      }
+    } catch (cause) {
+      source.notice = cause instanceof ReplayDocuments.ImportError ? cause.message : "无法读取来源，可打开链接或导入本机文件。";
+    }
+    try {
+      if (disposed) { await removeAsset(source.attachment); return; }
+      const id = session.makeId();
+      session.tasks("plan-import", { id, text: title, source });
+      const saved = await session.saved();
+      form.reset();
+      say(message, saved ? (source.attachment ? "已导入长期计划。" : "已保存来源链接。") : "来源已打开，计划记录暂时无法保存。");
+      await open(id);
+    } finally { setBusy(false); }
+  });
+
+  picker.addEventListener("change", () => { const first = picker.files[0]; picker.value = ""; importFile(first); });
+  replace.addEventListener("change", () => { const first = replace.files[0]; replace.value = ""; importFile(first, viewing); });
+  zone.addEventListener("dragover", event => {
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = busy ? "none" : "copy";
+    zone.classList.toggle("dragging", !busy);
+  });
+  zone.addEventListener("dragleave", () => zone.classList.remove("dragging"));
+  zone.addEventListener("drop", event => {
+    event.preventDefault();
+    zone.classList.remove("dragging");
+    if (busy) return;
+    if (event.dataTransfer.files.length > 1) { say(message, "请一次拖入一个文件。"); return; }
+    importFile(event.dataTransfer.files[0]);
+  });
+
+  function renderInline(parent, text) {
+    const pattern = /(!?)\[([^\]]+)\]\(([^\s)]+)\)/g;
+    let offset = 0;
+    for (const match of text.matchAll(pattern)) {
+      parent.append(doc.createTextNode(text.slice(offset, match.index)));
+      const address = match[1] ? "" : ReplaySource.url(match[3]);
+      if (address) {
+        const a = el("a", match[2]);
+        a.href = address;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        parent.append(a);
+      } else parent.append(doc.createTextNode(match[2]));
+      offset = match.index + match[0].length;
+    }
+    parent.append(doc.createTextNode(text.slice(offset)));
+  }
+
+  function renderText(preview, isMarkdown) {
+    body.replaceChildren();
+    let list;
+    let code;
+    for (const block of preview.blocks) {
+      const isList = ["list", "ordered", "task"].includes(block.kind);
+      const listTag = block.kind === "ordered" ? "ol" : "ul";
+      if (isList && list?.localName !== listTag) { list = el(listTag); body.append(list); }
+      if (!isList) list = null;
+      if (block.kind === "code") {
+        if (!code) { code = el("pre"); body.append(code); }
+        code.append(doc.createTextNode(block.text + "\n"));
+        continue;
+      }
+      code = null;
+      const tag = block.kind === "heading" ? `h${Math.min(6, (block.level || 1) + 2)}` : isList ? "li" : "p";
+      const node = el(tag);
+      if (block.kind === "task") node.append(doc.createTextNode(block.done ? "☑ " : "☐ "));
+      if (isMarkdown) renderInline(node, block.text);
+      else node.append(doc.createTextNode(block.text));
+      (list ?? body).append(node);
+    }
+    if (!preview.blocks.length) body.append(el("p", "文档没有可显示的正文，可查看原文件。"));
+  }
+
+  function renderSuggestions(rows) {
+    selectedRows = [];
+    suggestionList.replaceChildren();
+    say(suggestionStatus, "");
+    suggestions.hidden = rows.length === 0;
+    for (const row of rows.slice(0, 150)) {
+      const label = el("label");
+      const check = el("input");
+      check.type = "checkbox";
+      label.append(check, doc.createTextNode(`${row.done ? "☑" : "☐"} ${row.text}`));
+      suggestionList.append(label);
+      selectedRows.push({ row, check });
+    }
+  }
+
+  function accept(kind) {
+    const items = selectedRows.filter(({ check }) => check.checked).map(({ row }) => row);
+    if (!items.length) { say(suggestionStatus, "请先勾选要加入的项目。"); return; }
+    const count = () => {
+      const state = session.getState().tasks;
+      return (kind === "plan" ? state.plans : state.days[ReplayTasks.recent(Date.now())[0]] ?? []).length;
+    };
+    if (kind === "task") showToday();
+    const before = count();
+    session.tasks(`${kind}-from-document`, { items });
+    const added = count() - before;
+    say(suggestionStatus, added ? `已添加 ${added} 项，跳过 ${items.length - added} 个重复项目。` : "所选项目已存在。");
+    for (const { check } of selectedRows) check.checked = false;
+  }
+
+  modal.querySelector(".import-to-today").addEventListener("click", () => accept("task"));
+  modal.querySelector(".import-to-plans").addEventListener("click", () => accept("plan"));
+
+  function clearViewer() {
+    viewerSequence++;
+    releasePdf?.();
+    releasePdf = null;
+    if (objectURL) win.URL.revokeObjectURL(objectURL);
+    objectURL = null;
+    file.removeAttribute("href");
+    rawToggle.onclick = null;
+    renderSuggestions([]);
+    body.replaceChildren();
+  }
+
+  function blankPane() {
+    viewing = null;
+    clearViewer();
+    heading.textContent = "资料预览";
+    empty.hidden = false;
+    closeButton.hidden = true;
+    sourceActions.hidden = true;
+    say(notice, "");
+  }
+
+  async function renderPdf(bytes, sequence) {
+    const loading = ReplayImportLibs.openPdf(bytes, doc);
+    releasePdf = () => { loading.close().catch(() => {}); };
+    try {
+      const pdf = await loading.promise;
+      if (sequence !== viewerSequence) return;
+      const navigation = el("div");
+      navigation.className = "pdf-navigation";
+      const previous = el("button", "上一页");
+      const next = el("button", "下一页");
+      const pageLabel = el("output");
+      pageLabel.setAttribute("aria-label", "当前 PDF 页码");
+      const canvas = el("canvas");
+      canvas.setAttribute("aria-label", "PDF 页面预览");
+      navigation.append(previous, pageLabel, next);
+      body.replaceChildren(navigation, canvas);
+      let pageIndex = 1;
+      async function pageAt(index) {
+        previous.disabled = next.disabled = true;
+        try {
+          const page = await pdf.getPage(index);
+          if (sequence !== viewerSequence) return;
+          const base = page.getViewport({ scale: 1 });
+          const viewport = page.getViewport({ scale: Math.min(2, 1050 / base.width, 1500 / base.height) });
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          await page.render({ canvas, canvasContext: canvas.getContext("2d"), viewport }).promise;
+          if (sequence !== viewerSequence) return;
+          pageIndex = index;
+          pageLabel.textContent = `${index} / ${pdf.numPages}`;
+          const extracted = await page.getTextContent().catch(() => null);
+          if (sequence !== viewerSequence) return;
+          let line = "";
+          const lines = [];
+          for (const item of extracted?.items ?? []) {
+            if (typeof item.str !== "string") continue;
+            line += item.str + " ";
+            if (item.hasEOL) { lines.push(line); line = ""; }
+          }
+          if (line) lines.push(line);
+          renderSuggestions(ReplayDocuments.tasks(lines));
+        } catch {
+          if (sequence === viewerSequence) say(notice, "此页无法渲染，可保存原 PDF 在本机阅读器中打开。");
+        } finally {
+          previous.disabled = pageIndex <= 1;
+          next.disabled = pageIndex >= pdf.numPages;
+        }
+      }
+      previous.addEventListener("click", () => pageAt(pageIndex - 1));
+      next.addEventListener("click", () => pageAt(pageIndex + 1));
+      await pageAt(1);
+    } catch (cause) {
+      if (sequence !== viewerSequence) return;
+      body.replaceChildren();
+      say(notice, cause.name === "PasswordException" ? "此 PDF 需要密码，可保存原文件后在本机阅读器中打开。" : "无法渲染 PDF，可尝试保存原文件在本机打开。");
+    }
+  }
+
+  async function open(id) {
+    const plan = current(id);
+    if (!plan?.source || disposed) return;
+    clearViewer();
+    viewing = id;
+    const sequence = viewerSequence;
+    const source = plan.source;
+    heading.textContent = plan.text;
+    empty.hidden = true;
+    closeButton.hidden = false;
+    sourceActions.hidden = false;
+    link.hidden = !source.url;
+    if (source.url) link.href = source.url;
+    else link.removeAttribute("href");
+    file.hidden = true;
+    rawToggle.hidden = true;
+    attach.hidden = false;
+    attach.querySelector("span").textContent = source.attachment ? "替换本机附件" : "添加本机附件";
+    if (!modal.open) modal.showModal();
+    if (web && win.matchMedia("(max-width: 699px)").matches) modal.scrollIntoView({ block: "start" });
+    say(notice, source.notice || (source.attachment ? "正在打开本机附件…" : "已保存链接，可直接打开来源或添加本机附件。"));
+    if (!source.attachment) return;
+    try {
+      const { id, name, kind } = source.attachment;
+      const bytes = await attachments.read(id);
+      if (sequence !== viewerSequence) return;
+      if (!bytes) throw new Error("Attachment missing");
+      if (kind !== "html") {
+        objectURL = win.URL.createObjectURL(new win.Blob([bytes], { type: ReplaySource.kinds[kind] }));
+        file.href = objectURL;
+        file.download = name;
+        file.hidden = false;
+      }
+      say(notice, source.notice);
+      if (kind === "pdf") { await renderPdf(bytes, sequence); return; }
+      const preview = ReplayDocuments.read(kind, bytes, doc);
+      renderText(preview, kind === "md");
+      renderSuggestions(preview.blocks.filter(block => block.kind === "task"));
+      if (kind === "md") {
+        rawToggle.hidden = false;
+        rawToggle.textContent = "查看原文";
+        rawToggle.onclick = () => {
+          const raw = rawToggle.textContent === "查看原文";
+          rawToggle.textContent = raw ? "查看正文" : "查看原文";
+          if (raw) body.replaceChildren(el("pre", preview.raw));
+          else renderText(preview, true);
+        };
+      }
+    } catch (cause) {
+      if (sequence !== viewerSequence) return;
+      say(notice, cause instanceof ReplayDocuments.ImportError ? cause.message : "本机附件缺失或无法读取，可重新添加文件。");
+    }
+  }
+
+  function close() {
+    if (web) blankPane();
+    else modal.close();
+  }
+  closeButton.addEventListener("click", close);
+  modal.addEventListener("close", () => { if (!modal.open) { viewing = null; clearViewer(); } });
+  async function remove(plan) {
+    if (!session.tasks("plan-delete", { id: plan.id })) return;
+    if (viewing === plan.id) close();
+    if (await session.saved()) await removeAsset(plan.source?.attachment);
+  }
+
+  function dispose() {
+    disposed = true;
+    clearViewer();
+    if (web) modal.remove();
+  }
+
+  return { open, remove, dispose };
+}
+
+function mountReplayTasks(root, session, clone, documents, web) {
   clone("tasks-template", root);
   const doc = root.ownerDocument;
   const find = selector => root.querySelector(selector);
@@ -769,6 +1585,7 @@ function mountReplayTasks(root, session, clone) {
   let shownDay;
   let editing;
   let editTrigger;
+  const imports = mountReplayImports(root, session, documents, () => { selected = null; }, web);
 
   function el(tag, text, className) {
     const node = doc.createElement(tag);
@@ -826,6 +1643,8 @@ function mountReplayTasks(root, session, clone) {
       const actions = el("div", null, "task-actions");
       actions.append(control("编辑", event => openEditor(row, plan, event.currentTarget)));
       if (plan) {
+        if (row.source) actions.append(control("查看资料", () => imports.open(row.id)));
+        actions.append(control("删除", () => { if (doc.defaultView.confirm("删除这条长期计划？")) imports.remove(row); }));
         actions.append(control("加到今日", () => {
           selected = null;
           if (session.tasks("task-from-plan", { id: row.id })) taskStatus.textContent = "已添加到今日任务";
@@ -908,10 +1727,10 @@ function mountReplayTasks(root, session, clone) {
     }
   });
 
-  return render;
+  return { render, dispose: imports.dispose };
 }
 
-function mountReplayView(root, session, { web = false, styles = "" } = {}) {
+function mountReplayView(root, session, { web = false, styles = "", documents } = {}) {
   const doc = root.ownerDocument;
   const win = doc.defaultView;
   const views = new Set();
@@ -1054,7 +1873,7 @@ function mountReplayView(root, session, { web = false, styles = "" } = {}) {
     }
     if (web) doc.title = clock.phase === "idle" ? "重放专注钟" : `${digits} · ${labels[clock.phase]} · 重放专注钟`;
     renderSound(state, soundStatus);
-    renderTasks(state.tasks, now);
+    tasksView.render(state.tasks, now);
   }
 
   function repaint() {
@@ -1150,7 +1969,7 @@ function mountReplayView(root, session, { web = false, styles = "" } = {}) {
 
   const main = mountClock(root);
   const renderSound = mountSound(main.card);
-  const renderTasks = mountReplayTasks(root, session, clone);
+  const tasksView = mountReplayTasks(root, session, clone, documents, web);
   const unsubscribe = session.subscribe({
     render,
     visible: () => (root.isConnected && doc.visibilityState === "visible")
@@ -1160,6 +1979,7 @@ function mountReplayView(root, session, { web = false, styles = "" } = {}) {
   return () => {
     disposed = true;
     unsubscribe();
+    tasksView.dispose();
     pip?.close();
     inline?.remove();
     root.removeEventListener("pointerdown", session.unlock);
@@ -1179,7 +1999,11 @@ function mountReplayView(root, session, { web = false, styles = "" } = {}) {
     failed = true;
   }
   const session = createReplaySession(window, saved, state => localStorage.setItem(storageKey, JSON.stringify(state)), failed);
-  mountReplayView(document.querySelector("#main-view"), session, { web: true, styles: document.querySelector("#theme").textContent });
+  mountReplayView(document.querySelector("#main-view"), session, {
+    web: true,
+    styles: document.querySelector("#theme").textContent,
+    documents: { attachments: webAttachments(window), fetchUrl: ReplayNetwork.browser },
+  });
 })();
   </script>
 </body>

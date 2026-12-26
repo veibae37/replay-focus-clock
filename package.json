@@ -1,0 +1,16 @@
+{
+  "name": "replay-focus-clock",
+  "version": "0.3.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/bundle-imports.mjs && python tools/build.py",
+    "test": "node tests/core.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.2",
+    "parse5": "7.3.0",
+    "pdfjs-dist": "5.4.624"
+  }
+}

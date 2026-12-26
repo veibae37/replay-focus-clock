@@ -1,4 +1,4 @@
-function mountReplayTasks(root, session, clone) {
+function mountReplayTasks(root, session, clone, documents, web) {
   clone("tasks-template", root);
   const doc = root.ownerDocument;
   const find = selector => root.querySelector(selector);
@@ -19,6 +19,7 @@ function mountReplayTasks(root, session, clone) {
   let shownDay;
   let editing;
   let editTrigger;
+  const imports = mountReplayImports(root, session, documents, () => { selected = null; }, web);
 
   function el(tag, text, className) {
     const node = doc.createElement(tag);
@@ -76,6 +77,8 @@ function mountReplayTasks(root, session, clone) {
       const actions = el("div", null, "task-actions");
       actions.append(control("编辑", event => openEditor(row, plan, event.currentTarget)));
       if (plan) {
+        if (row.source) actions.append(control("查看资料", () => imports.open(row.id)));
+        actions.append(control("删除", () => { if (doc.defaultView.confirm("删除这条长期计划？")) imports.remove(row); }));
         actions.append(control("加到今日", () => {
           selected = null;
           if (session.tasks("task-from-plan", { id: row.id })) taskStatus.textContent = "已添加到今日任务";
@@ -158,5 +161,5 @@ function mountReplayTasks(root, session, clone) {
     }
   });
 
-  return render;
+  return { render, dispose: imports.dispose };
 }

@@ -11,6 +11,7 @@ function createReplaySession(win, saved, save, loadFailed = false) {
   let audioRequest = 0;
   let saveVersion = 0;
   let idSuffix = 0;
+  let pendingSave = Promise.resolve(!loadFailed);
   let disposed = false;
 
   function notify(now = Date.now()) {
@@ -29,10 +30,14 @@ function createReplaySession(win, saved, save, loadFailed = false) {
     };
     try {
       const result = save(next);
-      if (result?.then) result.then(() => setFailed(false), () => setFailed(true));
-      else setFailed(false);
+      if (result?.then) pendingSave = Promise.resolve(result).then(() => { setFailed(false); return true; }, () => { setFailed(true); return false; });
+      else {
+        setFailed(false);
+        pendingSave = Promise.resolve(true);
+      }
     } catch {
       setFailed(true);
+      pendingSave = Promise.resolve(false);
     }
   }
 
@@ -90,9 +95,12 @@ function createReplaySession(win, saved, save, loadFailed = false) {
     notify();
   }
 
+  function makeId() {
+    return win.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}-${++idSuffix}`;
+  }
+
   function tasks(action, payload) {
     const now = Date.now();
-    const makeId = () => win.crypto?.randomUUID?.() ?? `${now}-${Math.random().toString(36).slice(2)}-${++idSuffix}`;
     const next = ReplayTasks.change(state.tasks, action, payload, now, makeId);
     if (next === state.tasks) {
       notify(now);
@@ -124,5 +132,5 @@ function createReplaySession(win, saved, save, loadFailed = false) {
     audio.close();
   }
 
-  return { timer, tasks, select, preview: () => play(true), unlock, subscribe, dispose, getState: () => state };
+  return { timer, tasks, select, preview: () => play(true), unlock, subscribe, dispose, makeId, saved: () => pendingSave, getState: () => state };
 }

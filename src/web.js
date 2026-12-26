@@ -9,5 +9,9 @@
     failed = true;
   }
   const session = createReplaySession(window, saved, state => localStorage.setItem(storageKey, JSON.stringify(state)), failed);
-  mountReplayView(document.querySelector("#main-view"), session, { web: true, styles: document.querySelector("#theme").textContent });
+  mountReplayView(document.querySelector("#main-view"), session, {
+    web: true,
+    styles: document.querySelector("#theme").textContent,
+    documents: { attachments: webAttachments(window), fetchUrl: ReplayNetwork.browser },
+  });
 })();

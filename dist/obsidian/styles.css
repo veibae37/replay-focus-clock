@@ -42,6 +42,9 @@
   justify-content: space-between;
   gap: 12px;
 }
+.replay-surface .site-nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 17px; }
+.replay-surface .site-nav a { font-size: 13px; font-weight: 650; text-decoration: none; }
+.replay-surface .site-nav a:hover { text-decoration: underline; }
 .replay-surface .brand { display: flex; align-items: center; gap: 11px; }
 .replay-surface .brand h1 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: .055em; }
 .replay-surface .brand-icon {
@@ -268,4 +271,38 @@
 @media (pointer: coarse) {
   .replay-surface .task-actions button { min-height: 44px; }
   .replay-surface .item-label { min-height: 44px; }
+}
+
+.replay-surface .workspace-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(12px, 2.2vw, 28px); width: min(1150px, calc(100% - 32px)); margin: 14px auto 42px; align-items: start; }
+.replay-surface .workspace-shell .workspace { width: 100%; margin: 0; min-width: 0; container-type: inline-size; }
+.replay-surface .workspace-shell .clock-card { padding: clamp(14px, 4.6cqi, 31px); }
+.replay-surface .workspace-shell .timer { font-size: clamp(50px, 24cqi, 128px); }
+.replay-surface .import-panel { display: grid; gap: 8px; margin-top: 10px; }
+.replay-surface .import-url input { font-size: 16px; flex: 1 1 180px; }
+.replay-surface .file-drop, .replay-surface .source-attach { color: var(--red-dark); cursor: pointer; position: relative; }
+.replay-surface .file-drop { padding: 11px; min-height: 42px; border: 1px dashed #bba89c; border-radius: 9px; text-align: center; background: var(--paper); font-size: 13px; }
+.replay-surface .file-drop.dragging { background: var(--tint); }
+.replay-surface .file-drop:focus-within, .replay-surface .source-attach:focus-within { outline: 3px solid #b34d40; outline-offset: 3px; }
+.replay-surface .file-drop[aria-disabled="true"] { opacity: .55; }
+.replay-surface .source-view { width: min(760px, calc(100% - 24px)); padding: clamp(15px, 2.6vw, 24px); }
+.replay-surface .source-pane { position: sticky; display: block; top: 12px; width: 100%; max-width: none; max-height: calc(100dvh - 24px); overflow: auto; margin: 0; padding: clamp(13px, 2.4vw, 23px); border-radius: 16px; }
+.replay-surface .source-head { display: flex; align-items: start; justify-content: space-between; gap: 7px; }
+.replay-surface .source-head h2 { min-width: 0; overflow-wrap: anywhere; }
+.replay-surface .source-head button { flex: none; }
+.replay-surface .source-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0; }
+.replay-surface .source-actions a, .replay-surface .source-attach { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px; }
+.replay-surface .document-body { min-width: 0; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; }
+.replay-surface .document-body h3, .replay-surface .document-body h4, .replay-surface .document-body h5, .replay-surface .document-body h6 { color: var(--ink); margin: 14px 0 6px; }
+.replay-surface .document-body p { margin: 5px 0; }
+.replay-surface .document-body ul, .replay-surface .document-body ol { padding-inline-start: 23px; margin: 6px 0; }
+.replay-surface .document-body pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px; background: var(--paper); }
+.replay-surface .document-body canvas { display: block; max-width: 100%; height: auto; margin: 8px auto; border: 1px solid var(--line); background: white; }
+.replay-surface .pdf-navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.replay-surface .document-tasks { padding: 9px 0 0; margin-top: 9px; border-top: 1px solid var(--line); }
+.replay-surface .document-tasks h3 { font-size: 15px; margin: 0; }
+.replay-surface .suggested-tasks { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.replay-surface .suggested-tasks label { display: flex; align-items: start; gap: 5px; font-size: 14px; min-height: 26px; overflow-wrap: anywhere; }
+@media (max-width: 699px) {
+  .replay-surface .workspace-shell { grid-template-columns: minmax(0, 1fr); }
+  .replay-surface .source-pane { position: static; max-height: none; overflow: visible; scroll-margin-top: 12px; }
 }

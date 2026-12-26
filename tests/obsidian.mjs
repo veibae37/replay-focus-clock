@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join, normalize } from "node:path";
 import { attach, connect, sleep, wait, watchAudio } from "./cdp.mjs";
+import { verifyObsidianImports, reopenSource } from "./imports.mjs";
 
 const profile = process.argv[2];
 const isolatedVault = normalize(process.argv[3]);
@@ -22,7 +23,7 @@ try {
   assert.equal(normalize(path), isolatedVault);
   await page.send("Page.bringToFront");
   const manifest = await wait(() => page.js(`app.plugins.manifests[${JSON.stringify(pluginId)}]`), "插件清单已读取");
-  assert.equal(manifest.version, "0.2.0");
+  assert.equal(manifest.version, JSON.parse(await readFile("manifest.json", "utf8")).version);
   assert.equal(manifest.isDesktopOnly, false);
   const trustPrompt = await page.js(`(() => {
     const button = [...document.querySelectorAll(".modal button")].find(node => node.textContent.includes("Trust author and enable plugins"));
@@ -80,6 +81,7 @@ try {
   await page.click(el(".cancel"), true);
   assert.equal(await page.js("document.querySelector('.replay-plugin .task-list').scrollWidth <= document.querySelector('.replay-plugin').clientWidth"), true);
   await page.send("Emulation.clearDeviceMetricsOverride");
+  await verifyObsidianImports(page);
   await page.js(`(async () => {
     await app.plugins.disablePluginAndSave(${JSON.stringify(pluginId)});
     await app.plugins.enablePluginAndSave(${JSON.stringify(pluginId)});
@@ -89,6 +91,8 @@ try {
   assert.equal(await text(".plan-list .item-title"), "完成专题阅读");
   assert.equal(await page.js("document.querySelector('.replay-plugin .cue-select').value"), "interface-bong_001");
   assert.equal(await page.js("document.querySelector('.replay-plugin .clock-card').dataset.phase"), "focus");
+  await reopenSource(page, "合成 Word 计划");
+  await wait(async () => (await page.getText(".document-body")).includes("Word 正文标题"), "插件重开读到本机文档");
   console.log("隔离 Vault 的真实 Obsidian 中，安装、命令视图、试听、计时、任务/计划落盘、窄屏触屏及重新启用恢复通过");
 } finally {
   await browser.send("Browser.close").catch(() => {});

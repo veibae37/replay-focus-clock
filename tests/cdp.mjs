@@ -82,7 +82,12 @@ export async function attach(browser, targetId) {
     const result = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
     await writeFile(path, Buffer.from(result.data, "base64"));
   };
-  return { targetId, send, js, click, getText, fill, select, screenshot };
+  async function fileInput(selector, files) {
+    const { root } = await send("DOM.getDocument");
+    const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector });
+    await send("DOM.setFileInputFiles", { nodeId, files });
+  }
+  return { targetId, send, js, click, getText, fill, select, screenshot, fileInput };
 }
 
 export const watchAudio = `

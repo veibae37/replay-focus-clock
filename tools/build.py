@@ -96,8 +96,14 @@ def web_page(css, audio_script, app):
 <body class="replay-page replay-surface">
   <header class="site-header">
     <div class="brand"><span class="brand-icon" aria-hidden="true"></span><h1>重放专注钟</h1></div>
+    <nav class="site-nav" aria-label="项目链接">
+      <a href="https://github.com/veibae37/replay-focus-clock" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/veibae37/replay-focus-clock/releases/latest" target="_blank" rel="noopener noreferrer">Obsidian 插件</a>
+    </nav>
   </header>
-  <main class="workspace" id="main-view"></main>
+  <div class="workspace-shell">
+    <main class="workspace" id="main-view"></main>
+  </div>
   <noscript>请在浏览器中启用 JavaScript 以使用计时。</noscript>
   {audio_script}
   <script>
@@ -108,13 +114,13 @@ def web_page(css, audio_script, app):
 
 
 def script(text):
-    return "<script>\n" + text + "</script>"
+    return "<script>\n" + re.sub(r"</script", lambda match: "<\\/" + match[0][2:], text, flags=re.I) + "</script>"
 
 
 def zip_plugin(version):
     path = ROOT / f"dist/replay-focus-clock-{version}.zip"
     with ZipFile(path, "w", compression=ZIP_DEFLATED, compresslevel=9) as package:
-        for name in ("manifest.json", "main.js", "styles.css", "AUDIO-LICENSE.md"):
+        for name in ("manifest.json", "main.js", "styles.css", "LICENSE", "AUDIO-LICENSE.md", "DOCUMENT-LICENSES.md"):
             entry = ZipInfo(name, (2026, 1, 1, 0, 0, 0))
             entry.compress_type = ZIP_DEFLATED
             package.writestr(entry, (PLUGIN / name).read_bytes())
@@ -125,19 +131,31 @@ def main():
     css = scoped_styles(read(SRC / "base.css"))
     audio, credits = prepare_audio()
     templates = "const ReplayTemplates = " + json.dumps(read(SRC / "views.html"), ensure_ascii=False) + ";\n"
-    common = templates + "\n".join(read(SRC / (name + ".js"))
-                                   for name in ("clock", "tasks", "audio", "session", "task-view", "view"))
+    import_bundle = read(ROOT / ".build-cache/import-libs.js")
+    document_licenses = read(ROOT / ".build-cache/document-licenses.md")
+    notices = read(ROOT / "LICENSE") + "\n" + credits + "\n" + document_licenses
+    resources = "/*!\n" + notices.replace("*/", "* /") + "\n*/\n" + audio + "\n" + import_bundle
+    common = templates + "\n".join(read(SRC / (name + ".js")) for name in (
+        "clock", "import-source", "tasks", "audio", "session", "attachments",
+        "import-documents", "import-network", "import-view", "task-view", "view",
+    ))
     web_app = common + "\n" + read(SRC / "web.js")
-    write(ROOT / "index.html", web_page(css, script(audio), web_app))
-    write(WEB / "index.html", web_page(css, '<script src="./assets/audio.js"></script>', web_app))
-    write(WEB / "assets/audio.js", audio)
+    write(ROOT / "index.html", web_page(css, script(resources), web_app))
+    site_scripts = ('<script>if (location.pathname.endsWith("/clock")) {'
+                    'const base=document.createElement("base");base.href=location.pathname+"/";document.head.append(base);}</script>\n'
+                    '  <script src="./assets/audio.js"></script>')
+    write(WEB / "index.html", web_page(css, site_scripts, web_app))
+    write(WEB / "assets/audio.js", resources)
     write(WEB / "assets/audio-license.md", credits)
     write(ROOT / "docs/audio-licenses.md", credits)
-    manifest = read(SRC / "manifest.json")
+    write(ROOT / "docs/document-licenses.md", document_licenses)
+    manifest = read(ROOT / "manifest.json")
     write(PLUGIN / "manifest.json", manifest)
-    write(PLUGIN / "main.js", '"use strict";\n' + audio + common + "\n" + read(SRC / "obsidian.js"))
+    write(PLUGIN / "main.js", '"use strict";\n' + resources + "\n" + common + "\n" + read(SRC / "obsidian.js"))
     write(PLUGIN / "styles.css", css)
     write(PLUGIN / "AUDIO-LICENSE.md", credits)
+    write(PLUGIN / "DOCUMENT-LICENSES.md", document_licenses)
+    write(PLUGIN / "LICENSE", read(ROOT / "LICENSE"))
     package = zip_plugin(json.loads(manifest)["version"])
     for output in (ROOT / "index.html", WEB, PLUGIN, package):
         print(output.relative_to(ROOT))

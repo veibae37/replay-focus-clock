@@ -90,6 +90,17 @@
       <label class="due-label">目标日期（可选） <input type="date" name="due"></label>
       <button class="primary" type="submit">添加计划</button>
     </form>
+    <div class="import-panel">
+      <form class="import-url work-form">
+        <input type="url" name="url" aria-label="来源链接" placeholder="粘贴 HTTP 或 HTTPS 链接" required>
+        <button type="submit" name="mode" value="import">导入链接</button>
+        <button type="submit" name="mode" value="save">仅保存链接</button>
+      </form>
+      <label class="file-drop">选择或拖入 DOCX、PDF、Markdown
+        <input class="import-file sr-only" type="file" accept=".docx,.pdf,.md,.markdown">
+      </label>
+      <p class="import-message work-empty" role="status" hidden></p>
+    </div>
     <ul class="plan-list work-list"></ul>
     <p class="plan-empty work-empty">还没有长期计划。</p>
   </section>
@@ -103,5 +114,32 @@
         <button class="primary" type="submit">保存</button>
       </div>
     </form>
+  </dialog>
+  <dialog class="source-view" aria-label="计划资料">
+    <div class="source-head">
+      <h2 class="source-title"></h2>
+      <button class="source-close" type="button">关闭</button>
+    </div>
+    <p class="source-empty work-empty" hidden>导入资料后，可从长期计划点「查看资料」。</p>
+    <p class="source-notice work-empty" role="status" hidden></p>
+    <div class="source-actions source-links">
+      <a class="source-link" target="_blank" rel="noopener noreferrer" hidden>打开来源</a>
+      <a class="source-file" hidden>保存原文件</a>
+      <label class="source-attach" hidden><span class="source-attach-label">添加本机附件</span>
+        <input class="source-replace sr-only" type="file" accept=".docx,.pdf,.md,.markdown">
+      </label>
+      <button class="source-raw" type="button" hidden>查看原文</button>
+    </div>
+    <div class="document-body"></div>
+    <section class="document-tasks" aria-label="文档中的任务" hidden>
+      <h3>文档中的任务</h3>
+      <p class="work-empty">勾选要加入的项目，已存在的项目会跳过。</p>
+      <div class="suggested-tasks"></div>
+      <div class="source-actions">
+        <button class="import-to-today" type="button">加入今日任务</button>
+        <button class="import-to-plans" type="button">加入长期计划</button>
+      </div>
+      <p class="suggestion-status work-empty" role="status"></p>
+    </section>
   </dialog>
 </template>

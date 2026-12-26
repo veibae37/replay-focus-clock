@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
-const source = ["dist/web/clock/assets/audio.js", "src/clock.js", "src/tasks.js", "src/audio.js"]
-  .map(path => readFileSync(path, "utf8")).join("\n");
+const sounds = /^const ReplayClips = .+;$/m.exec(readFileSync("dist/web/clock/assets/audio.js", "utf8"))[0];
+const source = [sounds, ...["src/clock.js", "src/import-source.js", "src/tasks.js", "src/audio.js"]
+  .map(path => readFileSync(path, "utf8"))].join("\n");
 const { ReplayClock: clock, ReplayTasks: tasks, ReplayAudio: audio } =
-  runInNewContext(source + "\n({ ReplayClock, ReplayTasks, ReplayAudio })");
+  runInNewContext(source + "\n({ ReplayClock, ReplayTasks, ReplayAudio })", { URL });
 const minute = 60000;
 const start = new Date(2026, 11, 26, 23, 59).getTime();
 const rng = () => 0;
