@@ -64,8 +64,9 @@ function createReplayWebSession(win, { saved, save, loadFailed = false, petStore
       return;
     }
     const clip = ReplayAudio.choose(state.cue, Math.random);
+    const randomMode = state.cue.selection === "random";
     const pending = ++request;
-    if (await audio.play(clip, preview, allowed)) {
+    if (await audio.play(clip, preview, allowed, { random: randomMode })) {
       if (pending !== request || !allowed()) return;
       set({ ...state, cue: { ...state.cue, last: clip.id } });
       sound = `${preview ? "试听" : "刚播放"} · ${clip.label}`;
@@ -153,7 +154,7 @@ function createReplayWebSession(win, { saved, save, loadFailed = false, petStore
     command(action, value) {
       const now = Date.now();
       set(ReplayWebRun.command(state, action, value, now, Math.random, makeId));
-      if (!allowed()) { request++; audio.stop(); }
+      if (!allowed() || action === "accept" || action === "skip-pending" || action === "abandon") { request++; audio.stop(); }
       else if (action === "toggle" || action === "interrupt" || action === "mute") unlock();
       publish(now);
     },

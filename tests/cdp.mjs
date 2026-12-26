@@ -92,24 +92,73 @@ export async function attach(browser, targetId) {
 
 export const watchAudio = `
   globalThis.testSounds = [];
+  const gainPeaks = new WeakMap();
+  const trackGain = (param, val) => {
+    const prev = gainPeaks.get(param) ?? 0;
+    if (val > prev) gainPeaks.set(param, val);
+  };
+  const origSetVal = AudioParam.prototype.setValueAtTime;
+  const parameterValues = new WeakMap();
+  AudioParam.prototype.setValueAtTime = function (value, at) {
+    parameterValues.set(this, value);
+    trackGain(this, value);
+    return origSetVal.call(this, value, at);
+  };
+  const origLinRamp = AudioParam.prototype.linearRampToValueAtTime;
+  AudioParam.prototype.linearRampToValueAtTime = function (value, at) {
+    trackGain(this, value);
+    return origLinRamp.call(this, value, at);
+  };
+  const origExpRamp = AudioParam.prototype.exponentialRampToValueAtTime;
+  AudioParam.prototype.exponentialRampToValueAtTime = function (value, at) {
+    trackGain(this, value);
+    return origExpRamp.call(this, value, at);
+  };
+  const nodeGain = new WeakMap();
+  const origConnect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (dest, ...rest) {
+    if (dest && dest.gain && typeof dest.gain.setValueAtTime === "function") nodeGain.set(this, dest.gain);
+    return origConnect.call(this, dest, ...rest);
+  };
   const startSound = AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start = function (...args) {
+  AudioBufferSourceNode.prototype.start = function (when = 0, ...args) {
     const buffer = this.buffer;
     const data = buffer.getChannelData(0);
     let signature = 0;
-    for (let i = 0; i < data.length; i += 5) signature += data[i] * (i + 1);
-    testSounds.push({ length: data.length, rate: buffer.sampleRate, signature });
-    return startSound.apply(this, args);
-  };
-  const parameterValues = new WeakMap();
-  const scheduleParameter = AudioParam.prototype.setValueAtTime;
-  AudioParam.prototype.setValueAtTime = function (value, at) {
-    parameterValues.set(this, value);
-    return scheduleParameter.call(this, value, at);
+    let rawPeak = 0;
+    for (let i = 0; i < data.length; i++) {
+      const a = Math.abs(data[i]);
+      if (a > rawPeak) rawPeak = a;
+      if (i % 5 === 0) signature += data[i] * (i + 1);
+    }
+    const gParam = nodeGain.get(this);
+    const gainPeak = (gParam && (gainPeaks.get(gParam) || gParam.value)) || 1;
+    testSounds.push({
+      kind: "wav",
+      length: data.length,
+      rate: buffer.sampleRate,
+      duration: buffer.duration,
+      when,
+      rawPeak,
+      gainPeak,
+      outPeak: rawPeak * gainPeak,
+      signature,
+    });
+    return startSound.call(this, when, ...args);
   };
   const startTone = OscillatorNode.prototype.start;
-  OscillatorNode.prototype.start = function (...args) {
-    testSounds.push({ type: this.type, frequency: parameterValues.get(this.frequency) ?? this.frequency.value });
-    return startTone.apply(this, args);
+  OscillatorNode.prototype.start = function (when = 0, ...args) {
+    const gParam = nodeGain.get(this);
+    const gainPeak = (gParam && (gainPeaks.get(gParam) || gParam.value)) || 0.17;
+    testSounds.push({
+      kind: "sine",
+      type: this.type,
+      frequency: parameterValues.get(this.frequency) ?? this.frequency.value,
+      duration: 0.17,
+      when,
+      gainPeak,
+      outPeak: gainPeak,
+    });
+    return startTone.call(this, when, ...args);
   };
 `;

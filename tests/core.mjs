@@ -73,7 +73,16 @@ for (const clip of allClips) {
   assert.equal(new Set(randomPool).size, 20);
   assert.ok(!randomPool.includes(clip.id));
 }
-console.log("计时默认值、0.1 微休校验、时钟回拨保护、独立随机间隔、历史隔离与统一 21 音效池通过");
+// Verify random vs fixed audio profiles (+4..+6 dB boost and ~1.5-2.0s rhythmic span)
+const wavBoostDb = 20 * Math.log10(audio.randomProfile.wavGain / audio.fixedProfile.wavGain);
+const sineBoostDb = 20 * Math.log10(audio.randomProfile.sineGain / audio.fixedProfile.sineGain);
+assert.ok(wavBoostDb >= 4 && wavBoostDb <= 6, `WAV boost out of range: ${wavBoostDb}`);
+assert.ok(sineBoostDb >= 4 && sineBoostDb <= 6, `Sine boost out of range: ${sineBoostDb}`);
+assert.equal(audio.fixedProfile.pattern.length, 1);
+assert.equal(audio.randomProfile.pattern.length, 4);
+const lastOffset = audio.randomProfile.pattern.at(-1).offset;
+assert.ok(lastOffset + 0.035 >= 1.5 && lastOffset + 0.17 <= 2.0, `Random span out of 1.5-2.0s: ${lastOffset}`);
+console.log("计时默认值、0.1 微休校验、时钟回拨保护、独立随机间隔、历史隔离与统一 21 音效池/随机增强参数通过");
 
 const night = new Date(2026, 11, 26, 23, 59, 50).getTime();
 const settings = { focus: 0.6, long: 0.1, min: 0.1, max: 0.1, micro: 2 };

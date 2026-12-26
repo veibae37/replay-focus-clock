@@ -1,7 +1,7 @@
 {
   "id": "replay-focus-clock",
   "name": "VBfocusclock",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "minAppVersion": "1.5.0",
   "description": "Run focus sessions with modular layouts, 45/60/90m presets, random micro-breaks, analog and digital views, a desk pet companion, interruption logs, and daily PDF reports.",
   "author": "veibae37",

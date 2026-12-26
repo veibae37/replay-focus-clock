@@ -192,7 +192,7 @@ try {
   await page.click(".settings-dialog .dialog-close");
   await page.click(".mute-toggle");
 
-  // All 21 sounds + random pool adjacent dedup
+  // All 21 fixed sounds (1 hit each, original gain) + random pool (4 rhythmic hits, +5.5 dB, 1.59-1.73 s, adjacent dedup)
   await page.click(".stage-tools .settings-open");
   assert.equal(await page.js('document.querySelector(".settings-sound select").options.length'), 22);
   const clips = await page.js("ReplayClips.map(({id,label})=>({id,label}))");
@@ -203,16 +203,28 @@ try {
     await wait(async () => (await page.js("testSounds.length")) === index + 1, clip.label);
     const actual = await newest(page);
     await needle(page, ".cue-status", clip.label);
-    signatures.add(JSON.stringify(actual));
+    assert.ok(actual.outPeak < 0.2, `Fixed clip peak should remain baseline: ${actual.outPeak}`);
+    signatures.add(actual.kind === "sine" ? `sine-${actual.frequency}` : `${actual.length}-${Math.round(actual.signature * 1000)}`);
   }
   assert.equal(signatures.size, 21);
   await page.select(".settings-sound select", "random");
+  const beforeRand1 = await page.js("testSounds.length");
   await page.click(".preview-cue");
-  await wait(() => page.js("testSounds.length === 22"), "首个随机音");
-  const firstCue = await newest(page);
+  await wait(() => page.js(`testSounds.length === ${beforeRand1 + 4}`), "首个随机增强提示（4 拍）");
+  const rand1 = await page.js(`testSounds.slice(${beforeRand1})`);
+  const span1 = (rand1.at(-1).when + rand1.at(-1).duration) - rand1[0].when;
+  const peak1 = Math.max(...rand1.map(h => h.outPeak));
+  assert.ok(span1 >= 1.55 && span1 <= 1.85, `Random audible span out of target: ${span1}`);
+  assert.ok(peak1 >= 0.25 && peak1 <= 0.4, `Random peak out of safe +4..+6 dB range: ${peak1}`);
+  const beforeRand2 = await page.js("testSounds.length");
   await page.click(".preview-cue");
-  await wait(() => page.js("testSounds.length === 23"), "相邻去重随机音");
-  assert.notDeepEqual(await newest(page), firstCue);
+  await wait(() => page.js(`testSounds.length === ${beforeRand2 + 4}`), "相邻去重随机增强提示（4 拍）");
+  const rand2 = await page.js(`testSounds.slice(${beforeRand2})`);
+  const span2 = (rand2.at(-1).when + rand2.at(-1).duration) - rand2[0].when;
+  const peak2 = Math.max(...rand2.map(h => h.outPeak));
+  assert.ok(span2 >= 1.55 && span2 <= 1.85, `Second random audible span out of target: ${span2}`);
+  assert.ok(peak2 >= 0.25 && peak2 <= 0.4, `Second random peak out of safe range: ${peak2}`);
+  assert.notEqual(rand2[0].signature ?? rand2[0].frequency, rand1[0].signature ?? rand1[0].frequency, "随机相邻不重复");
 
   // Custom transparent PNG avatar upload -> blend normal -> persists across reload -> restore default
   await page.js(`(async () => {
@@ -244,8 +256,16 @@ try {
   assert.equal(await page.js('document.querySelector(\'[data-module="today-tasks"]\').hidden && document.querySelector(\'[data-module="today-tasks"]\').inert'), true);
   assert.equal(await page.js('document.querySelector(".pet-bubble").hidden && document.querySelector(".pet-panel").dataset.breathing === "true"'), true);
   await page.screenshot(".build-cache/v06-desktop-running.png");
+  const beforeOfficialCue = await page.js("testSounds.length");
   await jump(page, 6000);
   await wait(() => shown(page, ".accept-micro"), "微休待确认");
+  await wait(() => page.js(`testSounds.length === ${beforeOfficialCue + 4}`), "正式计时触发随机微休（4 拍增强）");
+  const officialHits = await page.js(`testSounds.slice(${beforeOfficialCue})`);
+  const officialSpan = (officialHits.at(-1).when + officialHits.at(-1).duration) - officialHits[0].when;
+  const officialPeak = Math.max(...officialHits.map(h => h.outPeak));
+  assert.ok(officialSpan >= 1.55 && officialSpan <= 1.85, `Official micro-break span: ${officialSpan}`);
+  assert.ok(officialPeak >= 0.25 && officialPeak <= 0.4, `Official micro-break peak: ${officialPeak}`);
+  console.log(`正式随机微休实测：${officialHits.length} 拍，可听总长 ${officialSpan.toFixed(3)}s，输出峰值 ${officialPeak.toFixed(4)} (${(20 * Math.log10(officialPeak)).toFixed(2)} dBFS)`);
   await focusPage(page);
   await key(page, "rawKeyDown", "Enter");
   await key(page, "rawKeyDown", "Enter", { autoRepeat: true });

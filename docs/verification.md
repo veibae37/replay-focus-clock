@@ -1,5 +1,27 @@
 # 验收记录
 
+## 0.6.1
+
+- **随机提示音默认增强与实测（Web 与 Obsidian 一致，试听与正式微休触发共用同一效果）**：
+  - 基线测量（0.6.0）：20 个 WAV 原始峰值 `0.2625`，原默认增益 `0.55`（输出峰值 `0.0737–0.1443` / `-22.65` 至 `-16.81 dBFS`，可听长度 `30–143 ms`）；原版 740 Hz 正弦音峰值 `0.1666`（`-15.57 dBFS`，可听长度 `159 ms`）。
+  - 0.6.1 选值：`ReplayAudio.randomProfile` 采用 WAV 增益 `1.04`（`+5.53 dB`）、原版 740 Hz 增益 `0.32`（`+5.49 dB`），配合 `2+2` 节奏型 4 拍序列（偏移 `0 / 0.36 / 1.12 / 1.56 s`，拍幅 `0.92 / 1.00 / 0.96 / 1.00`，拍间净静音 >= 190 ms，带 4 ms 淡入、6 ms 淡出与共享主增益平滑淡出 `stop()` 防爆音，内置 `<= 0.92` 安全上限防削波）；固定音效维持原始单次增益 `0.55 / 0.17` 与原时长不变。
+  - Chrome 159 `OfflineAudioContext` 21 音效全量渲染实测：全部 21 种音效无削波（`anyClipped: false`），实测增益提升 `+5.51` 至 `+5.54 dB`，输出峰值 `0.1394–0.3140`（`-17.12` 至 `-10.06 dBFS`，保留 >= 10 dB 余量），可听总时长 `1591–1719 ms`（最短 `ui-click5` `1591 ms`，最长 WAV `interface-close_001` `1704 ms`，原版 740 Hz `1719 ms`）。
+- **回归测试通过**：
+  - `npm run build`（纯 Node `node tools/build.mjs`）、`node --check dist/obsidian/main.js`、`python -m zipfile -t dist/replay-focus-clock-0.6.1.zip` 通过；`dist/obsidian/main.js` 大小 `618,575 bytes（604.1 KB）`。
+  - `npm test`（`tests/core.mjs` + `tests/web-core.mjs`）通过。
+  - `tests/web.ps1`（Chrome 159）通过：验证 21 固定音效单拍基线、随机模式 4 拍增强与相邻去重、静音阻断与 Toast、以及一次真实计时触发微休（实测 4 拍，可听总长 `1.628 s`，输出峰值 `0.2715` / `-11.32 dBFS`）。
+  - `tests/obsidian.ps1`（隔离 Obsidian 1.8.9）通过：验证默认随机 4 拍增强试听、固定音效单拍试听、离线小🥛、布局落盘、`onunload` 保留标签页及 `saveReport` 防死循环。
+
+部署目录为 `dist/web/clock/`，以下为 `0.6.1` 全部静态文件校验（仅 `/clock/index.html` 变更，其余 4 个资源与 `0.6.0` 字节一致）：
+
+| 本地路径 | 公开 URL | 大小（字节） | SHA-256 |
+| --- | --- | ---: | --- |
+| `dist/web/clock/index.html` | `/clock/index.html`（`/clock` 与 `/clock/`） | 165602 | `7b6989d236cd5511f759b025928d1db7fa4ab7f19d795a7b851d8efef3871acb` |
+| `dist/web/clock/assets/audio.js` | `/clock/assets/audio.js` | 220679 | `2705622f5ddcaca370bb0bfa3a88d39be9ceac0d8cce0c2a2acf46430e71d56a` |
+| `dist/web/clock/assets/audio-license.md` | `/clock/assets/audio-license.md` | 4111 | `375c3fbe58bfa3fd6843d6e90cc38e08d766fbf83a4bda0b2428d67a6b0bc94a` |
+| `dist/web/clock/assets/pet/xiaonai-idle.mp4` | `/clock/assets/pet/xiaonai-idle.mp4` | 149853 | `35a3340bf9fef72060fb822db78eaca2f600a3d2f69c77fafdfe1ed635548b93` |
+| `dist/web/clock/assets/pet/xiaonai-static.jpg` | `/clock/assets/pet/xiaonai-static.jpg` | 41033 | `eb030f154845ca9d279512393a6438ef784c21731d1b46a4b787b371e81503ff` |
+
 ## 0.6.0
 
 - **纯 Node 零 Python 构建**：`npm run build`（`node tools/build.mjs`）在纯 Node.js 22+ 环境下零外部依赖生成单文件离线 `index.html`、`dist/web/clock/`（含 `assets/pet/xiaonai-idle.mp4` 与 `assets/pet/xiaonai-static.jpg`）、瘦身版 `dist/obsidian/` 及 `dist/replay-focus-clock-0.6.0.zip`。

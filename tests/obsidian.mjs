@@ -70,12 +70,21 @@ try {
   assert.equal(petCheck.hasImageData, true);
   assert.equal(petCheck.blend, "multiply");
 
-  // Verify 21 audio cues playback in Obsidian
+  // Verify 21 audio cues: default random mode plays 4 rhythmic hits (+5.5 dB, ~1.6-1.73 s) and fixed plays 1 hit
   await page.click(el(".stage-tools .settings-open"));
   assert.equal(await page.js('document.querySelector(".replay-plugin .settings-sound select").options.length'), 22);
+  await page.click(el(".preview-cue"));
+  await wait(() => page.js("testSounds.length === 4"), "Obsidian 默认随机模式 4 拍增强试听");
+  const obsRand = await page.js("testSounds.slice(0, 4)");
+  const obsSpan = (obsRand[3].when + obsRand[3].duration) - obsRand[0].when;
+  const obsPeak = Math.max(...obsRand.map(h => h.outPeak));
+  assert.ok(obsSpan >= 1.55 && obsSpan <= 1.85, `Obsidian random span: ${obsSpan}`);
+  assert.ok(obsPeak >= 0.25 && obsPeak <= 0.4, `Obsidian random peak: ${obsPeak}`);
   await page.select(el(".settings-sound select"), "interface-bong_001");
   await page.click(el(".preview-cue"));
-  await wait(() => page.js("testSounds.length === 1"), "Obsidian 内置 PCM 实际播放");
+  await wait(() => page.js("testSounds.length === 5"), "Obsidian 固定音效单拍试听");
+  const obsFixed = await page.js("testSounds[4]");
+  assert.ok(obsFixed.outPeak < 0.2, `Obsidian fixed peak should remain baseline: ${obsFixed.outPeak}`);
   await page.click(el(".settings-dialog .dialog-close"));
 
   // Verify modular layout editing & persistence to data.json
