@@ -143,6 +143,20 @@
 }
 .replay-surface .timer:hover { background: var(--phase-tint); }
 .replay-surface .edit-hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.replay-surface .dial-face { display: grid; justify-items: center; gap: 7px; }
+.replay-surface .clock-dial { display: block; position: relative; width: min(200px, 100%); aspect-ratio: 1; min-height: 0; border-radius: 50%; padding: 0; background: #fbf5ef; border: 1px solid #dfd0c6; color: var(--ink); }
+.replay-surface .clock-dial:hover { background: #f5eae0; }
+.replay-surface .dial-number { position: absolute; font: 700 clamp(13px, 2.5vw, 17px) system-ui, sans-serif; transform: translate(-50%, -50%); }
+.replay-surface .dial-top { left: 50%; top: 10%; }
+.replay-surface .dial-right { left: 90%; top: 50%; }
+.replay-surface .dial-bottom { left: 50%; top: 90%; }
+.replay-surface .dial-left { left: 10%; top: 50%; }
+.replay-surface .dial-hand { display: block; position: absolute; bottom: 50%; left: 50%; width: 3px; height: 31%; background: var(--ink); border-radius: 8px; transform-origin: 50% 100%; }
+.replay-surface .dial-hour { width: 5px; height: 22%; transform: translateX(-50%) rotate(var(--hour-angle, 0deg)); }
+.replay-surface .dial-minute { transform: translateX(-50%) rotate(var(--minute-angle, 0deg)); }
+.replay-surface .dial-second { width: 1px; height: 35%; background: var(--red); transform: translateX(-50%) rotate(var(--second-angle, 0deg)); }
+.replay-surface .clock-dial::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--ink); }
+.replay-surface .dial-exact { margin: 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .replay-surface .progress {
   display: block;
   width: 100%;
@@ -161,6 +175,10 @@
 .replay-surface .primary { color: #fff; background: var(--red); border-color: var(--red); }
 .replay-surface .primary:hover { color: #fff; background: var(--red-dark); border-color: var(--red-dark); }
 .replay-surface .actions .primary { min-width: 128px; }
+.replay-surface .clock-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 8px; }
+.replay-surface .clock-extras button, .replay-surface .dial-settings { padding: 0 10px; min-height: 38px; }
+.replay-surface .interrupt-toggle[aria-pressed="true"], .replay-surface .seconds-toggle[aria-pressed="true"] { border-color: var(--red); color: var(--red-dark); background: var(--tint); }
+.replay-surface .interrupt-status { overflow-wrap: anywhere; }
 .replay-surface .pending {
   margin-top: 18px;
   padding: 12px;
@@ -206,6 +224,8 @@
 .replay-surface.compact .clock-card, .replay-surface .compact .clock-card { padding: 14px 16px; box-shadow: none; border: 0; border-radius: 0; }
 .replay-surface.compact .timer-area, .replay-surface .compact .timer-area { margin: 10px 0 14px; }
 .replay-surface.compact .timer, .replay-surface .compact .timer { font-size: clamp(56px, 22vw, 84px); }
+.replay-surface.compact .clock-dial, .replay-surface .compact .clock-dial { width: 123px; }
+.replay-surface.compact .clock-extras button, .replay-surface .compact .clock-extras button { min-height: 34px; }
 .replay-surface.compact .edit-hint, .replay-surface .compact .edit-hint { margin-top: 4px; }
 .replay-surface.compact .details, .replay-surface .compact .details { padding: 0 14px 12px; margin: 0; }
 .replay-surface.compact .mode-row, .replay-surface .compact .mode-row { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 4px 16px; }
@@ -263,6 +283,7 @@
 .replay-surface .item-title { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 14px; }
 .replay-surface .is-done .item-title { color: var(--muted); text-decoration: line-through; }
 .replay-surface .item-due { font-size: 12px; color: var(--muted); }
+.replay-surface .item-origin { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .replay-surface .task-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-inline-start: auto; }
 .replay-surface .task-actions button { min-height: 34px; padding: 0 8px; font-size: 12px; }
 .replay-surface .work-empty { margin: 11px 0 0; color: var(--muted); font-size: 13px; }
@@ -312,6 +333,22 @@
 .replay-surface .document-tasks h3 { font-size: 15px; margin: 0; }
 .replay-surface .suggested-tasks { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
 .replay-surface .suggested-tasks label { display: flex; align-items: start; gap: 5px; font-size: 14px; min-height: 26px; overflow-wrap: anywhere; }
+.replay-surface .report-card .work-head { flex-wrap: wrap; }
+.replay-surface .report-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.replay-surface .report-date { min-width: 0; max-width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--card); padding: 6px 8px; font: inherit; }
+.replay-surface .report-feedback { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
+.replay-surface .report-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+.replay-surface .report-metrics div { padding: 8px; border-radius: 8px; background: var(--paper); overflow-wrap: anywhere; }
+.replay-surface .report-metrics dt { color: var(--muted); font-size: 12px; }
+.replay-surface .report-metrics dd { font-weight: 700; font-size: 14px; margin: 4px 0 0; }
+.replay-surface .report-details summary { cursor: pointer; color: var(--red-dark); min-height: 36px; padding: 7px 0; font-weight: 650; font-size: 14px; }
+.replay-surface .report-rows h3, .replay-surface .interrupt-heading { margin: 10px 0 5px; font-size: 14px; }
+.replay-surface .report-rows ul { margin: 0; padding-left: 20px; overflow-wrap: anywhere; font-size: 13px; }
+.replay-surface .interruptions { padding: 0; margin: 0 0 10px; list-style: none; }
+.replay-surface .interruptions li { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 5px 0; font-size: 13px; overflow-wrap: anywhere; }
+.replay-surface .interruptions button { flex: none; min-height: 35px; padding: 0 7px; }
+.replay-surface .interrupt-editor label { display: grid; gap: 7px; margin-top: 10px; }
+.replay-surface .interrupt-editor input { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
 @media (max-width: 699px) {
   .replay-surface .workspace-shell { grid-template-columns: minmax(0, 1fr); }
   .replay-surface .source-pane { position: static; max-height: none; overflow: visible; scroll-margin-top: 12px; }
@@ -333,7 +370,7 @@
   <script>if (location.pathname.endsWith("/clock")) {const base=document.createElement("base");base.href=location.pathname+"/";document.head.append(base);}</script>
   <script src="./assets/audio.js"></script>
   <script>
-const ReplayTemplates = "<template id=\"clock-template\">\n  <section class=\"clock-card\" aria-label=\"专注计时器\">\n    <div class=\"card-header\">\n      <span class=\"phase\" role=\"status\"></span>\n      <button class=\"float-button\" type=\"button\" aria-expanded=\"false\">悬浮</button>\n    </div>\n    <div class=\"timer-area\">\n      <button class=\"timer\" type=\"button\" aria-label=\"编辑计时设置\" aria-haspopup=\"dialog\"><span role=\"timer\"></span></button>\n      <p class=\"edit-hint\">点击倒计时调整设置</p>\n    </div>\n    <progress class=\"progress\" max=\"1\" value=\"0\" aria-label=\"当前阶段进度\"></progress>\n    <div class=\"actions\">\n      <button class=\"primary toggle\" type=\"button\">开始专注</button>\n      <button class=\"reset\" type=\"button\">重置</button>\n      <button class=\"skip-active\" type=\"button\" hidden>跳过微休</button>\n    </div>\n    <div class=\"pending\" hidden>\n      <span role=\"status\">可以微休了</span>\n      <button class=\"accept\" type=\"button\">开始微休</button>\n      <button class=\"skip-pending\" type=\"button\">跳过</button>\n    </div>\n  </section>\n  <section class=\"mode-row\" aria-label=\"计时模式\">\n    <div>\n      <strong>连续模式</strong>\n      <p>随机提醒只做标记，微休和长休由你确认开始。</p>\n    </div>\n    <button class=\"switch\" type=\"button\" role=\"switch\" aria-label=\"连续模式\" aria-checked=\"false\"></button>\n  </section>\n  <p class=\"details summary\"></p>\n  <p class=\"details storage-note\" role=\"status\" hidden>暂时未能保存数据。</p>\n</template>\n<template id=\"sound-template\">\n  <section class=\"sound-panel\" aria-label=\"提示音\">\n    <div class=\"sound-row\">\n      <label>提示音 <select class=\"cue-select\"></select></label>\n      <button class=\"preview-cue\" type=\"button\">试听</button>\n      <button class=\"mute-cue\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\">静音</button>\n    </div>\n    <p class=\"cue-status\" role=\"status\" hidden></p>\n  </section>\n</template>\n<template id=\"float-header-template\">\n  <div class=\"float-header\">\n    <strong class=\"float-label\"></strong>\n    <div class=\"float-tools\">\n      <button class=\"float-sound\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\"></button>\n      <button class=\"collapse\" type=\"button\">收起</button>\n    </div>\n  </div>\n</template>\n<template id=\"settings-template\">\n  <dialog aria-label=\"计时设置\">\n    <form novalidate>\n      <h2>计时设置</h2>\n      <p class=\"dialog-note\">学习段包含微休，最后 10 分钟保留给专注。短学习段会缩短保护时间。计时中保存的设置从下一轮生效。</p>\n      <div class=\"form-grid\">\n        <label>学习段（分钟）<input type=\"number\" name=\"focus\" required autofocus></label>\n        <label>长休（分钟）<input type=\"number\" name=\"long\" required></label>\n        <label>随机间隔下界（分钟）<input type=\"number\" name=\"min\" required></label>\n        <label>随机间隔上界（分钟）<input type=\"number\" name=\"max\" required></label>\n        <label>微休（秒）<input type=\"number\" name=\"micro\" required></label>\n      </div>\n      <p class=\"error\" role=\"alert\" hidden></p>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n<template id=\"tasks-template\">\n  <section class=\"work-card\" aria-label=\"今日任务\">\n    <div class=\"work-head\">\n      <h2>今日任务</h2>\n      <select class=\"task-date\" aria-label=\"查看近 7 天\"></select>\n    </div>\n    <form class=\"new-task work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新任务\" placeholder=\"写下要做的事\" maxlength=\"180\" required>\n      <button class=\"primary\" type=\"submit\">添加任务</button>\n    </form>\n    <ul class=\"task-list work-list\"></ul>\n    <p class=\"task-empty work-empty\">今天还没有任务。</p>\n    <p class=\"task-status sr-only\" role=\"status\"></p>\n  </section>\n  <section class=\"work-card\" aria-label=\"长期计划\">\n    <div class=\"work-head\"><h2>长期计划</h2></div>\n    <form class=\"new-plan work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新计划\" placeholder=\"写下长期计划\" maxlength=\"180\" required>\n      <label class=\"due-label\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <button class=\"primary\" type=\"submit\">添加计划</button>\n    </form>\n    <div class=\"import-panel\">\n      <form class=\"import-url work-form\">\n        <input type=\"url\" name=\"url\" aria-label=\"来源链接\" placeholder=\"粘贴 HTTP 或 HTTPS 链接\" required>\n        <button type=\"submit\" name=\"mode\" value=\"import\">导入链接</button>\n        <button type=\"submit\" name=\"mode\" value=\"save\">仅保存链接</button>\n      </form>\n      <label class=\"file-drop\">选择或拖入 DOCX、PDF、Markdown\n        <input class=\"import-file sr-only\" type=\"file\" accept=\".docx,.pdf,.md,.markdown\">\n      </label>\n      <p class=\"import-message work-empty\" role=\"status\" hidden></p>\n    </div>\n    <ul class=\"plan-list work-list\"></ul>\n    <p class=\"plan-empty work-empty\">还没有长期计划。</p>\n  </section>\n  <dialog class=\"work-edit\" aria-label=\"编辑\">\n    <form class=\"work-edit-form\">\n      <h2></h2>\n      <label>内容 <input type=\"text\" name=\"text\" maxlength=\"180\" required autofocus></label>\n      <label class=\"edit-due\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n  <dialog class=\"source-view\" aria-label=\"计划资料\">\n    <div class=\"source-head\">\n      <h2 class=\"source-title\"></h2>\n      <button class=\"source-close\" type=\"button\">关闭</button>\n    </div>\n    <p class=\"source-empty work-empty\" hidden>导入资料后，可从长期计划点「查看资料」。</p>\n    <p class=\"source-notice work-empty\" role=\"status\" hidden></p>\n    <div class=\"source-actions source-links\">\n      <a class=\"source-link\" target=\"_blank\" rel=\"noopener noreferrer\" hidden>打开来源</a>\n      <a class=\"source-file\" hidden>保存原文件</a>\n      <label class=\"source-attach\" hidden><span class=\"source-attach-label\">添加本机附件</span>\n        <input class=\"source-replace sr-only\" type=\"file\" accept=\".docx,.pdf,.md,.markdown\">\n      </label>\n      <button class=\"source-raw\" type=\"button\" hidden>查看原文</button>\n    </div>\n    <div class=\"document-body\"></div>\n    <section class=\"document-tasks\" aria-label=\"文档中的任务\" hidden>\n      <h3>文档中的任务</h3>\n      <p class=\"work-empty\">勾选要加入的项目，已存在的项目会跳过。</p>\n      <div class=\"suggested-tasks\"></div>\n      <div class=\"source-actions\">\n        <button class=\"import-to-today\" type=\"button\">加入今日任务</button>\n        <button class=\"import-to-plans\" type=\"button\">加入长期计划</button>\n      </div>\n      <p class=\"suggestion-status work-empty\" role=\"status\"></p>\n    </section>\n  </dialog>\n</template>\n";
+const ReplayTemplates = "<template id=\"clock-template\">\n  <section class=\"clock-card\" aria-label=\"专注计时器\">\n    <div class=\"card-header\">\n      <span class=\"phase\" role=\"status\"></span>\n      <button class=\"float-button\" type=\"button\" aria-expanded=\"false\">悬浮</button>\n    </div>\n    <div class=\"timer-area\">\n      <div class=\"digital-face\">\n        <button class=\"timer\" type=\"button\" aria-label=\"编辑计时设置\" aria-haspopup=\"dialog\"><span role=\"timer\"></span></button>\n        <p class=\"edit-hint\">点击倒计时调整设置</p>\n      </div>\n      <div class=\"dial-face\" hidden>\n        <button class=\"clock-dial\" type=\"button\" aria-label=\"查看确切剩余时间和本地时间\" aria-expanded=\"false\">\n          <span class=\"dial-number dial-top\" aria-hidden=\"true\">12</span><span class=\"dial-number dial-right\" aria-hidden=\"true\">3</span>\n          <span class=\"dial-number dial-bottom\" aria-hidden=\"true\">6</span><span class=\"dial-number dial-left\" aria-hidden=\"true\">9</span>\n          <span class=\"dial-hand dial-hour\" aria-hidden=\"true\"></span><span class=\"dial-hand dial-minute\" aria-hidden=\"true\"></span>\n          <span class=\"dial-hand dial-second\" aria-hidden=\"true\" hidden></span>\n        </button>\n        <p class=\"dial-exact\" hidden></p>\n        <button class=\"dial-settings\" type=\"button\" aria-haspopup=\"dialog\">计时设置</button>\n      </div>\n    </div>\n    <progress class=\"progress\" max=\"1\" value=\"0\" aria-label=\"当前阶段进度\"></progress>\n    <div class=\"actions\">\n      <button class=\"primary toggle\" type=\"button\">开始专注</button>\n      <button class=\"reset\" type=\"button\">重置</button>\n      <button class=\"skip-active\" type=\"button\" hidden>跳过微休</button>\n      <button class=\"interrupt-toggle\" type=\"button\" aria-pressed=\"false\">打断</button>\n    </div>\n    <div class=\"clock-extras\">\n      <button class=\"display-toggle\" type=\"button\" aria-pressed=\"false\">指针</button>\n      <button class=\"seconds-toggle\" type=\"button\" aria-pressed=\"false\" hidden>秒针</button>\n      <button class=\"interrupt-note\" type=\"button\" hidden>填写事项</button>\n    </div>\n    <p class=\"interrupt-status details\" hidden></p>\n    <div class=\"pending\" hidden>\n      <span role=\"status\">可以微休了</span>\n      <button class=\"accept\" type=\"button\">开始微休</button>\n      <button class=\"skip-pending\" type=\"button\">跳过</button>\n    </div>\n  </section>\n  <section class=\"mode-row\" aria-label=\"计时模式\">\n    <div>\n      <strong>连续模式</strong>\n      <p>随机提醒只做标记，微休和长休由你确认开始。</p>\n    </div>\n    <button class=\"switch\" type=\"button\" role=\"switch\" aria-label=\"连续模式\" aria-checked=\"false\"></button>\n  </section>\n  <p class=\"details summary\"></p>\n  <p class=\"details storage-note\" role=\"status\" hidden>暂时未能保存数据。</p>\n</template>\n<template id=\"interruption-template\">\n  <dialog class=\"interrupt-editor\" aria-label=\"编辑打断事项\">\n    <form class=\"work-edit-form\">\n      <h2>打断事项</h2>\n      <label>发生了什么 <input type=\"text\" name=\"note\" maxlength=\"180\" autofocus></label>\n      <div class=\"dialog-actions\">\n        <button class=\"interrupt-cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n<template id=\"report-template\">\n  <section class=\"work-card report-card\" aria-label=\"学习日报\">\n    <div class=\"work-head\">\n      <h2>学习日报</h2>\n      <div class=\"report-controls\">\n        <input class=\"report-date\" type=\"date\" aria-label=\"日报日期\">\n        <button class=\"report-today\" type=\"button\">今天</button>\n      </div>\n    </div>\n    <p class=\"report-feedback\"></p>\n    <dl class=\"report-metrics\"></dl>\n    <details class=\"report-details\">\n      <summary>查看学习与任务明细</summary>\n      <div class=\"report-rows\"></div>\n    </details>\n    <h3 class=\"interrupt-heading\">打断记录</h3>\n    <ul class=\"interruptions\"></ul>\n    <div class=\"report-controls\">\n      <button class=\"report-export\" type=\"button\">导出 PDF</button>\n      <a class=\"report-download\" hidden>下载 PDF</a>\n    </div>\n    <p class=\"report-export-status work-empty\" role=\"status\" hidden></p>\n  </section>\n</template>\n<template id=\"sound-template\">\n  <section class=\"sound-panel\" aria-label=\"提示音\">\n    <div class=\"sound-row\">\n      <label>提示音 <select class=\"cue-select\"></select></label>\n      <button class=\"preview-cue\" type=\"button\">试听</button>\n      <button class=\"mute-cue\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\">静音</button>\n    </div>\n    <p class=\"cue-status\" role=\"status\" hidden></p>\n  </section>\n</template>\n<template id=\"float-header-template\">\n  <div class=\"float-header\">\n    <strong class=\"float-label\"></strong>\n    <div class=\"float-tools\">\n      <button class=\"float-sound\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\"></button>\n      <button class=\"collapse\" type=\"button\">收起</button>\n    </div>\n  </div>\n</template>\n<template id=\"settings-template\">\n  <dialog aria-label=\"计时设置\">\n    <form novalidate>\n      <h2>计时设置</h2>\n      <p class=\"dialog-note\">学习段包含微休，最后 10 分钟保留给专注。短学习段会缩短保护时间。计时中保存的设置从下一轮生效。</p>\n      <div class=\"form-grid\">\n        <label>学习段（分钟）<input type=\"number\" name=\"focus\" required autofocus></label>\n        <label>长休（分钟）<input type=\"number\" name=\"long\" required></label>\n        <label>随机间隔下界（分钟）<input type=\"number\" name=\"min\" required></label>\n        <label>随机间隔上界（分钟）<input type=\"number\" name=\"max\" required></label>\n        <label>微休（秒）<input type=\"number\" name=\"micro\" required></label>\n      </div>\n      <p class=\"error\" role=\"alert\" hidden></p>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n<template id=\"tasks-template\">\n  <section class=\"work-card\" aria-label=\"今日任务\">\n    <div class=\"work-head\">\n      <h2>今日任务</h2>\n      <select class=\"task-date\" aria-label=\"查看近 7 天\"></select>\n    </div>\n    <form class=\"new-task work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新任务\" placeholder=\"写下要做的事\" maxlength=\"180\" required>\n      <button class=\"primary\" type=\"submit\">添加任务</button>\n    </form>\n    <ul class=\"task-list work-list\"></ul>\n    <p class=\"task-empty work-empty\">今天还没有任务。</p>\n    <p class=\"task-status sr-only\" role=\"status\"></p>\n  </section>\n  <section class=\"work-card\" aria-label=\"长期计划\">\n    <div class=\"work-head\"><h2>长期计划</h2></div>\n    <form class=\"new-plan work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新计划\" placeholder=\"写下长期计划\" maxlength=\"180\" required>\n      <label class=\"due-label\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <button class=\"primary\" type=\"submit\">添加计划</button>\n    </form>\n    <div class=\"import-panel\">\n      <form class=\"import-url work-form\">\n        <input type=\"url\" name=\"url\" aria-label=\"来源链接\" placeholder=\"粘贴 HTTP 或 HTTPS 链接\" required>\n        <button type=\"submit\" name=\"mode\" value=\"import\">导入链接</button>\n        <button type=\"submit\" name=\"mode\" value=\"save\">仅保存链接</button>\n      </form>\n      <label class=\"file-drop\">选择或拖入 DOCX、PDF、Markdown\n        <input class=\"import-file sr-only\" type=\"file\" accept=\".docx,.pdf,.md,.markdown\">\n      </label>\n      <p class=\"import-message work-empty\" role=\"status\" hidden></p>\n    </div>\n    <ul class=\"plan-list work-list\"></ul>\n    <p class=\"plan-empty work-empty\">还没有长期计划。</p>\n  </section>\n  <dialog class=\"work-edit\" aria-label=\"编辑\">\n    <form class=\"work-edit-form\">\n      <h2></h2>\n      <label>内容 <input type=\"text\" name=\"text\" maxlength=\"180\" required autofocus></label>\n      <label class=\"edit-due\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n  <dialog class=\"source-view\" aria-label=\"计划资料\">\n    <div class=\"source-head\">\n      <h2 class=\"source-title\"></h2>\n      <button class=\"source-close\" type=\"button\">关闭</button>\n    </div>\n    <p class=\"source-empty work-empty\" hidden>导入资料后，可从长期计划点「查看资料」。</p>\n    <p class=\"source-notice work-empty\" role=\"status\" hidden></p>\n    <div class=\"source-actions source-links\">\n      <a class=\"source-link\" target=\"_blank\" rel=\"noopener noreferrer\" hidden>打开来源</a>\n      <a class=\"source-open-file\" target=\"_blank\" rel=\"noopener noreferrer\" hidden>打开原件</a>\n      <a class=\"source-file\" hidden>保存原文件</a>\n      <label class=\"source-attach\" hidden><span class=\"source-attach-label\">添加本机附件</span>\n        <input class=\"source-replace sr-only\" type=\"file\" accept=\".docx,.pdf,.md,.markdown\">\n      </label>\n      <button class=\"source-raw\" type=\"button\" hidden>查看原文</button>\n    </div>\n    <div class=\"document-body\"></div>\n    <section class=\"document-tasks\" aria-label=\"文档中的任务\" hidden>\n      <h3>文档中的任务</h3>\n      <p class=\"work-empty\">勾选要加入的项目，已存在的项目会跳过。</p>\n      <div class=\"suggested-tasks\"></div>\n      <div class=\"source-actions\">\n        <button class=\"import-to-today\" type=\"button\">加入今日任务</button>\n        <button class=\"import-to-plans\" type=\"button\">加入长期计划</button>\n      </div>\n      <p class=\"suggestion-status work-empty\" role=\"status\"></p>\n    </section>\n  </dialog>\n  <dialog class=\"plan-delete\" aria-label=\"删除长期计划\">\n    <form method=\"dialog\">\n      <h2>删除这条长期计划？</h2>\n      <p class=\"dialog-note plan-delete-title\"></p>\n      <div class=\"dialog-actions\">\n        <button type=\"submit\" value=\"cancel\" autofocus>取消</button>\n        <button class=\"primary plan-delete-confirm\" type=\"submit\" value=\"delete\">删除</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n";
 // 独立计时逻辑。时间戳和随机数由调用方传入，不依赖 DOM、音频或存储。
 const ReplayClock = (() => {
   const minute = 60000;
@@ -546,6 +583,11 @@ const ReplayTasks = (() => {
     return typeof value === "string" ? value.trim().slice(0, textLimit) : "";
   }
 
+  function origin(value) {
+    const label = title(value?.title);
+    return label && typeof value.id === "string" ? { id: value.id, title: label, url: ReplaySource.url(value.url) } : null;
+  }
+
   function restore(saved) {
     const readRows = (rows, plan) => {
       if (!Array.isArray(rows)) return [];
@@ -555,7 +597,8 @@ const ReplayTasks = (() => {
         if (!text || typeof row.id !== "string" || !row.id || used.has(row.id)) return [];
         used.add(row.id);
         const source = plan ? ReplaySource.restore(row.source) : null;
-        return [{ id: row.id, text, done: row.done === true, ...(plan ? { due: dateValue(row.due) } : {}), ...(source ? { source } : {}) }];
+        const provenance = origin(row.origin);
+        return [{ id: row.id, text, done: row.done === true, ...(plan ? { due: dateValue(row.due) } : {}), ...(source ? { source } : {}), ...(provenance ? { origin: provenance } : {}) }];
       });
     };
     const days = Object.fromEntries(Object.entries(saved?.days ?? {}).flatMap(([key, rows]) =>
@@ -572,17 +615,19 @@ const ReplayTasks = (() => {
     if (action === "task-from-plan") {
       const plan = state.plans.find(row => row.id === id);
       if (!plan) return state;
-      updated = [...rows, { id: makeId(), text: plan.text, done: false }];
+      updated = [...rows, { id: makeId(), text: plan.text, done: false,
+        origin: { id: plan.id, title: plan.text, url: plan.source?.url ?? "" } }];
     } else if (action.endsWith("-from-document")) {
       if (!Array.isArray(payload.items)) return state;
       const key = value => value.normalize("NFKC").replace(/\s+/g, " ").toLowerCase();
       const seen = new Set(rows.map(row => key(row.text)));
       const accepted = [];
+      const provenance = origin(payload.origin);
       for (const row of payload.items) {
         const label = title(row?.text);
         if (!label || seen.has(key(label))) continue;
         seen.add(key(label));
-        accepted.push({ id: makeId(), text: label, done: row.done === true, ...(isPlan ? { due: "" } : {}) });
+        accepted.push({ id: makeId(), text: label, done: row.done === true, ...(isPlan ? { due: "" } : {}), ...(provenance ? { origin: provenance } : {}) });
       }
       if (!accepted.length) return state;
       updated = [...rows, ...accepted];
@@ -611,7 +656,7 @@ const ReplayTasks = (() => {
     return isPlan ? { ...state, plans: updated } : { ...state, days: { ...state.days, [day]: updated } };
   }
 
-  return { recent, restore, change, textLimit };
+  return { recent, restore, change, textLimit, dateKey };
 })();
 
 const ReplayAudio = (() => {
@@ -721,6 +766,150 @@ const ReplayAudio = (() => {
   return { restore, choose, create, clips: () => ReplayClips };
 })();
 
+const ReplayReports = (() => {
+  const empty = () => ({ focusMs: 0, focusDone: [], cycles: [], plansDone: [], tasksKnown: false });
+  const localDay = time => ReplayTasks.dateKey(new Date(time));
+  const minute = 60000;
+  const clean = value => typeof value === "string" ? value.trim().slice(0, 180) : "";
+  const positiveTime = value => Number.isFinite(value) && value >= 0;
+
+  function restore(saved, now) {
+    const interrupt = item => item && typeof item.id === "string" && positiveTime(item.start)
+      && (item.end === null || positiveTime(item.end))
+      ? { id: item.id, start: item.start, end: item.end, note: clean(item.note), resume: item.resume === true } : null;
+    const parsedActive = interrupt(saved?.active);
+    const days = {};
+    for (const [date, summary] of Object.entries(saved?.days ?? {})) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !summary) continue;
+      const timestamps = value => Array.isArray(value) ? value.filter(positiveTime) : [];
+      days[date] = {
+        focusMs: positiveTime(summary.focusMs) ? summary.focusMs : 0,
+        focusDone: timestamps(summary.focusDone),
+        cycles: timestamps(summary.cycles),
+        plansDone: Array.isArray(summary.plansDone) ? summary.plansDone.flatMap(row =>
+          row && typeof row.id === "string" && clean(row.text) && positiveTime(row.at)
+            ? [{ id: row.id, text: clean(row.text), at: row.at, source: ReplaySource.url(row.source), origin: clean(row.origin) }] : []) : [],
+        tasksKnown: summary.tasksKnown === true,
+      };
+    }
+    return {
+      cursor: positiveTime(saved?.cursor) ? saved.cursor : now,
+      active: parsedActive?.end === null ? parsedActive : null,
+      interruptions: Array.isArray(saved?.interruptions) ? saved.interruptions.map(interrupt).filter(row => row && row.end !== null) : [],
+      days,
+    };
+  }
+
+  function account(report, previous, advanced, now) {
+    const cursor = report.cursor;
+    if (now < cursor) return report;
+    let days = report.days;
+    const update = (date, operation) => {
+      if (days === report.days) days = { ...days };
+      days[date] = operation(days[date] ?? empty());
+    };
+    const old = previous.run;
+    const next = advanced.run;
+    if (old && !report.active && old.pausedAt === null) {
+      if (old.phase === "focus") {
+        const end = Math.min(old.focusEnds, now);
+        let start = Math.max(cursor, old.microEnds ?? cursor);
+        while (start < end) {
+          const date = new Date(start);
+          const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
+          const stop = Math.min(end, midnight);
+          if (stop <= start) break;
+          update(localDay(start), day => ({ ...day, focusMs: day.focusMs + stop - start }));
+          start = stop;
+        }
+        if (next?.phase !== "focus" && old.focusEnds >= cursor && old.focusEnds <= now) {
+          update(localDay(old.focusEnds), day => ({ ...day, focusDone: [...day.focusDone, old.focusEnds] }));
+        }
+      }
+      if ((old.phase === "focus" || old.phase === "long") && next?.phase === "done"
+          && next.longEnds >= cursor && next.longEnds <= now) {
+        update(localDay(next.longEnds), day => ({ ...day, cycles: [...day.cycles, next.longEnds] }));
+      }
+    }
+    return now === cursor && days === report.days ? report : { ...report, cursor: now, days };
+  }
+
+  function taskEvent(report, before, after, action, id, now) {
+    const today = localDay(now);
+    const day = report.days[today] ?? empty();
+    if (before.days[today] !== after.days[today]) {
+      if (day.tasksKnown) return report;
+      return { ...report, days: { ...report.days, [today]: { ...day, tasksKnown: true } } };
+    }
+    if (action !== "plan-toggle") return report;
+    const row = after.plans.find(plan => plan.id === id);
+    if (!row) return report;
+    const existing = day.plansDone.filter(item => item.id !== id);
+    if (!row.done && existing.length === day.plansDone.length) return report;
+    const plansDone = row.done ? [...existing, {
+      id, text: row.text, at: now, source: row.source?.url || row.origin?.url || "", origin: row.origin?.title ?? "",
+    }] : existing;
+    return { ...report, days: { ...report.days, [today]: { ...day, plansDone } } };
+  }
+
+  function interrupt(report, id, now, resume) {
+    if (report.active) {
+      const record = { ...report.active, end: now };
+      return { ...report, active: null, cursor: now, interruptions: [...report.interruptions, record] };
+    }
+    return { ...report, active: { id, start: now, end: null, note: "", resume }, cursor: now };
+  }
+
+  function edit(report, id, note) {
+    const text = clean(note);
+    if (report.active?.id === id && report.active.note !== text) return { ...report, active: { ...report.active, note: text } };
+    if (!report.interruptions.some(row => row.id === id && row.note !== text)) return report;
+    return { ...report, interruptions: report.interruptions.map(row => row.id === id ? { ...row, note: text } : row) };
+  }
+
+  function daySummary(report, tasks, date, now) {
+    const start = new Date(date + "T00:00:00").getTime();
+    const tomorrow = new Date(start);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const end = tomorrow.getTime();
+    const interruptions = [...report.interruptions, ...(report.active ? [report.active] : [])].flatMap(row => {
+      const returned = Math.max(row.start, row.end ?? now);
+      if (row.start >= end || (returned <= start && row.start < start)) return [];
+      const dayMs = Math.max(0, Math.min(returned, end) - Math.max(row.start, start));
+      return [{ ...row, dayMs }];
+    });
+    const summary = report.days[date];
+    const rows = tasks.days[date] ?? [];
+    return { date, recorded: Boolean(summary || interruptions.length), ...(summary ?? empty()), rows, interruptions };
+  }
+
+  function duration(ms) {
+    const secs = Math.max(0, Math.floor(ms / 1000));
+    const hours = Math.floor(secs / (60 * 60));
+    return `${hours ? hours + " 小时 " : ""}${Math.floor(secs / (minute / 1000)) % 60} 分 ${secs % 60} 秒`;
+  }
+
+  function time(value, date) {
+    if (value === null) return "尚未返回";
+    const local = new Date(value);
+    const day = localDay(value);
+    return (day === date ? "" : day + " ") + [local.getHours(), local.getMinutes(), local.getSeconds()]
+      .map(part => String(part).padStart(2, "0")).join(":");
+  }
+
+  function interruptionText(row, date, now) {
+    const total = duration(Math.max(0, (row.end ?? now) - row.start));
+    return `${row.note || "未填写事项"} · 开始 ${time(row.start, date)} · 返回 ${time(row.end, date)} · ${total}`
+      + (localDay(row.start) !== localDay(row.end ?? now) ? ` · 当日 ${duration(row.dayMs)}` : "");
+  }
+
+  function taskText(row) {
+    return (row.done ? "已完成" : "未完成") + " · " + row.text + (row.origin ? "（来自 " + row.origin.title + "）" : "");
+  }
+
+  return { restore, account, taskEvent, interrupt, edit, daySummary, duration, time, interruptionText, taskText, localDay };
+})();
+
 function createReplaySession(win, saved, save, loadFailed = false) {
   const audio = ReplayAudio.create(win);
   const listeners = new Set();
@@ -728,6 +917,8 @@ function createReplaySession(win, saved, save, loadFailed = false) {
     timer: ReplayClock.restore(saved?.timer ?? saved),
     tasks: ReplayTasks.restore(saved?.tasks),
     cue: ReplayAudio.restore(saved?.cue),
+    display: { dial: saved?.display?.dial === true, seconds: saved?.display?.seconds === true },
+    report: ReplayReports.restore(saved?.report, Date.now()),
   };
   let failed = loadFailed;
   let soundStatus = "";
@@ -765,7 +956,7 @@ function createReplaySession(win, saved, save, loadFailed = false) {
   }
 
   function canPlay() {
-    return !disposed && !state.timer.continuous && !state.timer.muted;
+    return !disposed && !state.report.active && !state.timer.continuous && !state.timer.muted;
   }
 
   function unlock() {
@@ -791,17 +982,27 @@ function createReplaySession(win, saved, save, loadFailed = false) {
 
   function tick(live = [...listeners].some(view => view.visible())) {
     const now = Date.now();
+    if (state.report.active) { notify(now); return; }
     const result = ReplayClock.advance(state.timer, now, Math.random, live);
-    if (result.state !== state.timer) commit({ ...state, timer: result.state });
+    const run = state.timer.run;
+    if (result.state !== state.timer || (run?.phase === "focus" && run.pausedAt === null && now - state.report.cursor >= 15000)) {
+      const report = ReplayReports.account(state.report, state.timer, result.state, now);
+      commit({ ...state, timer: result.state, report });
+    }
     if (result.cue) play(false);
     notify(now);
   }
 
   function timer(action, settings) {
     const now = Date.now();
-    const result = action === "reset" ? { state: state.timer, cue: false } : ReplayClock.advance(state.timer, now, Math.random, true);
+    if (state.report.active && action !== "mute" && action !== "save") return;
+    const result = state.report.active ? { state: state.timer, cue: false }
+      : ReplayClock.advance(state.timer, now, Math.random, action !== "reset");
     const next = ReplayClock.act(result.state, action, now, Math.random, settings);
-    if (next !== state.timer) commit({ ...state, timer: next });
+    if (next !== state.timer) {
+      const report = ReplayReports.account(state.report, state.timer, result.state, now);
+      commit({ ...state, timer: next, report });
+    }
     if (!canPlay()) audio.stop();
     if (action === "toggle" || action === "mute" || action === "continuous") unlock();
     if (result.cue && next.run?.pausedAt === null && next.run.microEnds !== null) play(false);
@@ -829,9 +1030,43 @@ function createReplaySession(win, saved, save, loadFailed = false) {
       notify(now);
       return false;
     }
-    commit({ ...state, tasks: next });
+    const report = ReplayReports.taskEvent(state.report, state.tasks, next, action, payload.id, now);
+    commit({ ...state, tasks: next, report });
     notify(now);
     return true;
+  }
+
+  function display(key) {
+    if (key !== "dial" && key !== "seconds") return;
+    commit({ ...state, display: { ...state.display, [key]: !state.display[key] } });
+    notify();
+  }
+
+  function interrupt() {
+    const now = Date.now();
+    const active = state.report.active;
+    if (active) {
+      const resume = active.resume && state.timer.run?.pausedAt === active.start;
+      const timer = resume ? ReplayClock.act(state.timer, "toggle", Math.max(now, active.start), Math.random) : state.timer;
+      commit({ ...state, timer, report: ReplayReports.interrupt(state.report, active.id, now, false) });
+      unlock();
+    } else {
+      const advanced = ReplayClock.advance(state.timer, now, Math.random, false).state;
+      const accounted = ReplayReports.account(state.report, state.timer, advanced, now);
+      const run = advanced.run;
+      const resume = run?.pausedAt === null && (run.phase === "focus" || run.phase === "long");
+      const timer = resume ? ReplayClock.act(advanced, "toggle", now, Math.random) : advanced;
+      commit({ ...state, timer, report: ReplayReports.interrupt(accounted, makeId(), now, resume) });
+      audioRequest++;
+      audio.stop();
+    }
+    notify(now);
+  }
+
+  function editInterruption(id, note) {
+    const report = ReplayReports.edit(state.report, id, note);
+    if (report !== state.report) commit({ ...state, report });
+    notify();
   }
 
   function subscribe(view) {
@@ -855,7 +1090,10 @@ function createReplaySession(win, saved, save, loadFailed = false) {
     audio.close();
   }
 
-  return { timer, tasks, select, preview: () => play(true), unlock, subscribe, dispose, makeId, saved: () => pendingSave, getState: () => state };
+  return {
+    timer, tasks, select, display, interrupt, editInterruption, preview: () => play(true), unlock,
+    subscribe, dispose, makeId, saved: () => pendingSave, getState: () => state,
+  };
 }
 
 function webAttachments(win) {
@@ -1184,6 +1422,7 @@ function mountReplayImports(root, session, environment, showToday, web) {
   const notice = find(".source-notice");
   const link = find(".source-link");
   const file = find(".source-file");
+  const fileOpen = find(".source-open-file");
   const attach = find(".source-attach");
   const replace = find(".source-replace");
   const rawToggle = find(".source-raw");
@@ -1197,6 +1436,7 @@ function mountReplayImports(root, session, environment, showToday, web) {
   let busy = false;
   let disposed = false;
   let viewing;
+  let previewTrigger;
   let viewerSequence = 0;
   let releasePdf;
   let objectURL;
@@ -1400,7 +1640,8 @@ function mountReplayImports(root, session, environment, showToday, web) {
     };
     if (kind === "task") showToday();
     const before = count();
-    session.tasks(`${kind}-from-document`, { items });
+    const source = current(viewing);
+    session.tasks(`${kind}-from-document`, { items, origin: source ? { id: source.id, title: source.text, url: source.source?.url } : null });
     const added = count() - before;
     say(suggestionStatus, added ? `已添加 ${added} 项，跳过 ${items.length - added} 个重复项目。` : "所选项目已存在。");
     for (const { check } of selectedRows) check.checked = false;
@@ -1416,6 +1657,7 @@ function mountReplayImports(root, session, environment, showToday, web) {
     if (objectURL) win.URL.revokeObjectURL(objectURL);
     objectURL = null;
     file.removeAttribute("href");
+    fileOpen.removeAttribute("href");
     rawToggle.onclick = null;
     renderSuggestions([]);
     body.replaceChildren();
@@ -1489,10 +1731,11 @@ function mountReplayImports(root, session, environment, showToday, web) {
     }
   }
 
-  async function open(id) {
+  async function open(id, trigger) {
     const plan = current(id);
     if (!plan?.source || disposed) return;
     clearViewer();
+    if (viewing !== id || trigger) previewTrigger = trigger;
     viewing = id;
     const sequence = viewerSequence;
     const source = plan.source;
@@ -1504,6 +1747,7 @@ function mountReplayImports(root, session, environment, showToday, web) {
     if (source.url) link.href = source.url;
     else link.removeAttribute("href");
     file.hidden = true;
+    fileOpen.hidden = true;
     rawToggle.hidden = true;
     attach.hidden = false;
     attach.querySelector("span").textContent = source.attachment ? "替换本机附件" : "添加本机附件";
@@ -1521,6 +1765,10 @@ function mountReplayImports(root, session, environment, showToday, web) {
         file.href = objectURL;
         file.download = name;
         file.hidden = false;
+        if (kind === "pdf" && web) {
+          fileOpen.href = objectURL;
+          fileOpen.hidden = false;
+        }
       }
       say(notice, source.notice);
       if (kind === "pdf") { await renderPdf(bytes, sequence); return; }
@@ -1544,15 +1792,20 @@ function mountReplayImports(root, session, environment, showToday, web) {
   }
 
   function close() {
-    if (web) blankPane();
-    else modal.close();
+    if (web) {
+      blankPane();
+      const trigger = previewTrigger?.isConnected ? previewTrigger : zone.querySelector("input");
+      previewTrigger = null;
+      trigger.focus({ preventScroll: !win.matchMedia("(max-width: 699px)").matches });
+    } else modal.close();
   }
   closeButton.addEventListener("click", close);
   modal.addEventListener("close", () => { if (!modal.open) { viewing = null; clearViewer(); } });
   async function remove(plan) {
+    const managed = current(plan.id)?.source?.attachment;
     if (!session.tasks("plan-delete", { id: plan.id })) return;
     if (viewing === plan.id) close();
-    if (await session.saved()) await removeAsset(plan.source?.attachment);
+    if (await session.saved()) await removeAsset(managed);
   }
 
   function dispose() {
@@ -1578,6 +1831,8 @@ function mountReplayTasks(root, session, clone, documents, web) {
   const taskStatus = find(".task-status");
   const edit = find(".work-edit");
   const editor = edit.querySelector("form");
+  const deleteDialog = find(".plan-delete");
+  const deleteTitle = find(".plan-delete-title");
   let selected = null;
   let day;
   let current;
@@ -1585,6 +1840,7 @@ function mountReplayTasks(root, session, clone, documents, web) {
   let shownDay;
   let editing;
   let editTrigger;
+  let deleting;
   const imports = mountReplayImports(root, session, documents, () => { selected = null; }, web);
 
   function el(tag, text, className) {
@@ -1630,6 +1886,7 @@ function mountReplayTasks(root, session, clone, documents, web) {
       time.dateTime = row.due;
       content.append(time);
     }
+    if (row.origin) content.append(el("span", "来自 " + row.origin.title, "item-origin"));
     label.append(check, content);
     item.append(label);
     check.addEventListener("change", () => {
@@ -1643,8 +1900,13 @@ function mountReplayTasks(root, session, clone, documents, web) {
       const actions = el("div", null, "task-actions");
       actions.append(control("编辑", event => openEditor(row, plan, event.currentTarget)));
       if (plan) {
-        if (row.source) actions.append(control("查看资料", () => imports.open(row.id)));
-        actions.append(control("删除", () => { if (doc.defaultView.confirm("删除这条长期计划？")) imports.remove(row); }));
+        if (row.source) actions.append(control("查看资料", event => imports.open(row.id, event.currentTarget)));
+        actions.append(control("删除", () => {
+          deleting = row;
+          deleteDialog.returnValue = "";
+          deleteTitle.textContent = row.text;
+          deleteDialog.showModal();
+        }));
         actions.append(control("加到今日", () => {
           selected = null;
           if (session.tasks("task-from-plan", { id: row.id })) taskStatus.textContent = "已添加到今日任务";
@@ -1709,6 +1971,10 @@ function mountReplayTasks(root, session, clone, documents, web) {
     });
   }
   editor.querySelector(".cancel").addEventListener("click", () => edit.close());
+  deleteDialog.addEventListener("close", () => {
+    if (deleteDialog.returnValue === "delete" && deleting) imports.remove(deleting);
+    deleting = null;
+  });
   edit.addEventListener("close", () => {
     editTrigger?.focus();
     editTrigger = null;
@@ -1730,7 +1996,276 @@ function mountReplayTasks(root, session, clone, documents, web) {
   return { render, dispose: imports.dispose };
 }
 
-function mountReplayView(root, session, { web = false, styles = "", documents } = {}) {
+const ReplayReportPdf = (() => {
+  const writer = new TextEncoder();
+  const font = '"Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
+  const width = 1190;
+  const height = 1684;
+  const margin = 88;
+  const utf16 = text => "FEFF" + text.split("").map(character => character.charCodeAt(0).toString(16).padStart(4, "0")).join("").toUpperCase();
+
+  function layout(context, rows) {
+    const pages = [[]];
+    let y = 178;
+    for (const row of rows) {
+      const section = row.section === true;
+      const available = width - margin * 2;
+      const prefix = section ? "700 34px " : "400 28px ";
+      const leading = section ? 53 : 42;
+      context.font = prefix + font;
+      const words = typeof Intl.Segmenter === "function"
+        ? [...new Intl.Segmenter("zh", { granularity: "grapheme" }).segment(row.text)].map(part => part.segment)
+        : Array.from(row.text);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        if (line && context.measureText(line + word).width > available) { lines.push(line); line = ""; }
+        line += word;
+      }
+      if (line || !lines.length) lines.push(line);
+      if (section) y += 10;
+      for (const [index, text] of lines.entries()) {
+        if (y + leading * (section && index === 0 ? 2 : 1) > height - 105) { pages.push([]); y = 178; }
+        pages.at(-1).push({ text, y, font: prefix + font, section });
+        y += leading;
+      }
+    }
+    return pages;
+  }
+
+  function jpeg(canvas) {
+    return new Promise((resolve, reject) => canvas.toBlob(async blob => {
+      if (!blob || blob.type !== "image/jpeg") { reject(new Error("无法生成 PDF 页面图像")); return; }
+      try { resolve(new Uint8Array(await blob.arrayBuffer())); } catch (error) { reject(error); }
+    }, "image/jpeg", 0.9));
+  }
+
+  async function generate(doc, title, rows) {
+    const canvas = doc.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("浏览器没有可用的本地画布");
+    const pages = layout(context, rows);
+    const chunks = [];
+    const offsets = [0];
+    let length = 0;
+    const append = part => { const data = typeof part === "string" ? writer.encode(part) : part; chunks.push(data); length += data.length; };
+    function object(value, binary) {
+      offsets.push(length);
+      append(`${offsets.length - 1} 0 obj\n${value}`);
+      if (binary) { append("\nstream\n"); append(binary); append("\nendstream"); }
+      append("\nendobj\n");
+    }
+    append("%PDF-1.4\n");
+    object("<< /Type /Catalog /Pages 2 0 R >>");
+    object(`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, index) => `${3 + index * 3} 0 R`).join(" ")}] >>`);
+    for (const [index, page] of pages.entries()) {
+      context.fillStyle = "#fffdf9";
+      context.fillRect(0, 0, width, height);
+      context.textBaseline = "alphabetic";
+      context.fillStyle = "#922d29";
+      context.font = "700 48px " + font;
+      context.fillText(title, margin, 109);
+      context.fillRect(margin, 132, width - margin * 2, 3);
+      for (const row of page) {
+        context.fillStyle = row.section ? "#922d29" : "#301c18";
+        context.font = row.font;
+        context.fillText(row.text, margin, row.y);
+      }
+      const footer = `第 ${index + 1} / ${pages.length} 页`;
+      context.fillStyle = "#70534a";
+      context.font = "400 25px " + font;
+      context.fillText(footer, width - margin - context.measureText(footer).width, height - 65);
+      const picture = await jpeg(canvas);
+      const pageNumber = 3 + index * 3;
+      object(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /ReportImage ${pageNumber + 2} 0 R >> >> /Contents ${pageNumber + 1} 0 R >>`);
+      const words = utf16([title, ...page.map(row => row.text), footer].join("\n"));
+      const commands = writer.encode(`/Span << /ActualText <${words}> >> BDC\nq 595 0 0 842 0 0 cm /ReportImage Do Q\nEMC`);
+      object(`<< /Length ${commands.byteLength} >>`, commands);
+      object(`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${picture.byteLength} >>`, picture);
+    }
+    object(`<< /Title <${utf16(title)}> /Creator (Replay Focus Clock) >>`);
+    const xref = length;
+    append(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+    for (const offset of offsets.slice(1)) append(`${String(offset).padStart(10, "0")} 00000 n \n`);
+    append(`trailer\n<< /Size ${offsets.length} /Root 1 0 R /Info ${offsets.length - 1} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    return new doc.defaultView.Blob(chunks, { type: "application/pdf" });
+  }
+
+  return { generate };
+})();
+
+function mountReplayReport(root, session, clone, editInterruption, saveInVault) {
+  clone("report-template", root);
+  const doc = root.ownerDocument;
+  const win = doc.defaultView;
+  const find = selector => root.querySelector(selector);
+  const date = find(".report-date");
+  const metric = find(".report-metrics");
+  const feedback = find(".report-feedback");
+  const details = find(".report-rows");
+  const timeline = find(".interruptions");
+  const save = find(".report-export");
+  const download = find(".report-download");
+  const actionStatus = find(".report-export-status");
+  let selected = "";
+  let lastDate;
+  let lastReport;
+  let lastTasks;
+  let lastSecond;
+  let downloadURL;
+  let disposed = false;
+
+  function node(tag, text) {
+    const element = doc.createElement(tag);
+    if (text != null) element.textContent = text;
+    return element;
+  }
+
+  function today(now) { return ReplayReports.localDay(now); }
+
+  function summary(state, now) {
+    const current = ReplayReports.account(state.report, state.timer, state.timer, now);
+    return ReplayReports.daySummary(current, state.tasks, selected || today(now), now);
+  }
+
+  function say(line) {
+    actionStatus.textContent = line;
+    actionStatus.hidden = !line;
+  }
+
+  function remark(day) {
+    const done = day.rows.filter(task => task.done).length;
+    if (!day.recorded) return day.rows.length ? "这一天保留了旧版任务记录。" : "这一天还没有学习记录。";
+    if (!day.focusMs) return day.rows.length ? `今日任务完成 ${done} 项，尚无净学习时间。` : "这一天尚无净学习时间。";
+    const milestone = day.cycles.length ? `，完成 ${day.cycles.length} 轮完整循环` : "";
+    return `净学习 ${ReplayReports.duration(day.focusMs)}${milestone}。今日任务完成 ${done} 项。`;
+  }
+
+  function metrics(day) {
+    return [
+      ["净学习", day.recorded ? ReplayReports.duration(day.focusMs) : "—"],
+      ["完成学习段", day.recorded ? `${day.focusDone.length} 次` : "—"],
+      ["完整循环", day.recorded ? `${day.cycles.length} 轮` : "—"],
+      ["当日任务", day.recorded || day.rows.length
+        ? `已完成 ${day.rows.filter(row => row.done).length} · 未完成 ${day.rows.filter(row => !row.done).length}` : "—"],
+      ["当日完成的长期计划", day.recorded ? `${day.plansDone.length} 项` : "—"],
+    ];
+  }
+
+  function activities(day) {
+    return [
+      ["完成学习段", day.focusDone.map(at => "学习段 · " + ReplayReports.time(at, day.date))],
+      ["完整循环", day.cycles.map(at => "长休结束 · " + ReplayReports.time(at, day.date))],
+      ["当日任务明细", day.rows.map(row => ReplayReports.taskText(row) + (row.origin?.url ? " · " + row.origin.url : ""))],
+      ["当日完成的长期计划", day.plansDone.map(plan =>
+        `${plan.text}${plan.origin ? "（来自 " + plan.origin + "）" : ""} · ${ReplayReports.time(plan.at, day.date)}${plan.source ? " · " + plan.source : ""}`)],
+    ];
+  }
+
+  function reportRows(day, now) {
+    const sections = [...activities(day), ["打断记录", day.interruptions.map(row => ReplayReports.interruptionText(row, day.date, now))]];
+    return [
+      { text: remark(day) },
+      ...metrics(day).map(([name, value]) => ({ text: `${name} · ${value}` })),
+      ...sections.flatMap(([title, rows]) => [{ section: true, text: title }, ...(rows.length ? rows : ["无记录"]).map(text => ({ text }))]),
+    ];
+  }
+
+  function render(state, now) {
+    date.max = today(now);
+    const chosen = selected || today(now);
+    if (date.value !== chosen) date.value = chosen;
+    if (lastDate === chosen && lastReport === state.report && lastTasks === state.tasks && lastSecond === Math.floor(now / 1000)) return;
+    const day = summary(state, now);
+    const previous = [...metric.children];
+    for (const [index, [label, value]] of metrics(day).entries()) {
+      if (!previous[index]) {
+        const item = node("div");
+        item.append(node("dt", label), node("dd", value));
+        metric.append(item);
+      } else if (previous[index].lastChild.textContent !== value) previous[index].lastChild.textContent = value;
+    }
+    const feedbackText = remark(day);
+    if (feedback.textContent !== feedbackText) feedback.textContent = feedbackText;
+    if (lastDate !== chosen || lastReport !== state.report || lastTasks !== state.tasks) {
+      details.replaceChildren(...activities(day).flatMap(([title, rows]) => {
+        const list = node("ul");
+        list.append(...(rows.length ? rows : ["无记录"]).map(text => node("li", text)));
+        return [node("h3", title), list];
+      }));
+      timeline.replaceChildren(...day.interruptions.map(row => {
+        const item = node("li");
+        item.dataset.id = row.id;
+        item.append(node("span", ReplayReports.interruptionText(row, day.date, now)));
+        const edit = node("button", "编辑事项");
+        edit.type = "button";
+        edit.addEventListener("click", () => editInterruption(row.id, edit));
+        item.append(edit);
+        return item;
+      }));
+      if (!day.interruptions.length) timeline.append(node("li", "这一天没有打断记录。"));
+    } else if (state.report.active) {
+      const row = day.interruptions.find(item => item.id === state.report.active.id);
+      const label = row && [...timeline.children].find(item => item.dataset.id === row.id)?.firstChild;
+      if (label) label.textContent = ReplayReports.interruptionText(row, day.date, now);
+    }
+    lastDate = chosen;
+    lastReport = state.report;
+    lastTasks = state.tasks;
+    lastSecond = Math.floor(now / 1000);
+  }
+
+  function onSelect(value) {
+    const now = Date.now();
+    selected = value && value < today(now) ? value : "";
+    say("");
+    resetDownload();
+    render(session.getState(), now);
+  }
+  date.addEventListener("change", () => onSelect(date.value));
+  find(".report-today").addEventListener("click", () => onSelect(""));
+
+  function resetDownload() {
+    if (downloadURL) win.URL.revokeObjectURL(downloadURL);
+    downloadURL = null;
+    download.hidden = true;
+    download.removeAttribute("href");
+  }
+
+  save.addEventListener("click", async () => {
+    const now = Date.now();
+    const day = summary(session.getState(), now);
+    if (!day.recorded && !day.rows.length) { say("这一天没有可导出的记录。"); return; }
+    const title = `重放专注钟日报 ${day.date}`;
+    const filename = `重放专注钟日报-${day.date}.pdf`;
+    resetDownload();
+    save.disabled = true;
+    say("正在生成本地 PDF…");
+    try {
+      const pdf = await ReplayReportPdf.generate(doc, title, reportRows(day, now));
+      if (disposed) return;
+      if (saveInVault) {
+        const path = await saveInVault(filename, pdf);
+        say("已保存到笔记库 · " + path);
+      } else {
+        downloadURL = win.URL.createObjectURL(pdf);
+        download.href = downloadURL;
+        download.download = filename;
+        download.hidden = false;
+        download.click();
+        say("已生成 PDF。");
+      }
+    } catch {
+      say("暂时无法保存 PDF，请检查本机存储权限后重试。");
+    } finally { save.disabled = false; }
+  });
+
+  return { render, dispose() { disposed = true; resetDownload(); } };
+}
+
+function mountReplayView(root, session, { web = false, styles = "", documents, saveReport } = {}) {
   const doc = root.ownerDocument;
   const win = doc.defaultView;
   const views = new Set();
@@ -1761,12 +2296,18 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
   function mountClock(target, compact = false) {
     clone("clock-template", target);
     clone("settings-template", target);
+    clone("interruption-template", target);
     const find = selector => target.querySelector(selector);
     const view = {
       compact, card: find(".clock-card"), label: find(".phase"), digits: find(".timer span"),
       progress: find(".progress"), toggle: find(".toggle"), mode: find(".switch"),
       pending: find(".pending"), accept: find(".accept"), skipActive: find(".skip-active"),
       summary: find(".summary"), storage: find(".storage-note"), float: find(".float-button"), sound: find(".float-sound"),
+      digital: find(".digital-face"), dialFace: find(".dial-face"), dial: find(".clock-dial"),
+      exact: find(".dial-exact"), second: find(".dial-second"), settingsButton: find(".dial-settings"),
+      display: find(".display-toggle"), secondsButton: find(".seconds-toggle"), reset: find(".reset"),
+      skipPending: find(".skip-pending"), interrupt: find(".interrupt-toggle"),
+      note: find(".interrupt-note"), interruption: find(".interrupt-status"), exactUntil: 0,
     };
     views.add(view);
     view.float.hidden = compact || !web;
@@ -1788,13 +2329,17 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
       input.max = field.max;
       input.step = field.step;
     }
-    timerButton.addEventListener("click", () => {
+    let settingsTrigger;
+    function openSettings(event) {
+      settingsTrigger = event.currentTarget;
       const settings = session.getState().timer.settings;
       for (const [name] of fields) form.elements.namedItem(name).value = settings[name];
       error.hidden = true;
       dialog.showModal();
-    });
-    dialog.addEventListener("close", () => timerButton.focus());
+    }
+    timerButton.addEventListener("click", openSettings);
+    view.settingsButton.addEventListener("click", openSettings);
+    dialog.addEventListener("close", () => settingsTrigger?.focus());
     find(".cancel").addEventListener("click", () => dialog.close());
     form.addEventListener("submit", event => {
       event.preventDefault();
@@ -1809,6 +2354,36 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
       session.timer("save", settings);
       dialog.close();
     });
+    view.display.addEventListener("click", () => { view.exactUntil = 0; session.display("dial"); });
+    view.secondsButton.addEventListener("click", () => session.display("seconds"));
+    view.dial.addEventListener("click", () => {
+      const now = Date.now();
+      view.exactUntil = view.exactUntil > now ? 0 : now + 5000;
+      repaint();
+    });
+    view.interrupt.addEventListener("click", session.interrupt);
+    const editor = find(".interrupt-editor");
+    const editorForm = editor.querySelector("form");
+    const note = editorForm.elements.namedItem("note");
+    let editingId;
+    let editTrigger;
+    view.editInterruption = (id, trigger) => {
+      const report = session.getState().report;
+      const record = report.active?.id === id ? report.active : report.interruptions.find(row => row.id === id);
+      if (!record) return;
+      editingId = id;
+      editTrigger = trigger;
+      note.value = record.note;
+      editor.showModal();
+    };
+    editor.querySelector(".interrupt-cancel").addEventListener("click", () => editor.close());
+    editor.addEventListener("close", () => editTrigger?.focus());
+    editorForm.addEventListener("submit", event => {
+      event.preventDefault();
+      session.editInterruption(editingId, note.value);
+      editor.close();
+    });
+    view.note.addEventListener("click", () => view.editInterruption(session.getState().report.active?.id, view.note));
     target.addEventListener("pointerdown", session.unlock, { passive: true });
     target.addEventListener("keydown", session.unlock);
     return view;
@@ -1834,8 +2409,8 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
       const { muted, continuous } = state.timer;
       if (select.value !== state.cue.selection) select.value = state.cue.selection;
       muteLabel(mute, muted);
-      preview.disabled = muted || continuous;
-      const label = continuous ? "连续模式已静音" : muted ? "" : message;
+      preview.disabled = muted || continuous || Boolean(state.report.active);
+      const label = state.report.active ? "打断期间静音" : continuous ? "连续模式已静音" : muted ? "" : message;
       status.hidden = !label;
       text(status, label);
     };
@@ -1852,16 +2427,45 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
       idle: "开始专注", waiting: "开始长休", done: "开始下一轮",
     }[clock.phase] ?? (clock.paused ? "继续" : "暂停");
     const floating = Boolean(pip || (inline && !inline.hidden));
+    const interruption = state.report.active;
+    const interrupted = Boolean(interruption);
+    const { dial, seconds: showSeconds } = state.display;
     for (const view of views) {
       view.card.dataset.phase = clock.phase;
-      text(view.label, labels[clock.phase] + (clock.paused ? " · 已暂停" : ""));
+      text(view.label, labels[clock.phase] + (interrupted ? " · 打断中" : clock.paused ? " · 已暂停" : ""));
       text(view.digits, digits);
       view.progress.value = clock.progress;
       text(view.toggle, toggleLabel);
+      view.toggle.disabled = view.reset.disabled = view.mode.disabled = interrupted;
       view.mode.setAttribute("aria-checked", String(timer.continuous));
       view.pending.hidden = !timer.run?.pending;
-      view.accept.disabled = clock.paused;
+      view.accept.disabled = clock.paused || interrupted;
+      view.skipPending.disabled = view.skipActive.disabled = interrupted;
       view.skipActive.hidden = clock.phase !== "micro";
+      text(view.interrupt, interrupted ? "回来继续" : "打断");
+      view.interrupt.setAttribute("aria-pressed", String(interrupted));
+      view.note.hidden = !interrupted;
+      view.interruption.hidden = !interrupted;
+      if (interrupted) {
+        text(view.note, interruption.note ? "编辑打断事项" : "填写事项");
+        text(view.interruption, `开始 ${ReplayReports.time(interruption.start, ReplayReports.localDay(now))}${interruption.note ? " · " + interruption.note : ""}`);
+      }
+      view.digital.hidden = dial;
+      view.dialFace.hidden = !dial;
+      view.display.setAttribute("aria-pressed", String(dial));
+      text(view.display, dial ? "数字" : "指针");
+      view.secondsButton.hidden = !dial;
+      view.secondsButton.setAttribute("aria-pressed", String(showSeconds));
+      view.second.hidden = !showSeconds;
+      if (dial) {
+        view.dial.style.setProperty("--hour-angle", (seconds / 120) % 360 + "deg");
+        view.dial.style.setProperty("--minute-angle", (seconds / 10) % 360 + "deg");
+        view.dial.style.setProperty("--second-angle", (seconds * 6) % 360 + "deg");
+        const revealed = view.exactUntil > now;
+        view.exact.hidden = !revealed;
+        view.dial.setAttribute("aria-expanded", String(revealed));
+        if (revealed) text(view.exact, `剩余 ${digits} · 本地 ${ReplayReports.time(now, ReplayReports.localDay(now))}`);
+      }
       if (!view.compact) {
         text(view.summary, `学习 ${settings.focus} 分钟（含微休） · 微休 ${settings.micro} 秒 · 随机间隔 ${settings.min}–${settings.max} 分钟 · 长休 ${settings.long} 分钟`);
         text(view.float, opening ? "正在打开…" : floating ? "收起悬浮" : "悬浮");
@@ -1874,6 +2478,7 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
     if (web) doc.title = clock.phase === "idle" ? "重放专注钟" : `${digits} · ${labels[clock.phase]} · 重放专注钟`;
     renderSound(state, soundStatus);
     tasksView.render(state.tasks, now);
+    reportView.render(state, now);
   }
 
   function repaint() {
@@ -1970,6 +2575,7 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
   const main = mountClock(root);
   const renderSound = mountSound(main.card);
   const tasksView = mountReplayTasks(root, session, clone, documents, web);
+  const reportView = mountReplayReport(root, session, clone, main.editInterruption, saveReport);
   const unsubscribe = session.subscribe({
     render,
     visible: () => (root.isConnected && doc.visibilityState === "visible")
@@ -1980,6 +2586,7 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
     disposed = true;
     unsubscribe();
     tasksView.dispose();
+    reportView.dispose();
     pip?.close();
     inline?.remove();
     root.removeEventListener("pointerdown", session.unlock);

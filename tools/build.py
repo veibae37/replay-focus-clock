@@ -136,8 +136,8 @@ def main():
     notices = read(ROOT / "LICENSE") + "\n" + credits + "\n" + document_licenses
     resources = "/*!\n" + notices.replace("*/", "* /") + "\n*/\n" + audio + "\n" + import_bundle
     common = templates + "\n".join(read(SRC / (name + ".js")) for name in (
-        "clock", "import-source", "tasks", "audio", "session", "attachments",
-        "import-documents", "import-network", "import-view", "task-view", "view",
+        "clock", "import-source", "tasks", "audio", "reports", "session", "attachments",
+        "import-documents", "import-network", "import-view", "task-view", "report-pdf", "report-view", "view",
     ))
     web_app = common + "\n" + read(SRC / "web.js")
     write(ROOT / "index.html", web_page(css, script(resources), web_app))

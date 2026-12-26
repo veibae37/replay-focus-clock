@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const sounds = /^const ReplayClips = .+;$/m.exec(readFileSync("dist/web/clock/assets/audio.js", "utf8"))[0];
-const source = [sounds, ...["src/clock.js", "src/import-source.js", "src/tasks.js", "src/audio.js"]
+const source = [sounds, ...["src/clock.js", "src/import-source.js", "src/tasks.js", "src/audio.js", "src/reports.js"]
   .map(path => readFileSync(path, "utf8"))].join("\n");
-const { ReplayClock: clock, ReplayTasks: tasks, ReplayAudio: audio } =
-  runInNewContext(source + "\n({ ReplayClock, ReplayTasks, ReplayAudio })", { URL });
+const { ReplayClock: clock, ReplayTasks: tasks, ReplayAudio: audio, ReplayReports: reports } =
+  runInNewContext(source + "\n({ ReplayClock, ReplayTasks, ReplayAudio, ReplayReports })", { URL });
 const minute = 60000;
 const start = new Date(2026, 11, 26, 23, 59).getTime();
 const rng = () => 0;
@@ -59,3 +59,43 @@ for (const clip of clips) {
   assert.ok(!randomPool.includes(clip.id));
 }
 console.log("计时默认值、独立随机间隔、末段保护、历史日期隔离、计划复制及 20 个音效映射全部通过");
+
+const night = new Date(2026, 11, 26, 23, 59, 50).getTime();
+const settings = { focus: 0.6, long: 0.1, min: 0.1, max: 0.1, micro: 2 };
+let running = clock.act(clock.act(defaults, "save", night, rng, settings), "toggle", night, rng);
+let report = reports.restore(null, night);
+report = reports.account(report, running, running, night + 4000);
+running = clock.act(running, "toggle", night + 4000, rng);
+report = reports.interrupt(report, "one", night + 4000, true);
+report = reports.edit(report, "one", "跨午夜的打断");
+const reopened = reports.restore(JSON.parse(JSON.stringify(report)), night + 24000);
+assert.equal(reopened.active.end, null);
+assert.equal(reopened.active.note, "跨午夜的打断");
+assert.equal(reopened.interruptions.length, 0);
+report = reports.interrupt(reopened, "one", night + 24000, false);
+running = clock.act(running, "toggle", night + 24000, rng);
+let advanced = clock.advance(running, night + 26000, rng, true).state;
+report = reports.account(report, running, advanced, night + 26000);
+running = advanced;
+advanced = clock.advance(running, night + 28000, rng, false).state;
+report = reports.account(report, running, advanced, night + 28000);
+running = advanced;
+advanced = clock.advance(running, night + 62000, rng, false).state;
+report = reports.account(report, running, advanced, night + 62000);
+assert.equal(advanced.run.phase, "done");
+let firstDay = reports.daySummary(report, board, "2026-12-26", night + 62000);
+let nextDay = reports.daySummary(report, board, "2026-12-27", night + 62000);
+assert.equal(firstDay.focusMs, 4000);
+assert.equal(nextDay.focusMs, 30000);
+assert.equal(firstDay.interruptions[0].dayMs, 6000);
+assert.equal(nextDay.interruptions[0].dayMs, 14000);
+assert.equal(firstDay.interruptions[0].end, night + 24000);
+assert.equal(nextDay.focusDone.length, 1);
+assert.equal(nextDay.cycles.length, 1);
+report = reports.account(report, advanced, advanced, night + 63000);
+assert.equal(reports.daySummary(report, board, "2026-12-27", night + 63000).cycles.length, 1);
+const historical = reports.restore(null, night + 100000);
+const previousRun = clock.act(clock.act(defaults, "save", night, rng, settings), "toggle", night, rng);
+const previousEnd = clock.advance(previousRun, night + 100000, rng, false).state;
+assert.equal(reports.daySummary(reports.account(historical, previousRun, previousEnd, night + 100000), board, "2026-12-26", night + 100000).recorded, false);
+console.log("日报跨日、微休扣除、打断真实返回、完整循环去重与旧版不补计通过");

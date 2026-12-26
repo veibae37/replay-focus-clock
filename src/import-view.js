@@ -12,6 +12,7 @@ function mountReplayImports(root, session, environment, showToday, web) {
   const notice = find(".source-notice");
   const link = find(".source-link");
   const file = find(".source-file");
+  const fileOpen = find(".source-open-file");
   const attach = find(".source-attach");
   const replace = find(".source-replace");
   const rawToggle = find(".source-raw");
@@ -25,6 +26,7 @@ function mountReplayImports(root, session, environment, showToday, web) {
   let busy = false;
   let disposed = false;
   let viewing;
+  let previewTrigger;
   let viewerSequence = 0;
   let releasePdf;
   let objectURL;
@@ -228,7 +230,8 @@ function mountReplayImports(root, session, environment, showToday, web) {
     };
     if (kind === "task") showToday();
     const before = count();
-    session.tasks(`${kind}-from-document`, { items });
+    const source = current(viewing);
+    session.tasks(`${kind}-from-document`, { items, origin: source ? { id: source.id, title: source.text, url: source.source?.url } : null });
     const added = count() - before;
     say(suggestionStatus, added ? `已添加 ${added} 项，跳过 ${items.length - added} 个重复项目。` : "所选项目已存在。");
     for (const { check } of selectedRows) check.checked = false;
@@ -244,6 +247,7 @@ function mountReplayImports(root, session, environment, showToday, web) {
     if (objectURL) win.URL.revokeObjectURL(objectURL);
     objectURL = null;
     file.removeAttribute("href");
+    fileOpen.removeAttribute("href");
     rawToggle.onclick = null;
     renderSuggestions([]);
     body.replaceChildren();
@@ -317,10 +321,11 @@ function mountReplayImports(root, session, environment, showToday, web) {
     }
   }
 
-  async function open(id) {
+  async function open(id, trigger) {
     const plan = current(id);
     if (!plan?.source || disposed) return;
     clearViewer();
+    if (viewing !== id || trigger) previewTrigger = trigger;
     viewing = id;
     const sequence = viewerSequence;
     const source = plan.source;
@@ -332,6 +337,7 @@ function mountReplayImports(root, session, environment, showToday, web) {
     if (source.url) link.href = source.url;
     else link.removeAttribute("href");
     file.hidden = true;
+    fileOpen.hidden = true;
     rawToggle.hidden = true;
     attach.hidden = false;
     attach.querySelector("span").textContent = source.attachment ? "替换本机附件" : "添加本机附件";
@@ -349,6 +355,10 @@ function mountReplayImports(root, session, environment, showToday, web) {
         file.href = objectURL;
         file.download = name;
         file.hidden = false;
+        if (kind === "pdf" && web) {
+          fileOpen.href = objectURL;
+          fileOpen.hidden = false;
+        }
       }
       say(notice, source.notice);
       if (kind === "pdf") { await renderPdf(bytes, sequence); return; }
@@ -372,15 +382,20 @@ function mountReplayImports(root, session, environment, showToday, web) {
   }
 
   function close() {
-    if (web) blankPane();
-    else modal.close();
+    if (web) {
+      blankPane();
+      const trigger = previewTrigger?.isConnected ? previewTrigger : zone.querySelector("input");
+      previewTrigger = null;
+      trigger.focus({ preventScroll: !win.matchMedia("(max-width: 699px)").matches });
+    } else modal.close();
   }
   closeButton.addEventListener("click", close);
   modal.addEventListener("close", () => { if (!modal.open) { viewing = null; clearViewer(); } });
   async function remove(plan) {
+    const managed = current(plan.id)?.source?.attachment;
     if (!session.tasks("plan-delete", { id: plan.id })) return;
     if (viewing === plan.id) close();
-    if (await session.saved()) await removeAsset(plan.source?.attachment);
+    if (await session.saved()) await removeAsset(managed);
   }
 
   function dispose() {

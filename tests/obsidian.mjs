@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join, normalize } from "node:path";
 import { attach, connect, sleep, wait, watchAudio } from "./cdp.mjs";
 import { verifyObsidianImports, reopenSource } from "./imports.mjs";
+import { verifyPluginReport } from "./reports-browser.mjs";
 
 const profile = process.argv[2];
 const isolatedVault = normalize(process.argv[3]);
@@ -93,6 +94,7 @@ try {
   assert.equal(await page.js("document.querySelector('.replay-plugin .clock-card').dataset.phase"), "focus");
   await reopenSource(page, "合成 Word 计划");
   await wait(async () => (await page.getText(".document-body")).includes("Word 正文标题"), "插件重开读到本机文档");
+  await verifyPluginReport(page, isolatedVault);
   console.log("隔离 Vault 的真实 Obsidian 中，安装、命令视图、试听、计时、任务/计划落盘、窄屏触屏及重新启用恢复通过");
 } finally {
   await browser.send("Browser.close").catch(() => {});

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { attach, connect, sleep, wait, watchAudio } from "./cdp.mjs";
-import { verifyWebImports } from "./imports.mjs";
+import { verifyWebImports, fixture } from "./imports.mjs";
+import { verifyReports } from "./reports-browser.mjs";
 
 const browser = await connect(process.argv[2]);
 const site = process.argv[3];
@@ -171,6 +172,14 @@ try {
   assert.equal(await file.getText(".timer span"), "45:00");
   await pip.click(".collapse");
   console.log("离线 HTML 试听、Chrome 原生浮窗和设置同步通过");
+  await file.fileInput(".import-file", [fixture("plan.md")]);
+  await wait(async () => (await file.getText(".document-body")).includes("合成 Markdown 计划"), "离线 HTML 附件导入");
+  await file.send("Page.reload");
+  await ready(file);
+  await wait(() => file.js("document.querySelector('.plan-list .item-title')?.textContent === '合成 Markdown 计划'"), "离线 HTML 附件持久");
+  await file.click(".plan-list .task-actions button:nth-child(2)");
+  await wait(async () => (await file.getText(".document-body")).includes("合成 Markdown 计划"), "离线 HTML 附件重开");
+  console.log("直接打开离线 HTML 可导入并重新打开本机 Markdown");
 
   const mobile = await open(pathToFileURL(process.cwd() + "/index.html").href);
   await mobile.js("localStorage.removeItem('replay-focus-clock.v2')");
@@ -195,6 +204,7 @@ try {
   assert.equal(await legacy.js("document.querySelector('.switch').getAttribute('aria-checked')"), "true");
   console.log("初版 Web 保存格式迁移通过");
   await verifyWebImports(await open(site));
+  await verifyReports(browser, await open(site));
 } finally {
   await browser.send("Browser.close").catch(() => {});
   browser.close();

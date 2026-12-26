@@ -21,6 +21,11 @@ const ReplayTasks = (() => {
     return typeof value === "string" ? value.trim().slice(0, textLimit) : "";
   }
 
+  function origin(value) {
+    const label = title(value?.title);
+    return label && typeof value.id === "string" ? { id: value.id, title: label, url: ReplaySource.url(value.url) } : null;
+  }
+
   function restore(saved) {
     const readRows = (rows, plan) => {
       if (!Array.isArray(rows)) return [];
@@ -30,7 +35,8 @@ const ReplayTasks = (() => {
         if (!text || typeof row.id !== "string" || !row.id || used.has(row.id)) return [];
         used.add(row.id);
         const source = plan ? ReplaySource.restore(row.source) : null;
-        return [{ id: row.id, text, done: row.done === true, ...(plan ? { due: dateValue(row.due) } : {}), ...(source ? { source } : {}) }];
+        const provenance = origin(row.origin);
+        return [{ id: row.id, text, done: row.done === true, ...(plan ? { due: dateValue(row.due) } : {}), ...(source ? { source } : {}), ...(provenance ? { origin: provenance } : {}) }];
       });
     };
     const days = Object.fromEntries(Object.entries(saved?.days ?? {}).flatMap(([key, rows]) =>
@@ -47,17 +53,19 @@ const ReplayTasks = (() => {
     if (action === "task-from-plan") {
       const plan = state.plans.find(row => row.id === id);
       if (!plan) return state;
-      updated = [...rows, { id: makeId(), text: plan.text, done: false }];
+      updated = [...rows, { id: makeId(), text: plan.text, done: false,
+        origin: { id: plan.id, title: plan.text, url: plan.source?.url ?? "" } }];
     } else if (action.endsWith("-from-document")) {
       if (!Array.isArray(payload.items)) return state;
       const key = value => value.normalize("NFKC").replace(/\s+/g, " ").toLowerCase();
       const seen = new Set(rows.map(row => key(row.text)));
       const accepted = [];
+      const provenance = origin(payload.origin);
       for (const row of payload.items) {
         const label = title(row?.text);
         if (!label || seen.has(key(label))) continue;
         seen.add(key(label));
-        accepted.push({ id: makeId(), text: label, done: row.done === true, ...(isPlan ? { due: "" } : {}) });
+        accepted.push({ id: makeId(), text: label, done: row.done === true, ...(isPlan ? { due: "" } : {}), ...(provenance ? { origin: provenance } : {}) });
       }
       if (!accepted.length) return state;
       updated = [...rows, ...accepted];
@@ -86,5 +94,5 @@ const ReplayTasks = (() => {
     return isPlan ? { ...state, plans: updated } : { ...state, days: { ...state.days, [day]: updated } };
   }
 
-  return { recent, restore, change, textLimit };
+  return { recent, restore, change, textLimit, dateKey };
 })();

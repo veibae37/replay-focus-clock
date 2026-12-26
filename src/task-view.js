@@ -12,6 +12,8 @@ function mountReplayTasks(root, session, clone, documents, web) {
   const taskStatus = find(".task-status");
   const edit = find(".work-edit");
   const editor = edit.querySelector("form");
+  const deleteDialog = find(".plan-delete");
+  const deleteTitle = find(".plan-delete-title");
   let selected = null;
   let day;
   let current;
@@ -19,6 +21,7 @@ function mountReplayTasks(root, session, clone, documents, web) {
   let shownDay;
   let editing;
   let editTrigger;
+  let deleting;
   const imports = mountReplayImports(root, session, documents, () => { selected = null; }, web);
 
   function el(tag, text, className) {
@@ -64,6 +67,7 @@ function mountReplayTasks(root, session, clone, documents, web) {
       time.dateTime = row.due;
       content.append(time);
     }
+    if (row.origin) content.append(el("span", "来自 " + row.origin.title, "item-origin"));
     label.append(check, content);
     item.append(label);
     check.addEventListener("change", () => {
@@ -77,8 +81,13 @@ function mountReplayTasks(root, session, clone, documents, web) {
       const actions = el("div", null, "task-actions");
       actions.append(control("编辑", event => openEditor(row, plan, event.currentTarget)));
       if (plan) {
-        if (row.source) actions.append(control("查看资料", () => imports.open(row.id)));
-        actions.append(control("删除", () => { if (doc.defaultView.confirm("删除这条长期计划？")) imports.remove(row); }));
+        if (row.source) actions.append(control("查看资料", event => imports.open(row.id, event.currentTarget)));
+        actions.append(control("删除", () => {
+          deleting = row;
+          deleteDialog.returnValue = "";
+          deleteTitle.textContent = row.text;
+          deleteDialog.showModal();
+        }));
         actions.append(control("加到今日", () => {
           selected = null;
           if (session.tasks("task-from-plan", { id: row.id })) taskStatus.textContent = "已添加到今日任务";
@@ -143,6 +152,10 @@ function mountReplayTasks(root, session, clone, documents, web) {
     });
   }
   editor.querySelector(".cancel").addEventListener("click", () => edit.close());
+  deleteDialog.addEventListener("close", () => {
+    if (deleteDialog.returnValue === "delete" && deleting) imports.remove(deleting);
+    deleting = null;
+  });
   edit.addEventListener("close", () => {
     editTrigger?.focus();
     editTrigger = null;

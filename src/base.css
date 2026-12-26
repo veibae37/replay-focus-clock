@@ -133,6 +133,20 @@ a { color: var(--red-dark); }
 }
 .timer:hover { background: var(--phase-tint); }
 .edit-hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.dial-face { display: grid; justify-items: center; gap: 7px; }
+.clock-dial { display: block; position: relative; width: min(200px, 100%); aspect-ratio: 1; min-height: 0; border-radius: 50%; padding: 0; background: #fbf5ef; border: 1px solid #dfd0c6; color: var(--ink); }
+.clock-dial:hover { background: #f5eae0; }
+.dial-number { position: absolute; font: 700 clamp(13px, 2.5vw, 17px) system-ui, sans-serif; transform: translate(-50%, -50%); }
+.dial-top { left: 50%; top: 10%; }
+.dial-right { left: 90%; top: 50%; }
+.dial-bottom { left: 50%; top: 90%; }
+.dial-left { left: 10%; top: 50%; }
+.dial-hand { display: block; position: absolute; bottom: 50%; left: 50%; width: 3px; height: 31%; background: var(--ink); border-radius: 8px; transform-origin: 50% 100%; }
+.dial-hour { width: 5px; height: 22%; transform: translateX(-50%) rotate(var(--hour-angle, 0deg)); }
+.dial-minute { transform: translateX(-50%) rotate(var(--minute-angle, 0deg)); }
+.dial-second { width: 1px; height: 35%; background: var(--red); transform: translateX(-50%) rotate(var(--second-angle, 0deg)); }
+.clock-dial::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--ink); }
+.dial-exact { margin: 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .progress {
   display: block;
   width: 100%;
@@ -151,6 +165,10 @@ a { color: var(--red-dark); }
 .primary { color: #fff; background: var(--red); border-color: var(--red); }
 .primary:hover { color: #fff; background: var(--red-dark); border-color: var(--red-dark); }
 .actions .primary { min-width: 128px; }
+.clock-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 8px; }
+.clock-extras button, .dial-settings { padding: 0 10px; min-height: 38px; }
+.interrupt-toggle[aria-pressed="true"], .seconds-toggle[aria-pressed="true"] { border-color: var(--red); color: var(--red-dark); background: var(--tint); }
+.interrupt-status { overflow-wrap: anywhere; }
 .pending {
   margin-top: 18px;
   padding: 12px;
@@ -196,6 +214,8 @@ a { color: var(--red-dark); }
 .compact .clock-card { padding: 14px 16px; box-shadow: none; border: 0; border-radius: 0; }
 .compact .timer-area { margin: 10px 0 14px; }
 .compact .timer { font-size: clamp(56px, 22vw, 84px); }
+.compact .clock-dial { width: 123px; }
+.compact .clock-extras button { min-height: 34px; }
 .compact .edit-hint { margin-top: 4px; }
 .compact .details { padding: 0 14px 12px; margin: 0; }
 .compact .mode-row { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 4px 16px; }
@@ -253,6 +273,7 @@ dialog h2 { margin: 0; font-size: 21px; }
 .item-title { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 14px; }
 .is-done .item-title { color: var(--muted); text-decoration: line-through; }
 .item-due { font-size: 12px; color: var(--muted); }
+.item-origin { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .task-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-inline-start: auto; }
 .task-actions button { min-height: 34px; padding: 0 8px; font-size: 12px; }
 .work-empty { margin: 11px 0 0; color: var(--muted); font-size: 13px; }
@@ -302,6 +323,22 @@ dialog h2 { margin: 0; font-size: 21px; }
 .document-tasks h3 { font-size: 15px; margin: 0; }
 .suggested-tasks { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
 .suggested-tasks label { display: flex; align-items: start; gap: 5px; font-size: 14px; min-height: 26px; overflow-wrap: anywhere; }
+.report-card .work-head { flex-wrap: wrap; }
+.report-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.report-date { min-width: 0; max-width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--card); padding: 6px 8px; font: inherit; }
+.report-feedback { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
+.report-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+.report-metrics div { padding: 8px; border-radius: 8px; background: var(--paper); overflow-wrap: anywhere; }
+.report-metrics dt { color: var(--muted); font-size: 12px; }
+.report-metrics dd { font-weight: 700; font-size: 14px; margin: 4px 0 0; }
+.report-details summary { cursor: pointer; color: var(--red-dark); min-height: 36px; padding: 7px 0; font-weight: 650; font-size: 14px; }
+.report-rows h3, .interrupt-heading { margin: 10px 0 5px; font-size: 14px; }
+.report-rows ul { margin: 0; padding-left: 20px; overflow-wrap: anywhere; font-size: 13px; }
+.interruptions { padding: 0; margin: 0 0 10px; list-style: none; }
+.interruptions li { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 5px 0; font-size: 13px; overflow-wrap: anywhere; }
+.interruptions button { flex: none; min-height: 35px; padding: 0 7px; }
+.interrupt-editor label { display: grid; gap: 7px; margin-top: 10px; }
+.interrupt-editor input { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
 @media (max-width: 699px) {
   .workspace-shell { grid-template-columns: minmax(0, 1fr); }
   .source-pane { position: static; max-height: none; overflow: visible; scroll-margin-top: 12px; }

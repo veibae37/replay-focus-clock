@@ -16,7 +16,10 @@ class ReplayFocusView extends ItemView {
     root.className = "replay-surface replay-plugin";
     this.contentEl.classList.add("replay-obsidian-content");
     this.contentEl.replaceChildren(root);
-    this.unmountReplay = mountReplayView(root, this.plugin.session, { documents: this.plugin.documents });
+    this.unmountReplay = mountReplayView(root, this.plugin.session, {
+      documents: this.plugin.documents,
+      saveReport: (filename, blob) => this.plugin.saveReport(filename, blob),
+    });
   }
 
   async onClose() {
@@ -57,6 +60,18 @@ module.exports = class ReplayFocusClockPlugin extends Plugin {
       await leaf.setViewState({ type: replayViewType, active: true });
     }
     await workspace.revealLeaf(leaf);
+  }
+
+  async saveReport(filename, blob) {
+    const vault = this.app.vault;
+    const folder = "重放专注钟日报";
+    if (!vault.getAbstractFileByPath(folder)) await vault.createFolder(folder);
+    let path = folder + "/" + filename;
+    for (let index = 2; vault.getAbstractFileByPath(path); index++) {
+      path = folder + "/" + filename.replace(/\.pdf$/, `-${index}.pdf`);
+    }
+    await vault.createBinary(path, await blob.arrayBuffer());
+    return path;
   }
 
   onunload() {

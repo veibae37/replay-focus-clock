@@ -133,6 +133,20 @@
 }
 .replay-surface .timer:hover { background: var(--phase-tint); }
 .replay-surface .edit-hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.replay-surface .dial-face { display: grid; justify-items: center; gap: 7px; }
+.replay-surface .clock-dial { display: block; position: relative; width: min(200px, 100%); aspect-ratio: 1; min-height: 0; border-radius: 50%; padding: 0; background: #fbf5ef; border: 1px solid #dfd0c6; color: var(--ink); }
+.replay-surface .clock-dial:hover { background: #f5eae0; }
+.replay-surface .dial-number { position: absolute; font: 700 clamp(13px, 2.5vw, 17px) system-ui, sans-serif; transform: translate(-50%, -50%); }
+.replay-surface .dial-top { left: 50%; top: 10%; }
+.replay-surface .dial-right { left: 90%; top: 50%; }
+.replay-surface .dial-bottom { left: 50%; top: 90%; }
+.replay-surface .dial-left { left: 10%; top: 50%; }
+.replay-surface .dial-hand { display: block; position: absolute; bottom: 50%; left: 50%; width: 3px; height: 31%; background: var(--ink); border-radius: 8px; transform-origin: 50% 100%; }
+.replay-surface .dial-hour { width: 5px; height: 22%; transform: translateX(-50%) rotate(var(--hour-angle, 0deg)); }
+.replay-surface .dial-minute { transform: translateX(-50%) rotate(var(--minute-angle, 0deg)); }
+.replay-surface .dial-second { width: 1px; height: 35%; background: var(--red); transform: translateX(-50%) rotate(var(--second-angle, 0deg)); }
+.replay-surface .clock-dial::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--ink); }
+.replay-surface .dial-exact { margin: 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .replay-surface .progress {
   display: block;
   width: 100%;
@@ -151,6 +165,10 @@
 .replay-surface .primary { color: #fff; background: var(--red); border-color: var(--red); }
 .replay-surface .primary:hover { color: #fff; background: var(--red-dark); border-color: var(--red-dark); }
 .replay-surface .actions .primary { min-width: 128px; }
+.replay-surface .clock-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 8px; }
+.replay-surface .clock-extras button, .replay-surface .dial-settings { padding: 0 10px; min-height: 38px; }
+.replay-surface .interrupt-toggle[aria-pressed="true"], .replay-surface .seconds-toggle[aria-pressed="true"] { border-color: var(--red); color: var(--red-dark); background: var(--tint); }
+.replay-surface .interrupt-status { overflow-wrap: anywhere; }
 .replay-surface .pending {
   margin-top: 18px;
   padding: 12px;
@@ -196,6 +214,8 @@
 .replay-surface.compact .clock-card, .replay-surface .compact .clock-card { padding: 14px 16px; box-shadow: none; border: 0; border-radius: 0; }
 .replay-surface.compact .timer-area, .replay-surface .compact .timer-area { margin: 10px 0 14px; }
 .replay-surface.compact .timer, .replay-surface .compact .timer { font-size: clamp(56px, 22vw, 84px); }
+.replay-surface.compact .clock-dial, .replay-surface .compact .clock-dial { width: 123px; }
+.replay-surface.compact .clock-extras button, .replay-surface .compact .clock-extras button { min-height: 34px; }
 .replay-surface.compact .edit-hint, .replay-surface .compact .edit-hint { margin-top: 4px; }
 .replay-surface.compact .details, .replay-surface .compact .details { padding: 0 14px 12px; margin: 0; }
 .replay-surface.compact .mode-row, .replay-surface .compact .mode-row { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 4px 16px; }
@@ -253,6 +273,7 @@
 .replay-surface .item-title { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 14px; }
 .replay-surface .is-done .item-title { color: var(--muted); text-decoration: line-through; }
 .replay-surface .item-due { font-size: 12px; color: var(--muted); }
+.replay-surface .item-origin { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .replay-surface .task-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-inline-start: auto; }
 .replay-surface .task-actions button { min-height: 34px; padding: 0 8px; font-size: 12px; }
 .replay-surface .work-empty { margin: 11px 0 0; color: var(--muted); font-size: 13px; }
@@ -302,6 +323,22 @@
 .replay-surface .document-tasks h3 { font-size: 15px; margin: 0; }
 .replay-surface .suggested-tasks { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
 .replay-surface .suggested-tasks label { display: flex; align-items: start; gap: 5px; font-size: 14px; min-height: 26px; overflow-wrap: anywhere; }
+.replay-surface .report-card .work-head { flex-wrap: wrap; }
+.replay-surface .report-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.replay-surface .report-date { min-width: 0; max-width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--card); padding: 6px 8px; font: inherit; }
+.replay-surface .report-feedback { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
+.replay-surface .report-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+.replay-surface .report-metrics div { padding: 8px; border-radius: 8px; background: var(--paper); overflow-wrap: anywhere; }
+.replay-surface .report-metrics dt { color: var(--muted); font-size: 12px; }
+.replay-surface .report-metrics dd { font-weight: 700; font-size: 14px; margin: 4px 0 0; }
+.replay-surface .report-details summary { cursor: pointer; color: var(--red-dark); min-height: 36px; padding: 7px 0; font-weight: 650; font-size: 14px; }
+.replay-surface .report-rows h3, .replay-surface .interrupt-heading { margin: 10px 0 5px; font-size: 14px; }
+.replay-surface .report-rows ul { margin: 0; padding-left: 20px; overflow-wrap: anywhere; font-size: 13px; }
+.replay-surface .interruptions { padding: 0; margin: 0 0 10px; list-style: none; }
+.replay-surface .interruptions li { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 5px 0; font-size: 13px; overflow-wrap: anywhere; }
+.replay-surface .interruptions button { flex: none; min-height: 35px; padding: 0 7px; }
+.replay-surface .interrupt-editor label { display: grid; gap: 7px; margin-top: 10px; }
+.replay-surface .interrupt-editor input { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
 @media (max-width: 699px) {
   .replay-surface .workspace-shell { grid-template-columns: minmax(0, 1fr); }
   .replay-surface .source-pane { position: static; max-height: none; overflow: visible; scroll-margin-top: 12px; }

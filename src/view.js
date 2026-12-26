@@ -1,4 +1,4 @@
-function mountReplayView(root, session, { web = false, styles = "", documents } = {}) {
+function mountReplayView(root, session, { web = false, styles = "", documents, saveReport } = {}) {
   const doc = root.ownerDocument;
   const win = doc.defaultView;
   const views = new Set();
@@ -29,12 +29,18 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
   function mountClock(target, compact = false) {
     clone("clock-template", target);
     clone("settings-template", target);
+    clone("interruption-template", target);
     const find = selector => target.querySelector(selector);
     const view = {
       compact, card: find(".clock-card"), label: find(".phase"), digits: find(".timer span"),
       progress: find(".progress"), toggle: find(".toggle"), mode: find(".switch"),
       pending: find(".pending"), accept: find(".accept"), skipActive: find(".skip-active"),
       summary: find(".summary"), storage: find(".storage-note"), float: find(".float-button"), sound: find(".float-sound"),
+      digital: find(".digital-face"), dialFace: find(".dial-face"), dial: find(".clock-dial"),
+      exact: find(".dial-exact"), second: find(".dial-second"), settingsButton: find(".dial-settings"),
+      display: find(".display-toggle"), secondsButton: find(".seconds-toggle"), reset: find(".reset"),
+      skipPending: find(".skip-pending"), interrupt: find(".interrupt-toggle"),
+      note: find(".interrupt-note"), interruption: find(".interrupt-status"), exactUntil: 0,
     };
     views.add(view);
     view.float.hidden = compact || !web;
@@ -56,13 +62,17 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
       input.max = field.max;
       input.step = field.step;
     }
-    timerButton.addEventListener("click", () => {
+    let settingsTrigger;
+    function openSettings(event) {
+      settingsTrigger = event.currentTarget;
       const settings = session.getState().timer.settings;
       for (const [name] of fields) form.elements.namedItem(name).value = settings[name];
       error.hidden = true;
       dialog.showModal();
-    });
-    dialog.addEventListener("close", () => timerButton.focus());
+    }
+    timerButton.addEventListener("click", openSettings);
+    view.settingsButton.addEventListener("click", openSettings);
+    dialog.addEventListener("close", () => settingsTrigger?.focus());
     find(".cancel").addEventListener("click", () => dialog.close());
     form.addEventListener("submit", event => {
       event.preventDefault();
@@ -77,6 +87,36 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
       session.timer("save", settings);
       dialog.close();
     });
+    view.display.addEventListener("click", () => { view.exactUntil = 0; session.display("dial"); });
+    view.secondsButton.addEventListener("click", () => session.display("seconds"));
+    view.dial.addEventListener("click", () => {
+      const now = Date.now();
+      view.exactUntil = view.exactUntil > now ? 0 : now + 5000;
+      repaint();
+    });
+    view.interrupt.addEventListener("click", session.interrupt);
+    const editor = find(".interrupt-editor");
+    const editorForm = editor.querySelector("form");
+    const note = editorForm.elements.namedItem("note");
+    let editingId;
+    let editTrigger;
+    view.editInterruption = (id, trigger) => {
+      const report = session.getState().report;
+      const record = report.active?.id === id ? report.active : report.interruptions.find(row => row.id === id);
+      if (!record) return;
+      editingId = id;
+      editTrigger = trigger;
+      note.value = record.note;
+      editor.showModal();
+    };
+    editor.querySelector(".interrupt-cancel").addEventListener("click", () => editor.close());
+    editor.addEventListener("close", () => editTrigger?.focus());
+    editorForm.addEventListener("submit", event => {
+      event.preventDefault();
+      session.editInterruption(editingId, note.value);
+      editor.close();
+    });
+    view.note.addEventListener("click", () => view.editInterruption(session.getState().report.active?.id, view.note));
     target.addEventListener("pointerdown", session.unlock, { passive: true });
     target.addEventListener("keydown", session.unlock);
     return view;
@@ -102,8 +142,8 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
       const { muted, continuous } = state.timer;
       if (select.value !== state.cue.selection) select.value = state.cue.selection;
       muteLabel(mute, muted);
-      preview.disabled = muted || continuous;
-      const label = continuous ? "连续模式已静音" : muted ? "" : message;
+      preview.disabled = muted || continuous || Boolean(state.report.active);
+      const label = state.report.active ? "打断期间静音" : continuous ? "连续模式已静音" : muted ? "" : message;
       status.hidden = !label;
       text(status, label);
     };
@@ -120,16 +160,45 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
       idle: "开始专注", waiting: "开始长休", done: "开始下一轮",
     }[clock.phase] ?? (clock.paused ? "继续" : "暂停");
     const floating = Boolean(pip || (inline && !inline.hidden));
+    const interruption = state.report.active;
+    const interrupted = Boolean(interruption);
+    const { dial, seconds: showSeconds } = state.display;
     for (const view of views) {
       view.card.dataset.phase = clock.phase;
-      text(view.label, labels[clock.phase] + (clock.paused ? " · 已暂停" : ""));
+      text(view.label, labels[clock.phase] + (interrupted ? " · 打断中" : clock.paused ? " · 已暂停" : ""));
       text(view.digits, digits);
       view.progress.value = clock.progress;
       text(view.toggle, toggleLabel);
+      view.toggle.disabled = view.reset.disabled = view.mode.disabled = interrupted;
       view.mode.setAttribute("aria-checked", String(timer.continuous));
       view.pending.hidden = !timer.run?.pending;
-      view.accept.disabled = clock.paused;
+      view.accept.disabled = clock.paused || interrupted;
+      view.skipPending.disabled = view.skipActive.disabled = interrupted;
       view.skipActive.hidden = clock.phase !== "micro";
+      text(view.interrupt, interrupted ? "回来继续" : "打断");
+      view.interrupt.setAttribute("aria-pressed", String(interrupted));
+      view.note.hidden = !interrupted;
+      view.interruption.hidden = !interrupted;
+      if (interrupted) {
+        text(view.note, interruption.note ? "编辑打断事项" : "填写事项");
+        text(view.interruption, `开始 ${ReplayReports.time(interruption.start, ReplayReports.localDay(now))}${interruption.note ? " · " + interruption.note : ""}`);
+      }
+      view.digital.hidden = dial;
+      view.dialFace.hidden = !dial;
+      view.display.setAttribute("aria-pressed", String(dial));
+      text(view.display, dial ? "数字" : "指针");
+      view.secondsButton.hidden = !dial;
+      view.secondsButton.setAttribute("aria-pressed", String(showSeconds));
+      view.second.hidden = !showSeconds;
+      if (dial) {
+        view.dial.style.setProperty("--hour-angle", (seconds / 120) % 360 + "deg");
+        view.dial.style.setProperty("--minute-angle", (seconds / 10) % 360 + "deg");
+        view.dial.style.setProperty("--second-angle", (seconds * 6) % 360 + "deg");
+        const revealed = view.exactUntil > now;
+        view.exact.hidden = !revealed;
+        view.dial.setAttribute("aria-expanded", String(revealed));
+        if (revealed) text(view.exact, `剩余 ${digits} · 本地 ${ReplayReports.time(now, ReplayReports.localDay(now))}`);
+      }
       if (!view.compact) {
         text(view.summary, `学习 ${settings.focus} 分钟（含微休） · 微休 ${settings.micro} 秒 · 随机间隔 ${settings.min}–${settings.max} 分钟 · 长休 ${settings.long} 分钟`);
         text(view.float, opening ? "正在打开…" : floating ? "收起悬浮" : "悬浮");
@@ -142,6 +211,7 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
     if (web) doc.title = clock.phase === "idle" ? "重放专注钟" : `${digits} · ${labels[clock.phase]} · 重放专注钟`;
     renderSound(state, soundStatus);
     tasksView.render(state.tasks, now);
+    reportView.render(state, now);
   }
 
   function repaint() {
@@ -238,6 +308,7 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
   const main = mountClock(root);
   const renderSound = mountSound(main.card);
   const tasksView = mountReplayTasks(root, session, clone, documents, web);
+  const reportView = mountReplayReport(root, session, clone, main.editInterruption, saveReport);
   const unsubscribe = session.subscribe({
     render,
     visible: () => (root.isConnected && doc.visibilityState === "visible")
@@ -248,6 +319,7 @@ function mountReplayView(root, session, { web = false, styles = "", documents } 
     disposed = true;
     unsubscribe();
     tasksView.dispose();
+    reportView.dispose();
     pip?.close();
     inline?.remove();
     root.removeEventListener("pointerdown", session.unlock);

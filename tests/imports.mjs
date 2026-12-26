@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
+import { readFile } from "node:fs/promises";
 import { wait } from "./cdp.mjs";
 
 export const fixture = name => resolve(".build-cache/fixtures", name);
@@ -66,6 +67,10 @@ export async function verifyWebImports(page) {
 
   await upload(page, "plan.pdf", "Synthetic PDF plan");
   await actualText(page, ".pdf-navigation output", "1 / 2");
+  assert.equal(await page.js(`(async () => {
+    const link = document.querySelector(".source-open-file");
+    return !link.hidden && (await fetch(link.href)).headers.get("content-type") === "application/pdf";
+  })()`), true, "可以打开本机 PDF 原件");
   await page.click(".pdf-navigation button:last-child");
   await actualText(page, ".pdf-navigation output", "2 / 2");
   assert.ok(await page.js(`(() => {
@@ -107,6 +112,13 @@ export async function verifyWebImports(page) {
     })()`), true, `预览布局宽度 ${width}`);
     await page.click(".source-close", true);
   }
+  await page.send("Emulation.clearDeviceMetricsOverride");
+  const keepOriginal = await readFile(fixture("plan.docx"));
+  const word = await lookup(page, "合成 Word 计划");
+  await page.click(word + " .task-actions button:nth-last-child(2)");
+  await page.click(".plan-delete-confirm");
+  await wait(async () => !await lookup(page, "合成 Word 计划"), "移除计划记录");
+  assert.deepEqual(await readFile(fixture("plan.docx")), keepOriginal);
   console.log("Web 正文、MD 任务去重、DOCX、翻页及扫描 PDF、跨域和登录降级、附件持久、768/390 布局通过");
 }
 

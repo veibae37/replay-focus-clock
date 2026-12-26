@@ -5,15 +5,34 @@
       <button class="float-button" type="button" aria-expanded="false">悬浮</button>
     </div>
     <div class="timer-area">
-      <button class="timer" type="button" aria-label="编辑计时设置" aria-haspopup="dialog"><span role="timer"></span></button>
-      <p class="edit-hint">点击倒计时调整设置</p>
+      <div class="digital-face">
+        <button class="timer" type="button" aria-label="编辑计时设置" aria-haspopup="dialog"><span role="timer"></span></button>
+        <p class="edit-hint">点击倒计时调整设置</p>
+      </div>
+      <div class="dial-face" hidden>
+        <button class="clock-dial" type="button" aria-label="查看确切剩余时间和本地时间" aria-expanded="false">
+          <span class="dial-number dial-top" aria-hidden="true">12</span><span class="dial-number dial-right" aria-hidden="true">3</span>
+          <span class="dial-number dial-bottom" aria-hidden="true">6</span><span class="dial-number dial-left" aria-hidden="true">9</span>
+          <span class="dial-hand dial-hour" aria-hidden="true"></span><span class="dial-hand dial-minute" aria-hidden="true"></span>
+          <span class="dial-hand dial-second" aria-hidden="true" hidden></span>
+        </button>
+        <p class="dial-exact" hidden></p>
+        <button class="dial-settings" type="button" aria-haspopup="dialog">计时设置</button>
+      </div>
     </div>
     <progress class="progress" max="1" value="0" aria-label="当前阶段进度"></progress>
     <div class="actions">
       <button class="primary toggle" type="button">开始专注</button>
       <button class="reset" type="button">重置</button>
       <button class="skip-active" type="button" hidden>跳过微休</button>
+      <button class="interrupt-toggle" type="button" aria-pressed="false">打断</button>
     </div>
+    <div class="clock-extras">
+      <button class="display-toggle" type="button" aria-pressed="false">指针</button>
+      <button class="seconds-toggle" type="button" aria-pressed="false" hidden>秒针</button>
+      <button class="interrupt-note" type="button" hidden>填写事项</button>
+    </div>
+    <p class="interrupt-status details" hidden></p>
     <div class="pending" hidden>
       <span role="status">可以微休了</span>
       <button class="accept" type="button">开始微休</button>
@@ -29,6 +48,42 @@
   </section>
   <p class="details summary"></p>
   <p class="details storage-note" role="status" hidden>暂时未能保存数据。</p>
+</template>
+<template id="interruption-template">
+  <dialog class="interrupt-editor" aria-label="编辑打断事项">
+    <form class="work-edit-form">
+      <h2>打断事项</h2>
+      <label>发生了什么 <input type="text" name="note" maxlength="180" autofocus></label>
+      <div class="dialog-actions">
+        <button class="interrupt-cancel" type="button">取消</button>
+        <button class="primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+</template>
+<template id="report-template">
+  <section class="work-card report-card" aria-label="学习日报">
+    <div class="work-head">
+      <h2>学习日报</h2>
+      <div class="report-controls">
+        <input class="report-date" type="date" aria-label="日报日期">
+        <button class="report-today" type="button">今天</button>
+      </div>
+    </div>
+    <p class="report-feedback"></p>
+    <dl class="report-metrics"></dl>
+    <details class="report-details">
+      <summary>查看学习与任务明细</summary>
+      <div class="report-rows"></div>
+    </details>
+    <h3 class="interrupt-heading">打断记录</h3>
+    <ul class="interruptions"></ul>
+    <div class="report-controls">
+      <button class="report-export" type="button">导出 PDF</button>
+      <a class="report-download" hidden>下载 PDF</a>
+    </div>
+    <p class="report-export-status work-empty" role="status" hidden></p>
+  </section>
 </template>
 <template id="sound-template">
   <section class="sound-panel" aria-label="提示音">
@@ -124,6 +179,7 @@
     <p class="source-notice work-empty" role="status" hidden></p>
     <div class="source-actions source-links">
       <a class="source-link" target="_blank" rel="noopener noreferrer" hidden>打开来源</a>
+      <a class="source-open-file" target="_blank" rel="noopener noreferrer" hidden>打开原件</a>
       <a class="source-file" hidden>保存原文件</a>
       <label class="source-attach" hidden><span class="source-attach-label">添加本机附件</span>
         <input class="source-replace sr-only" type="file" accept=".docx,.pdf,.md,.markdown">
@@ -141,5 +197,15 @@
       </div>
       <p class="suggestion-status work-empty" role="status"></p>
     </section>
+  </dialog>
+  <dialog class="plan-delete" aria-label="删除长期计划">
+    <form method="dialog">
+      <h2>删除这条长期计划？</h2>
+      <p class="dialog-note plan-delete-title"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" autofocus>取消</button>
+        <button class="primary plan-delete-confirm" type="submit" value="delete">删除</button>
+      </div>
+    </form>
   </dialog>
 </template>
