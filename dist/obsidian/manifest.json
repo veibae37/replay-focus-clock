@@ -1,9 +1,9 @@
 {
   "id": "replay-focus-clock",
-  "name": "重放专注钟",
-  "version": "0.4.0",
+  "name": "VBfocusclock",
+  "version": "0.5.0",
   "minAppVersion": "1.5.0",
-  "description": "数字与指针专注钟、随机微休、打断记录、学习日报与支持文档导入的计划。",
+  "description": "Run focus sessions with random micro-breaks, analog and digital views, interruption logs, daily reports, and document import.",
   "author": "veibae37",
   "authorUrl": "https://github.com/veibae37",
   "isDesktopOnly": false

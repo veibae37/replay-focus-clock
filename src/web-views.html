@@ -1,0 +1,128 @@
+<template id="web-stage-template">
+  <section class="clock-stage" aria-label="专注计时">
+    <div class="stage-top">
+      <span class="stage-phase" role="status"></span>
+      <div class="stage-tools">
+        <button type="button" class="float-open" aria-pressed="false">悬浮</button>
+        <button type="button" class="float-close" hidden>收起</button>
+        <button type="button" class="mute-toggle" aria-label="静音" aria-pressed="false"><span aria-hidden="true"></span></button>
+        <button type="button" class="settings-open">设置</button>
+      </div>
+    </div>
+    <div class="stage-clock">
+      <p class="anchor-title" hidden></p>
+      <button type="button" class="timer-face settings-open" aria-label="计时设置"><span class="minutes"></span><span class="colon">:</span><span class="seconds"></span></button>
+      <button type="button" class="dial-face" aria-label="查看确切剩余时间和本地时间" aria-expanded="false" hidden>
+        <span class="dial-top" aria-hidden="true">12</span><span class="dial-right" aria-hidden="true">3</span><span class="dial-bottom" aria-hidden="true">6</span><span class="dial-left" aria-hidden="true">9</span>
+        <span class="dial-hour" aria-hidden="true"></span><span class="dial-minute" aria-hidden="true"></span><span class="dial-second" aria-hidden="true" hidden></span>
+      </button>
+      <p class="dial-exact" hidden></p>
+      <p class="rest-copy" hidden>闭眼放空或远眺，勿切换窗口</p>
+    </div>
+    <div class="stage-timeline" aria-label="学习进度">
+      <div class="timeline-elapsed"></div><div class="timeline-protection"></div><div class="timeline-marks"></div>
+    </div>
+    <div class="stage-actions">
+      <button type="button" class="clock-toggle">开始专注</button>
+      <button type="button" class="accept-micro" hidden>开始微休</button>
+      <button type="button" class="skip-rest" hidden></button>
+      <button type="button" class="break-toggle">打断</button>
+      <button type="button" class="hold-reset" aria-label="按住 2.5 秒重置或放弃" hidden><span>按住重置</span></button>
+    </div>
+    <div class="break-details" hidden>
+      <div class="reason-list break-reasons" aria-label="打断原因"></div>
+      <button type="button" class="break-note">填写事项</button>
+    </div>
+    <p class="break-status" hidden></p>
+    <div class="stage-footer"><button type="button" class="mode-toggle" aria-pressed="false">连续模式</button><span class="stage-config"></span></div>
+    <div class="settlement" hidden>
+      <p class="settlement-label">重放纯净度</p><span class="stamp"></span>
+      <div class="settlement-energy"><span>本轮精力</span><div class="energy-options"></div><button type="button" class="skip-energy">略过</button></div>
+    </div>
+    <p class="clock-storage" role="status" hidden>本机暂时无法保存计时记录。</p>
+  </section>
+</template>
+<template id="web-dialogs-template">
+  <dialog class="settings-dialog" aria-label="计时设置">
+    <form novalidate>
+      <div class="dialog-head"><h2>计时设置</h2><button type="button" class="dialog-close">关闭</button></div>
+      <div class="preset-list" aria-label="计时预设"></div>
+      <p class="preset-details"></p>
+      <details class="advanced-settings">
+        <summary>高级自定义</summary>
+        <div class="form-grid">
+          <label>学习（分钟）<input type="number" name="focus" required></label>
+          <label>长休（分钟）<input type="number" name="long" required></label>
+          <label>随机间隔下界（分钟）<input type="number" name="min" required></label>
+          <label>随机间隔上界（分钟）<input type="number" name="max" required></label>
+          <label>微休（秒）<input type="number" name="micro" required></label>
+        </div>
+      </details>
+      <div class="settings-checks">
+        <label><input type="checkbox" name="continuous"> 连续模式</label>
+        <label><input type="checkbox" name="dial"> 指针</label>
+        <label><input type="checkbox" name="seconds"> 秒针</label>
+      </div>
+      <div class="settings-sound">
+        <label>提示音 <select name="cue"></select></label><button type="button" class="preview-cue">试听</button>
+        <span class="cue-status" role="status"></span>
+      </div>
+      <p class="settings-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="submit">保存</button></div>
+    </form>
+  </dialog>
+  <dialog class="abandon-dialog" aria-label="重置原因">
+    <div class="dialog-head"><h2>选择重置原因</h2><button type="button" class="close-abandon">取消</button></div>
+    <div class="reason-list abandon-reasons"></div>
+  </dialog>
+  <dialog class="note-dialog" aria-label="编辑打断事项">
+    <form>
+      <div class="dialog-head"><h2>打断事项</h2><button type="button" class="close-note">取消</button></div>
+      <div class="reason-list note-reasons"></div>
+      <input name="note" aria-label="事项" maxlength="180" placeholder="补充事项">
+      <div class="dialog-actions"><button type="submit">保存</button></div>
+    </form>
+  </dialog>
+</template>
+<template id="web-panel-template">
+  <aside class="work-panel">
+    <div class="panel-tabs" role="tablist" aria-label="任务与学习日报">
+      <button type="button" id="today-tab" role="tab" aria-controls="today-panel" aria-selected="true">今日任务</button>
+      <button type="button" id="report-tab" role="tab" aria-controls="report-panel" aria-selected="false" tabindex="-1">学习日报</button>
+    </div>
+    <section class="today-panel" id="today-panel" role="tabpanel" aria-labelledby="today-tab">
+      <form class="task-add">
+        <input name="text" aria-label="新任务" maxlength="180" placeholder="写下今天要做的事" required>
+        <button type="submit" aria-label="添加任务">＋</button>
+      </form>
+      <div class="task-history"><select aria-label="查看历史任务"></select></div>
+      <ul class="task-items"></ul>
+      <p class="task-empty">今天还没有任务。</p>
+    </section>
+    <section class="report-panel" id="report-panel" role="tabpanel" aria-labelledby="report-tab" hidden>
+      <div class="report-date-row">
+        <input type="date" class="report-date" aria-label="学习日期"><button type="button" class="report-today">今天</button>
+      </div>
+      <p class="report-feedback"></p>
+      <dl class="report-metrics"></dl>
+      <div class="report-rounds"></div>
+      <details class="report-details"><summary>学习与任务明细</summary><div></div></details>
+      <div class="report-interruptions"></div>
+      <div class="report-exports">
+        <button type="button" class="export-pdf">导出 PDF</button>
+        <button type="button" class="copy-markdown">复制 Markdown</button>
+        <button type="button" class="open-vault">写入 Obsidian</button>
+        <a class="pdf-download" hidden>下载 PDF</a>
+      </div>
+      <p class="report-message" role="status" hidden></p>
+    </section>
+  </aside>
+  <dialog class="vault-dialog" aria-label="写入 Obsidian 的今日日记">
+    <form>
+      <div class="dialog-head"><h2>写入今日日记</h2><button type="button" class="close-vault">取消</button></div>
+      <p class="vault-help"></p>
+      <label>Vault 名称 <input name="vault" required maxlength="200"></label>
+      <div class="dialog-actions"><button type="submit">打开 Obsidian 并写入</button></div>
+    </form>
+  </dialog>
+</template>

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import wave
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -93,17 +94,25 @@ def web_page(css, audio_script, app):
   <style id="theme">
 {css}  </style>
 </head>
-<body class="replay-page replay-surface">
+<body>
   <header class="site-header">
     <div class="brand"><span class="brand-icon" aria-hidden="true"></span><h1>重放专注钟</h1></div>
     <nav class="site-nav" aria-label="项目链接">
       <a href="https://github.com/veibae37/replay-focus-clock" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://github.com/veibae37/replay-focus-clock/releases/latest" target="_blank" rel="noopener noreferrer">Obsidian 插件</a>
+      <button type="button" class="principle-open">原理</button>
     </nav>
   </header>
-  <div class="workspace-shell">
-    <main class="workspace" id="main-view"></main>
-  </div>
+  <main class="web-layout" id="main-view"></main>
+  <dialog class="principle-dialog" aria-label="原理">
+    <div class="dialog-head"><h2>原理</h2><button type="button">关闭</button></div>
+    <p>清醒静息的记忆证据较强，研究多用约10分钟。10–20分钟是本工具的长休设置。随机微休借鉴动作重放和警觉研究，学习效果仍待验证。</p>
+    <div class="principle-links">
+      <a href="https://doi.org/10.3758/s13423-025-02778-3" target="_blank" rel="noopener noreferrer">清醒静息</a>
+      <a href="https://doi.org/10.1016/j.celrep.2021.109193" target="_blank" rel="noopener noreferrer">动作重放</a>
+      <a href="https://doi.org/10.1016/j.cognition.2010.12.007" target="_blank" rel="noopener noreferrer">警觉研究</a>
+    </div>
+  </dialog>
   <noscript>请在浏览器中启用 JavaScript 以使用计时。</noscript>
   {audio_script}
   <script>
@@ -127,9 +136,30 @@ def zip_plugin(version):
     return path
 
 
+def build_web(audio, credits):
+    css = read(SRC / "web.css")
+    license_notice = read(ROOT / "LICENSE") + "\n" + credits
+    resources = "/*!\n" + license_notice.replace("*/", "* /") + "\n*/\n" + audio
+    templates = "const ReplayWebTemplates = " + json.dumps(read(SRC / "web-views.html"), ensure_ascii=False) + ";\n"
+    app = templates + "\n".join(read(SRC / (name + ".js")) for name in (
+        "clock", "import-source", "tasks", "audio", "reports", "report-pdf", "web-run", "web-report", "web-view", "web",
+    ))
+    write(ROOT / "index.html", web_page(css, script(resources), app))
+    site_scripts = ('<script>if (location.pathname.endsWith("/clock")) {'
+                    'const base=document.createElement("base");base.href=location.pathname+"/";document.head.append(base);}</script>\n'
+                    '  <script src="./assets/audio.js"></script>')
+    write(WEB / "index.html", web_page(css, site_scripts, app))
+    write(WEB / "assets/audio.js", resources)
+    write(WEB / "assets/audio-license.md", credits)
+
+
 def main():
-    css = scoped_styles(read(SRC / "base.css"))
     audio, credits = prepare_audio()
+    build_web(audio, credits)
+    if "--web-only" in sys.argv[1:]:
+        print("index.html\ndist/web/clock")
+        return
+    css = scoped_styles(read(SRC / "base.css"))
     templates = "const ReplayTemplates = " + json.dumps(read(SRC / "views.html"), ensure_ascii=False) + ";\n"
     import_bundle = read(ROOT / ".build-cache/import-libs.js")
     document_licenses = read(ROOT / ".build-cache/document-licenses.md")
@@ -139,14 +169,6 @@ def main():
         "clock", "import-source", "tasks", "audio", "reports", "session", "attachments",
         "import-documents", "import-network", "import-view", "task-view", "report-pdf", "report-view", "view",
     ))
-    web_app = common + "\n" + read(SRC / "web.js")
-    write(ROOT / "index.html", web_page(css, script(resources), web_app))
-    site_scripts = ('<script>if (location.pathname.endsWith("/clock")) {'
-                    'const base=document.createElement("base");base.href=location.pathname+"/";document.head.append(base);}</script>\n'
-                    '  <script src="./assets/audio.js"></script>')
-    write(WEB / "index.html", web_page(css, site_scripts, web_app))
-    write(WEB / "assets/audio.js", resources)
-    write(WEB / "assets/audio-license.md", credits)
     write(ROOT / "docs/audio-licenses.md", credits)
     write(ROOT / "docs/document-licenses.md", document_licenses)
     manifest = read(ROOT / "manifest.json")

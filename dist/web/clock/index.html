@@ -8,369 +8,209 @@
   <link rel="icon" href="data:,">
   <title>重放专注钟</title>
   <style id="theme">
-.replay-surface {
+:root {
   color-scheme: light;
-  --paper: #f7f3ee;
-  --card: #fffdf9;
-  --ink: #30221f;
-  --muted: #6d5b54;
-  --line: #e8ddd4;
-  --red: #aa352b;
-  --red-dark: #8c271f;
-  --tint: #f9e9e3;
-  --phase: var(--red);
-  --phase-tint: var(--tint);
-  font-family: system-ui, "Microsoft YaHei", sans-serif;
-  color: var(--ink);
+  --paper: #F7F3EE;
+  --surface: #FFFDF9;
+  --accent: #AA352B;
+  --ink: #30221F;
+  --muted: #72635C;
+  --line: #E2D8CF;
+  --soft: #F1E8E0;
+  --quiet: #EDEBE1;
+  font-family: system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
   background: var(--paper);
-}
-.replay-surface *, .replay-surface *::before, .replay-surface *::after { box-sizing: border-box; }
-.replay-page { margin: 0; min-width: 0; min-height: 100vh; }
-.replay-surface [hidden] { display: none !important; }
-.replay-surface button, .replay-surface input { font: inherit; }
-.replay-surface button {
-  cursor: pointer;
-  color: inherit;
-  border: 1px solid var(--line);
-  background: var(--card);
-  min-height: 42px;
-  padding: 0 16px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 650;
-}
-.replay-surface button:hover { background: #f4ece5; }
-.replay-surface button:disabled { opacity: .48; cursor: default; }
-.replay-surface :focus-visible { outline: 3px solid #b34d40; outline-offset: 3px; }
-.replay-surface a { color: var(--red-dark); }
-.replay-surface .site-header {
-  max-width: 1136px;
-  margin: auto;
-  padding: 26px clamp(16px, 5vw, 52px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.replay-surface .site-nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 17px; }
-.replay-surface .site-nav a { font-size: 13px; font-weight: 650; text-decoration: none; }
-.replay-surface .site-nav a:hover { text-decoration: underline; }
-.replay-surface .brand { display: flex; align-items: center; gap: 11px; }
-.replay-surface .brand h1 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: .055em; }
-.replay-surface .brand-icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  flex: none;
-  border-radius: 11px;
-  background: var(--red);
-  color: white;
-}
-.replay-surface .brand-icon::before {
-  content: "";
-  grid-area: 1 / 1;
-  width: 16px;
-  height: 16px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-}
-.replay-surface .brand-icon::after {
-  content: "";
-  grid-area: 1 / 1;
-  width: 5px;
-  height: 6px;
-  border-left: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translate(2px, -2px);
-}
-.replay-surface .workspace {
-  width: min(580px, calc(100% - 32px));
-  margin: clamp(16px, 6vh, 74px) auto 42px;
-}
-.replay-surface .clock-card {
-  overflow: hidden;
-  padding: clamp(18px, 5vw, 34px);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  box-shadow: 0 14px 40px #4a2d1a0c;
-}
-.replay-surface .clock-card[data-phase="micro"], .replay-surface .clock-card[data-phase="long"], .replay-surface .clock-card[data-phase="waiting"] {
-  --phase: #32665a;
-  --phase-tint: #e9f0ea;
-}
-.replay-surface .card-header, .replay-surface .mode-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.replay-surface .phase {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--phase);
-  background: var(--phase-tint);
-}
-.replay-surface .phase::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50%; }
-.replay-surface .float-button { color: var(--muted); }
-.replay-surface .float-button::before {
-  content: "";
-  display: inline-block;
-  width: 13px;
-  height: 10px;
-  margin-right: 7px;
-  vertical-align: 0;
-  border: 1px solid currentColor;
-  border-radius: 2px;
-  box-shadow: inset -4px -3px currentColor;
-}
-.replay-surface .timer-area { margin: clamp(24px, 6vw, 46px) 0 24px; text-align: center; }
-.replay-surface .timer {
-  border: 0;
-  padding: 2px 12px 8px;
-  background: transparent;
-  font-size: clamp(64px, 16vw, 128px);
-  font-weight: 720;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.05em;
-  line-height: 1.05;
-}
-.replay-surface .timer:hover { background: var(--phase-tint); }
-.replay-surface .edit-hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
-.replay-surface .dial-face { display: grid; justify-items: center; gap: 7px; }
-.replay-surface .clock-dial { display: block; position: relative; width: min(200px, 100%); aspect-ratio: 1; min-height: 0; border-radius: 50%; padding: 0; background: #fbf5ef; border: 1px solid #dfd0c6; color: var(--ink); }
-.replay-surface .clock-dial:hover { background: #f5eae0; }
-.replay-surface .dial-number { position: absolute; font: 700 clamp(13px, 2.5vw, 17px) system-ui, sans-serif; transform: translate(-50%, -50%); }
-.replay-surface .dial-top { left: 50%; top: 10%; }
-.replay-surface .dial-right { left: 90%; top: 50%; }
-.replay-surface .dial-bottom { left: 50%; top: 90%; }
-.replay-surface .dial-left { left: 10%; top: 50%; }
-.replay-surface .dial-hand { display: block; position: absolute; bottom: 50%; left: 50%; width: 3px; height: 31%; background: var(--ink); border-radius: 8px; transform-origin: 50% 100%; }
-.replay-surface .dial-hour { width: 5px; height: 22%; transform: translateX(-50%) rotate(var(--hour-angle, 0deg)); }
-.replay-surface .dial-minute { transform: translateX(-50%) rotate(var(--minute-angle, 0deg)); }
-.replay-surface .dial-second { width: 1px; height: 35%; background: var(--red); transform: translateX(-50%) rotate(var(--second-angle, 0deg)); }
-.replay-surface .clock-dial::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--ink); }
-.replay-surface .dial-exact { margin: 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-.replay-surface .progress {
-  display: block;
-  width: 100%;
-  height: 5px;
-  appearance: none;
-  background: var(--phase-tint);
-  border: 0;
-  border-radius: 10px;
-  overflow: hidden;
-}
-.replay-surface .progress::-webkit-progress-bar { background: var(--phase-tint); }
-.replay-surface .progress::-webkit-progress-value { background: var(--phase); border-radius: 10px; }
-.replay-surface .progress::-moz-progress-bar { background: var(--phase); border-radius: 10px; }
-.replay-surface .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
-.replay-surface .actions button { min-height: 48px; }
-.replay-surface .primary { color: #fff; background: var(--red); border-color: var(--red); }
-.replay-surface .primary:hover { color: #fff; background: var(--red-dark); border-color: var(--red-dark); }
-.replay-surface .actions .primary { min-width: 128px; }
-.replay-surface .clock-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 8px; }
-.replay-surface .clock-extras button, .replay-surface .dial-settings { padding: 0 10px; min-height: 38px; }
-.replay-surface .interrupt-toggle[aria-pressed="true"], .replay-surface .seconds-toggle[aria-pressed="true"] { border-color: var(--red); color: var(--red-dark); background: var(--tint); }
-.replay-surface .interrupt-status { overflow-wrap: anywhere; }
-.replay-surface .pending {
-  margin-top: 18px;
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  background: #ecf2ed;
-  border-radius: 12px;
-  color: #295748;
-}
-.replay-surface .pending span { margin-right: auto; font-size: 14px; font-weight: 700; }
-.replay-surface .mode-row { margin-top: 16px; padding: 15px 17px; background: #fbf8f3; border: 1px solid var(--line); border-radius: 14px; }
-.replay-surface .mode-row strong { font-size: 14px; }
-.replay-surface .mode-row p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
-.replay-surface .switch { position: relative; width: 54px; height: 44px; flex: none; padding: 0; border: 0; background: transparent; }
-.replay-surface .switch:hover { background: var(--tint); }
-.replay-surface .switch::before, .replay-surface .switch::after { content: ""; position: absolute; border-radius: 20px; }
-.replay-surface .switch::before { inset: 11px 7px; background: #807069; }
-.replay-surface .switch::after { inset: 14px auto auto 10px; width: 16px; height: 16px; background: white; }
-.replay-surface .switch[aria-checked="true"]::before { background: var(--red); }
-.replay-surface .switch[aria-checked="true"]::after { left: 28px; }
-.replay-surface .details { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.7; }
-.replay-surface .storage-note { margin-top: 12px; }
-.replay-surface .float {
-  position: fixed;
-  z-index: 1;
-  right: max(12px, env(safe-area-inset-right));
-  bottom: max(12px, env(safe-area-inset-bottom));
-  width: min(376px, calc(100% - 24px));
-  max-height: calc(100dvh - 24px);
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--card);
-  box-shadow: 0 14px 45px #4a2d1a34;
-}
-.replay-surface.pip { background: var(--card); }
-.replay-surface .float-header { padding: 10px 14px; background: var(--paper); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.replay-surface .float-header strong { font-size: 13px; }
-.replay-surface .float-header button { min-height: 36px; padding: 0 10px; }
-.replay-surface .float-tools { display: flex; gap: 5px; }
-.replay-surface.compact .clock-card, .replay-surface .compact .clock-card { padding: 14px 16px; box-shadow: none; border: 0; border-radius: 0; }
-.replay-surface.compact .timer-area, .replay-surface .compact .timer-area { margin: 10px 0 14px; }
-.replay-surface.compact .timer, .replay-surface .compact .timer { font-size: clamp(56px, 22vw, 84px); }
-.replay-surface.compact .clock-dial, .replay-surface .compact .clock-dial { width: 123px; }
-.replay-surface.compact .clock-extras button, .replay-surface .compact .clock-extras button { min-height: 34px; }
-.replay-surface.compact .edit-hint, .replay-surface .compact .edit-hint { margin-top: 4px; }
-.replay-surface.compact .details, .replay-surface .compact .details { padding: 0 14px 12px; margin: 0; }
-.replay-surface.compact .mode-row, .replay-surface .compact .mode-row { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 4px 16px; }
-.replay-surface.compact .mode-row p, .replay-surface .compact .mode-row p { display: none; }
-.replay-surface.compact .actions, .replay-surface .compact .actions { margin-top: 14px; }
-.replay-surface.compact .actions button, .replay-surface .compact .actions button, .replay-surface.compact .pending button, .replay-surface .compact .pending button { min-height: 40px; padding: 0 10px; }
-.replay-surface.compact .actions .primary, .replay-surface .compact .actions .primary { min-width: 0; }
-.replay-surface dialog {
-  width: min(450px, calc(100% - 24px));
-  max-height: calc(100dvh - 24px);
-  padding: clamp(14px, 5vw, 25px);
-  border: 1px solid var(--line);
-  border-radius: 18px;
   color: var(--ink);
-  background: var(--card);
 }
-.replay-surface dialog::backdrop { background: #2e201b72; }
-.replay-surface dialog h2 { margin: 0; font-size: 21px; }
-.replay-surface .dialog-note { margin: 6px 0 16px; color: var(--muted); font-size: 13px; line-height: 1.55; }
-.replay-surface .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-.replay-surface .form-grid label { display: grid; gap: 5px; font-size: 13px; font-weight: 650; }
-.replay-surface .form-grid input { min-width: 0; width: 100%; padding: 8px 10px; border: 1px solid #cbb9ad; border-radius: 8px; color: var(--ink); background: white; font-size: 16px; }
-.replay-surface .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-.replay-surface .error { margin: 10px 0 0; font-size: 13px; color: var(--red-dark); }
-@media (max-width: 380px) {
-  .replay-surface .site-header { padding: 18px 16px; }
-  .replay-surface .brand h1 { font-size: 16px; }
-  .replay-surface .card-header button { padding: 0 10px; }
-  .replay-surface .workspace { margin-top: 12px; }
-  .replay-surface .actions { gap: 6px; }
-}
-
-.replay-surface .sound-panel { margin: 15px auto 0; }
-.replay-surface .sound-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; }
-.replay-surface .sound-row label { display: flex; gap: 7px; align-items: center; font-size: 13px; font-weight: 650; }
-.replay-surface .sound-row button { padding: 0 12px; }
-.replay-surface .cue-select, .replay-surface .task-date, .replay-surface .work-form input, .replay-surface .work-edit input { min-height: 42px; min-width: 0; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--card); font: inherit; padding: 7px 9px; }
-.replay-surface .cue-select, .replay-surface .task-date { font-size: 14px; }
-.replay-surface .cue-select { width: 122px; }
-.replay-surface .cue-status { margin: 7px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
-.replay-surface .work-card { margin-top: 16px; padding: clamp(13px, 3vw, 21px); border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
-.replay-surface .work-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-.replay-surface .work-head h2 { margin: 0; font-size: 17px; }
-.replay-surface .work-form { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
-.replay-surface .work-form input, .replay-surface .work-edit input { font-size: 16px; }
-.replay-surface .work-form input[type="text"] { flex: 1 1 155px; }
-.replay-surface .work-form input[type="date"] { width: 128px; }
-.replay-surface .work-form button { flex: none; }
-.replay-surface .due-label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
-.replay-surface .work-list { display: grid; padding: 0; margin: 0; list-style: none; }
-.replay-surface .work-item { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 4px 10px; border-top: 1px solid var(--line); padding: 6px 0; margin-top: 8px; }
-.replay-surface .item-label { display: flex; align-items: center; min-height: 37px; min-width: 0; flex: 1 1 120px; gap: 9px; padding: 0 3px; }
-.replay-surface .item-label input { flex: none; accent-color: var(--red); width: 17px; height: 17px; margin: 0; }
-.replay-surface .item-content { display: grid; min-width: 0; gap: 3px; }
-.replay-surface .item-title { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 14px; }
-.replay-surface .is-done .item-title { color: var(--muted); text-decoration: line-through; }
-.replay-surface .item-due { font-size: 12px; color: var(--muted); }
-.replay-surface .item-origin { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
-.replay-surface .task-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-inline-start: auto; }
-.replay-surface .task-actions button { min-height: 34px; padding: 0 8px; font-size: 12px; }
-.replay-surface .work-empty { margin: 11px 0 0; color: var(--muted); font-size: 13px; }
-.replay-surface .work-edit h2 { margin-bottom: 14px; }
-.replay-surface .work-edit label { display: grid; margin: 8px 0 0; gap: 4px; font-size: 13px; }
-.replay-surface .sr-only { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
-.replay-obsidian-content { padding: 0 !important; }
-.replay-plugin { background: var(--paper); color: var(--ink); padding: 16px 12px; min-height: 100%; margin-inline: auto; max-width: 600px; container-type: inline-size; }
-.replay-plugin .clock-card { padding: 16px; }
-.replay-plugin .timer-area { margin: 14px 0; }
-.replay-plugin button { height: auto; box-shadow: none; }
-.replay-plugin button.timer { background: transparent; font-size: min(60px, 17vw); font-size: clamp(34px, 17cqi, 76px); }
-.replay-plugin button.timer:hover { background: var(--phase-tint); }
-.replay-plugin button.switch { height: 44px; }
-.replay-plugin .work-card { padding: 12px; }
-@media (pointer: coarse) {
-  .replay-surface .task-actions button { min-height: 44px; }
-  .replay-surface .item-label { min-height: 44px; }
-}
-
-.replay-surface .workspace-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(12px, 2.2vw, 28px); width: min(1150px, calc(100% - 32px)); margin: 14px auto 42px; align-items: start; }
-.replay-surface .workspace-shell .workspace { width: 100%; margin: 0; min-width: 0; container-type: inline-size; }
-.replay-surface .workspace-shell .clock-card { padding: clamp(14px, 4.6cqi, 31px); }
-.replay-surface .workspace-shell .timer { font-size: clamp(50px, 24cqi, 128px); }
-.replay-surface .import-panel { display: grid; gap: 8px; margin-top: 10px; }
-.replay-surface .import-url input { font-size: 16px; flex: 1 1 180px; }
-.replay-surface .file-drop, .replay-surface .source-attach { color: var(--red-dark); cursor: pointer; position: relative; }
-.replay-surface .file-drop { padding: 11px; min-height: 42px; border: 1px dashed #bba89c; border-radius: 9px; text-align: center; background: var(--paper); font-size: 13px; }
-.replay-surface .file-drop.dragging { background: var(--tint); }
-.replay-surface .file-drop:focus-within, .replay-surface .source-attach:focus-within { outline: 3px solid #b34d40; outline-offset: 3px; }
-.replay-surface .file-drop[aria-disabled="true"] { opacity: .55; }
-.replay-surface .source-view { width: min(760px, calc(100% - 24px)); padding: clamp(15px, 2.6vw, 24px); }
-.replay-surface .source-pane { position: sticky; display: block; top: 12px; width: 100%; max-width: none; max-height: calc(100dvh - 24px); overflow: auto; margin: 0; padding: clamp(13px, 2.4vw, 23px); border-radius: 16px; }
-.replay-surface .source-head { display: flex; align-items: start; justify-content: space-between; gap: 7px; }
-.replay-surface .source-head h2 { min-width: 0; overflow-wrap: anywhere; }
-.replay-surface .source-head button { flex: none; }
-.replay-surface .source-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0; }
-.replay-surface .source-actions a, .replay-surface .source-attach { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px; }
-.replay-surface .document-body { min-width: 0; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; }
-.replay-surface .document-body h3, .replay-surface .document-body h4, .replay-surface .document-body h5, .replay-surface .document-body h6 { color: var(--ink); margin: 14px 0 6px; }
-.replay-surface .document-body p { margin: 5px 0; }
-.replay-surface .document-body ul, .replay-surface .document-body ol { padding-inline-start: 23px; margin: 6px 0; }
-.replay-surface .document-body pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px; background: var(--paper); }
-.replay-surface .document-body canvas { display: block; max-width: 100%; height: auto; margin: 8px auto; border: 1px solid var(--line); background: white; }
-.replay-surface .pdf-navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
-.replay-surface .document-tasks { padding: 9px 0 0; margin-top: 9px; border-top: 1px solid var(--line); }
-.replay-surface .document-tasks h3 { font-size: 15px; margin: 0; }
-.replay-surface .suggested-tasks { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
-.replay-surface .suggested-tasks label { display: flex; align-items: start; gap: 5px; font-size: 14px; min-height: 26px; overflow-wrap: anywhere; }
-.replay-surface .report-card .work-head { flex-wrap: wrap; }
-.replay-surface .report-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.replay-surface .report-date { min-width: 0; max-width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--card); padding: 6px 8px; font: inherit; }
-.replay-surface .report-feedback { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
-.replay-surface .report-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
-.replay-surface .report-metrics div { padding: 8px; border-radius: 8px; background: var(--paper); overflow-wrap: anywhere; }
-.replay-surface .report-metrics dt { color: var(--muted); font-size: 12px; }
-.replay-surface .report-metrics dd { font-weight: 700; font-size: 14px; margin: 4px 0 0; }
-.replay-surface .report-details summary { cursor: pointer; color: var(--red-dark); min-height: 36px; padding: 7px 0; font-weight: 650; font-size: 14px; }
-.replay-surface .report-rows h3, .replay-surface .interrupt-heading { margin: 10px 0 5px; font-size: 14px; }
-.replay-surface .report-rows ul { margin: 0; padding-left: 20px; overflow-wrap: anywhere; font-size: 13px; }
-.replay-surface .interruptions { padding: 0; margin: 0 0 10px; list-style: none; }
-.replay-surface .interruptions li { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 5px 0; font-size: 13px; overflow-wrap: anywhere; }
-.replay-surface .interruptions button { flex: none; min-height: 35px; padding: 0 7px; }
-.replay-surface .interrupt-editor label { display: grid; gap: 7px; margin-top: 10px; }
-.replay-surface .interrupt-editor input { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 0; }
+button, input, select { font: inherit; }
+button { padding: 0 11px; min-height: 38px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); cursor: pointer; background: var(--surface); font-size: 14px; font-weight: 620; }
+button:hover { background: var(--soft); }
+button:disabled { opacity: .54; cursor: default; }
+button[aria-pressed="true"] { color: var(--accent); border-color: #C9877C; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+a { color: var(--accent); }
+input, select { min-height: 39px; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; color: var(--ink); background: var(--surface); }
+input[type="checkbox"] { min-height: 0; accent-color: var(--accent); width: 17px; height: 17px; margin: 0; }
+.site-header { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 17px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand h1 { margin: 0; font-size: clamp(17px, 3vw, 20px); font-weight: 720; }
+.brand-icon { width: 18px; aspect-ratio: 1; border: 2px solid var(--accent); border-radius: 50%; position: relative; }
+.brand-icon::after { content: ""; position: absolute; top: 3px; left: 6px; width: 5px; height: 5px; border-left: 1px solid var(--accent); border-bottom: 1px solid var(--accent); }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 15px; }
+.site-nav a { font-size: 13px; font-weight: 620; text-decoration: none; }
+.site-nav a:hover { text-decoration: underline; }
+.principle-open { color: var(--accent); font-size: 13px; min-height: 31px; background: transparent; }
+.web-layout { width: min(1120px, calc(100% - 32px)); margin: clamp(15px, 5vh, 48px) auto 40px; display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); align-items: start; gap: 16px; }
+.web-layout[data-running="true"] { grid-template-columns: minmax(0, 700px); justify-content: center; }
+.clock-stage, .work-panel { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.clock-stage { padding: clamp(14px, 3vw, 27px); }
+.stage-top { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+.stage-phase { color: var(--accent); font-weight: 700; font-size: 14px; min-width: 0; }
+.stage-tools { display: flex; justify-content: end; align-items: center; flex-wrap: wrap; gap: 5px; transition: opacity .2s ease; }
+.web-layout[data-running="true"] .stage-tools { opacity: .68; }
+.web-layout[data-running="true"] .stage-tools:hover, .web-layout[data-running="true"] .stage-tools:focus-within { opacity: 1; }
+.stage-tools button { padding: 0 9px; min-height: 35px; font-size: 13px; }
+.mute-toggle > span { display: inline-block; width: 17px; height: 17px; position: relative; vertical-align: middle; }
+.mute-toggle > span::before { content: ""; position: absolute; left: 0; top: 1px; width: 12px; height: 15px; background: currentColor; clip-path: polygon(0 32%, 33% 32%, 90% 3%, 90% 97%, 33% 68%, 0 68%); }
+.mute-toggle > span::after { content: ""; position: absolute; top: 4px; right: 0; width: 5px; height: 9px; border-right: 2px solid currentColor; border-radius: 50%; }
+.mute-toggle[aria-pressed="true"] > span::after { top: 2px; right: 3px; height: 14px; border-radius: 0; transform: rotate(40deg); }
+.stage-clock { min-height: clamp(175px, 27vw, 275px); display: grid; align-content: center; justify-items: center; gap: 8px; text-align: center; padding: 12px 0; }
+.anchor-title { font-weight: 660; font-size: clamp(14px, 2.3vw, 18px); max-width: 100%; margin: 0; overflow-wrap: anywhere; }
+.timer-face { display: inline-flex; align-items: baseline; justify-content: center; border-color: transparent; border-radius: 10px; padding: 5px; color: var(--ink); background: transparent; font: 680 clamp(55px, 10vw, 129px)/.97 "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace; letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.timer-face:hover { border-color: var(--line); color: var(--ink); background: var(--soft); }
+.colon { opacity: .55; transform: translateY(-.095em); }
+.dial-face { width: min(184px, 100%); height: auto; aspect-ratio: 1; position: relative; border-radius: 50%; padding: 0; background: var(--paper); }
+.dial-face > span { position: absolute; }
+.dial-top, .dial-right, .dial-bottom, .dial-left { font-size: 15px; transform: translate(-50%,-50%); }
+.dial-top { left: 50%; top: 10%; }
+.dial-right { left: 90%; top: 50%; }
+.dial-bottom { left: 50%; top: 90%; }
+.dial-left { left: 10%; top: 50%; }
+.dial-face::after { content: ""; position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; background: var(--ink); border-radius: 50%; transform: translate(-50%,-50%); }
+.dial-hour, .dial-minute, .dial-second { left: 50%; bottom: 50%; border-radius: 4px; background: var(--ink); transform-origin: 50% 100%; }
+.dial-hour { width: 4px; height: 23%; transform: translateX(-50%) rotate(var(--hour, 0deg)); }
+.dial-minute { width: 3px; height: 32%; transform: translateX(-50%) rotate(var(--minute, 0deg)); }
+.dial-second { width: 1px; height: 36%; background: var(--accent); transform: translateX(-50%) rotate(var(--second, 0deg)); }
+.dial-exact, .rest-copy, .break-status, .clock-storage { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.clock-stage[data-calm="true"] { background: #F4F3EB; border-color: #DDD9CC; }
+.clock-stage[data-calm="true"] .stage-phase { color: #53604A; }
+.clock-stage[data-calm="true"] .timer-face:hover { background: var(--quiet); }
+.clock-stage[data-calm="true"] .rest-copy { display: inline-flex; align-items: center; gap: 8px; color: #53604A; }
+.clock-stage[data-calm="true"] .rest-copy::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #6B7B5E; animation: calm-breath 7s ease-in-out infinite; }
+@keyframes calm-breath { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: .95; transform: scale(1.18); } }
+.stage-timeline { height: 10px; margin: 7px 3px 15px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); position: relative; }
+.timeline-elapsed, .timeline-protection { position: absolute; top: 0; bottom: 0; }
+.timeline-elapsed { left: 0; background: #CE9288; border-radius: 5px; }
+.timeline-protection { right: 0; border-radius: 0 5px 5px 0; border-left: 1px solid #CBB6A4; background: repeating-linear-gradient(135deg, #b89b843b 0 3px, #f7f3ee88 3px 8px); }
+.timeline-marks { position: absolute; inset: 0; }
+.micro-dot { position: absolute; top: 50%; width: 8px; height: 8px; transform: translate(-50%,-50%); border-radius: 50%; background: var(--accent); border: 1px solid var(--accent); }
+.micro-dot[data-status="pending"] { background: var(--surface); width: 10px; height: 10px; border-width: 2px; }
+.stage-actions { min-height: 44px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; }
+.stage-actions button { min-height: 43px; }
+.stage-actions .start-button { background: var(--accent); color: white; border-color: var(--accent); padding: 0 24px; }
+.stage-actions .start-button:hover { background: #902D25; }
+.accept-micro { border-color: #C9877C; color: var(--accent); }
+.hold-reset { position: relative; overflow: hidden; touch-action: none; user-select: none; }
+.hold-reset::before { content: ""; position: absolute; inset: 0; background: #AA352B23; transform: scaleX(0); transform-origin: left; }
+.hold-reset.holding::before { animation: commit-hold 2500ms linear forwards; }
+.hold-reset span { position: relative; }
+@keyframes commit-hold { to { transform: scaleX(1); } }
+.break-details { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: 11px 0 5px; }
+.break-status, .clock-storage { text-align: center; }
+.reason-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.stage-footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 5px 10px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; color: var(--muted); font-size: 12px; }
+.stage-footer button { font-size: 12px; min-height: 32px; background: transparent; }
+.web-layout[data-running="true"] .stage-footer { display: none; }
+.settlement { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; }
+.settlement-label { color: var(--muted); font-size: 13px; margin: 0 0 7px; }
+.stamp { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; padding: 5px 9px; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent); font-size: 13px; font-weight: 700; }
+.stamp[data-quality="Solid"] { background: var(--accent); color: #fff; }
+.stamp[data-quality="Interrupted"] { color: #605B57; border-color: #B1AAA3; background: #F0EEEB; }
+.settlement-energy, .energy-options { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.settlement-energy { margin-top: 10px; font-size: 13px; }
+.settlement-energy button { min-height: 32px; font-size: 13px; }
+.work-panel { padding: 0 14px 14px; }
+.panel-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); margin-bottom: 11px; }
+.panel-tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; min-height: 48px; color: var(--muted); background: transparent; }
+.panel-tabs button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); }
+.task-add, .task-edit { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px; min-width: 0; }
+.task-add input, .task-edit input { width: 100%; font-size: 16px; }
+.task-history { display: flex; justify-content: flex-end; margin: 9px 0 0; }
+.task-history select { min-height: 34px; font-size: 13px; }
+.task-items { padding: 0; margin: 7px 0 0; list-style: none; }
+.task-items li { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; border-top: 1px solid var(--line); padding: 5px 0; }
+.task-title { flex: 1 1 110px; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+button.task-title { border-color: transparent; background: transparent; padding: 0 5px; line-height: 1.4; }
+button.task-title[aria-pressed="true"] { border-color: #C9877C; background: #FAECE7; }
+.task-done .task-title { color: var(--muted); text-decoration: line-through; }
+.task-actions { margin-left: auto; display: flex; gap: 4px; }
+.task-actions button { min-height: 32px; font-size: 12px; padding: 0 6px; }
+.task-edit { flex: 1 0 75%; }
+.task-empty, .report-feedback, .report-message { color: var(--muted); font-size: 13px; margin: 8px 0; }
+.report-date-row, .report-exports { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.report-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.report-metrics div { border-bottom: 1px solid var(--line); padding: 6px 3px; }
+.report-metrics dt { color: var(--muted); font-size: 12px; }
+.report-metrics dd { margin: 3px 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 680; }
+.round-row, .interrupt-row { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 0; overflow-wrap: anywhere; }
+.round-row .stamp { min-width: 72px; flex: none; }
+.interrupt-row button { margin-left: auto; min-height: 31px; flex: none; }
+.report-rounds, .report-interruptions { margin-block: 6px; }
+.report-details summary { min-height: 33px; padding: 6px 0; cursor: pointer; color: var(--accent); font-weight: 630; font-size: 14px; }
+.report-details h3 { font-size: 14px; margin: 6px 0 3px; }
+.report-details ul { font-size: 13px; padding-left: 20px; margin: 2px 0 6px; overflow-wrap: anywhere; }
+.report-exports button, .pdf-download { font-size: 13px; }
+.clipboard-buffer { position: fixed; top: 0; left: 0; width: 2px; height: 2px; opacity: 0; }
+dialog { width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 17px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); overflow: auto; }
+dialog::backdrop { background: #30221F58; }
+.dialog-head { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 8px; }
+dialog h2 { margin: 0; font-size: 19px; }
+.dialog-head button { min-height: 35px; }
+.principle-dialog p { font-size: 15px; line-height: 1.7; }
+.principle-links { display: flex; flex-wrap: wrap; gap: 7px 13px; font-size: 13px; }
+.preset-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
+.preset-list button { font-size: 13px; min-height: 46px; padding: 3px; line-height: 1.4; }
+.preset-list button[aria-pressed="true"] { background: #FAECE7; }
+.preset-details { margin: 8px 0; font-size: 13px; color: var(--muted); }
+.advanced-settings { border-block: 1px solid var(--line); margin: 8px 0; }
+.advanced-settings summary { cursor: pointer; font-size: 14px; padding: 9px 0; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-bottom: 9px; }
+.form-grid label, .vault-dialog label { display: grid; gap: 4px; font-size: 13px; }
+.form-grid input, .vault-dialog input, .note-dialog input { width: 100%; font-size: 16px; }
+.settings-checks, .settings-sound { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0; }
+.settings-checks label { display: inline-flex; align-items: center; min-height: 31px; gap: 4px; font-size: 13px; }
+.settings-sound label { font-size: 13px; display: inline-flex; gap: 5px; align-items: center; }
+.cue-status, .settings-error, .vault-help { font-size: 13px; color: var(--muted); }
+.settings-error { color: var(--accent); }
+.dialog-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.abandon-dialog .reason-list, .note-dialog .reason-list { margin: 12px 0; }
+.web-inline { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 2; width: min(365px, calc(100% - 20px)); max-height: calc(100dvh - 20px); overflow: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.compact-view .clock-stage { border: 0; padding: 12px; }
+.compact-view .stage-clock { min-height: 125px; padding: 8px 0; }
+.compact-view .timer-face { font-size: clamp(47px, 16vw, 78px); }
+.compact-view .dial-face { width: 112px; }
+.compact-view .stage-footer { margin-top: 8px; }
 @media (max-width: 699px) {
-  .replay-surface .workspace-shell { grid-template-columns: minmax(0, 1fr); }
-  .replay-surface .source-pane { position: static; max-height: none; overflow: visible; scroll-margin-top: 12px; }
+  .web-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .stage-clock { min-height: 145px; }
+  .timer-face { font-size: clamp(52px, 14vw, 92px); }
+  .stage-top { align-items: start; }
+  .stage-phase { padding-top: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-tools { transition: none; }
+  .clock-stage[data-calm="true"] .rest-copy::before { animation: none; opacity: .75; transform: none; }
+  .hold-reset.holding::before { animation: none; transform: scaleX(1); }
 }
   </style>
 </head>
-<body class="replay-page replay-surface">
+<body>
   <header class="site-header">
     <div class="brand"><span class="brand-icon" aria-hidden="true"></span><h1>重放专注钟</h1></div>
     <nav class="site-nav" aria-label="项目链接">
       <a href="https://github.com/veibae37/replay-focus-clock" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://github.com/veibae37/replay-focus-clock/releases/latest" target="_blank" rel="noopener noreferrer">Obsidian 插件</a>
+      <button type="button" class="principle-open">原理</button>
     </nav>
   </header>
-  <div class="workspace-shell">
-    <main class="workspace" id="main-view"></main>
-  </div>
+  <main class="web-layout" id="main-view"></main>
+  <dialog class="principle-dialog" aria-label="原理">
+    <div class="dialog-head"><h2>原理</h2><button type="button">关闭</button></div>
+    <p>清醒静息的记忆证据较强，研究多用约10分钟。10–20分钟是本工具的长休设置。随机微休借鉴动作重放和警觉研究，学习效果仍待验证。</p>
+    <div class="principle-links">
+      <a href="https://doi.org/10.3758/s13423-025-02778-3" target="_blank" rel="noopener noreferrer">清醒静息</a>
+      <a href="https://doi.org/10.1016/j.celrep.2021.109193" target="_blank" rel="noopener noreferrer">动作重放</a>
+      <a href="https://doi.org/10.1016/j.cognition.2010.12.007" target="_blank" rel="noopener noreferrer">警觉研究</a>
+    </div>
+  </dialog>
   <noscript>请在浏览器中启用 JavaScript 以使用计时。</noscript>
   <script>if (location.pathname.endsWith("/clock")) {const base=document.createElement("base");base.href=location.pathname+"/";document.head.append(base);}</script>
   <script src="./assets/audio.js"></script>
   <script>
-const ReplayTemplates = "<template id=\"clock-template\">\n  <section class=\"clock-card\" aria-label=\"专注计时器\">\n    <div class=\"card-header\">\n      <span class=\"phase\" role=\"status\"></span>\n      <button class=\"float-button\" type=\"button\" aria-expanded=\"false\">悬浮</button>\n    </div>\n    <div class=\"timer-area\">\n      <div class=\"digital-face\">\n        <button class=\"timer\" type=\"button\" aria-label=\"编辑计时设置\" aria-haspopup=\"dialog\"><span role=\"timer\"></span></button>\n        <p class=\"edit-hint\">点击倒计时调整设置</p>\n      </div>\n      <div class=\"dial-face\" hidden>\n        <button class=\"clock-dial\" type=\"button\" aria-label=\"查看确切剩余时间和本地时间\" aria-expanded=\"false\">\n          <span class=\"dial-number dial-top\" aria-hidden=\"true\">12</span><span class=\"dial-number dial-right\" aria-hidden=\"true\">3</span>\n          <span class=\"dial-number dial-bottom\" aria-hidden=\"true\">6</span><span class=\"dial-number dial-left\" aria-hidden=\"true\">9</span>\n          <span class=\"dial-hand dial-hour\" aria-hidden=\"true\"></span><span class=\"dial-hand dial-minute\" aria-hidden=\"true\"></span>\n          <span class=\"dial-hand dial-second\" aria-hidden=\"true\" hidden></span>\n        </button>\n        <p class=\"dial-exact\" hidden></p>\n        <button class=\"dial-settings\" type=\"button\" aria-haspopup=\"dialog\">计时设置</button>\n      </div>\n    </div>\n    <progress class=\"progress\" max=\"1\" value=\"0\" aria-label=\"当前阶段进度\"></progress>\n    <div class=\"actions\">\n      <button class=\"primary toggle\" type=\"button\">开始专注</button>\n      <button class=\"reset\" type=\"button\">重置</button>\n      <button class=\"skip-active\" type=\"button\" hidden>跳过微休</button>\n      <button class=\"interrupt-toggle\" type=\"button\" aria-pressed=\"false\">打断</button>\n    </div>\n    <div class=\"clock-extras\">\n      <button class=\"display-toggle\" type=\"button\" aria-pressed=\"false\">指针</button>\n      <button class=\"seconds-toggle\" type=\"button\" aria-pressed=\"false\" hidden>秒针</button>\n      <button class=\"interrupt-note\" type=\"button\" hidden>填写事项</button>\n    </div>\n    <p class=\"interrupt-status details\" hidden></p>\n    <div class=\"pending\" hidden>\n      <span role=\"status\">可以微休了</span>\n      <button class=\"accept\" type=\"button\">开始微休</button>\n      <button class=\"skip-pending\" type=\"button\">跳过</button>\n    </div>\n  </section>\n  <section class=\"mode-row\" aria-label=\"计时模式\">\n    <div>\n      <strong>连续模式</strong>\n      <p>随机提醒只做标记，微休和长休由你确认开始。</p>\n    </div>\n    <button class=\"switch\" type=\"button\" role=\"switch\" aria-label=\"连续模式\" aria-checked=\"false\"></button>\n  </section>\n  <p class=\"details summary\"></p>\n  <p class=\"details storage-note\" role=\"status\" hidden>暂时未能保存数据。</p>\n</template>\n<template id=\"interruption-template\">\n  <dialog class=\"interrupt-editor\" aria-label=\"编辑打断事项\">\n    <form class=\"work-edit-form\">\n      <h2>打断事项</h2>\n      <label>发生了什么 <input type=\"text\" name=\"note\" maxlength=\"180\" autofocus></label>\n      <div class=\"dialog-actions\">\n        <button class=\"interrupt-cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n<template id=\"report-template\">\n  <section class=\"work-card report-card\" aria-label=\"学习日报\">\n    <div class=\"work-head\">\n      <h2>学习日报</h2>\n      <div class=\"report-controls\">\n        <input class=\"report-date\" type=\"date\" aria-label=\"日报日期\">\n        <button class=\"report-today\" type=\"button\">今天</button>\n      </div>\n    </div>\n    <p class=\"report-feedback\"></p>\n    <dl class=\"report-metrics\"></dl>\n    <details class=\"report-details\">\n      <summary>查看学习与任务明细</summary>\n      <div class=\"report-rows\"></div>\n    </details>\n    <h3 class=\"interrupt-heading\">打断记录</h3>\n    <ul class=\"interruptions\"></ul>\n    <div class=\"report-controls\">\n      <button class=\"report-export\" type=\"button\">导出 PDF</button>\n      <a class=\"report-download\" hidden>下载 PDF</a>\n    </div>\n    <p class=\"report-export-status work-empty\" role=\"status\" hidden></p>\n  </section>\n</template>\n<template id=\"sound-template\">\n  <section class=\"sound-panel\" aria-label=\"提示音\">\n    <div class=\"sound-row\">\n      <label>提示音 <select class=\"cue-select\"></select></label>\n      <button class=\"preview-cue\" type=\"button\">试听</button>\n      <button class=\"mute-cue\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\">静音</button>\n    </div>\n    <p class=\"cue-status\" role=\"status\" hidden></p>\n  </section>\n</template>\n<template id=\"float-header-template\">\n  <div class=\"float-header\">\n    <strong class=\"float-label\"></strong>\n    <div class=\"float-tools\">\n      <button class=\"float-sound\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\"></button>\n      <button class=\"collapse\" type=\"button\">收起</button>\n    </div>\n  </div>\n</template>\n<template id=\"settings-template\">\n  <dialog aria-label=\"计时设置\">\n    <form novalidate>\n      <h2>计时设置</h2>\n      <p class=\"dialog-note\">学习段包含微休，最后 10 分钟保留给专注。短学习段会缩短保护时间。计时中保存的设置从下一轮生效。</p>\n      <div class=\"form-grid\">\n        <label>学习段（分钟）<input type=\"number\" name=\"focus\" required autofocus></label>\n        <label>长休（分钟）<input type=\"number\" name=\"long\" required></label>\n        <label>随机间隔下界（分钟）<input type=\"number\" name=\"min\" required></label>\n        <label>随机间隔上界（分钟）<input type=\"number\" name=\"max\" required></label>\n        <label>微休（秒）<input type=\"number\" name=\"micro\" required></label>\n      </div>\n      <p class=\"error\" role=\"alert\" hidden></p>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n<template id=\"tasks-template\">\n  <section class=\"work-card\" aria-label=\"今日任务\">\n    <div class=\"work-head\">\n      <h2>今日任务</h2>\n      <select class=\"task-date\" aria-label=\"查看近 7 天\"></select>\n    </div>\n    <form class=\"new-task work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新任务\" placeholder=\"写下要做的事\" maxlength=\"180\" required>\n      <button class=\"primary\" type=\"submit\">添加任务</button>\n    </form>\n    <ul class=\"task-list work-list\"></ul>\n    <p class=\"task-empty work-empty\">今天还没有任务。</p>\n    <p class=\"task-status sr-only\" role=\"status\"></p>\n  </section>\n  <section class=\"work-card\" aria-label=\"长期计划\">\n    <div class=\"work-head\"><h2>长期计划</h2></div>\n    <form class=\"new-plan work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新计划\" placeholder=\"写下长期计划\" maxlength=\"180\" required>\n      <label class=\"due-label\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <button class=\"primary\" type=\"submit\">添加计划</button>\n    </form>\n    <div class=\"import-panel\">\n      <form class=\"import-url work-form\">\n        <input type=\"url\" name=\"url\" aria-label=\"来源链接\" placeholder=\"粘贴 HTTP 或 HTTPS 链接\" required>\n        <button type=\"submit\" name=\"mode\" value=\"import\">导入链接</button>\n        <button type=\"submit\" name=\"mode\" value=\"save\">仅保存链接</button>\n      </form>\n      <label class=\"file-drop\">选择或拖入 DOCX、PDF、Markdown\n        <input class=\"import-file sr-only\" type=\"file\" accept=\".docx,.pdf,.md,.markdown\">\n      </label>\n      <p class=\"import-message work-empty\" role=\"status\" hidden></p>\n    </div>\n    <ul class=\"plan-list work-list\"></ul>\n    <p class=\"plan-empty work-empty\">还没有长期计划。</p>\n  </section>\n  <dialog class=\"work-edit\" aria-label=\"编辑\">\n    <form class=\"work-edit-form\">\n      <h2></h2>\n      <label>内容 <input type=\"text\" name=\"text\" maxlength=\"180\" required autofocus></label>\n      <label class=\"edit-due\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n  <dialog class=\"source-view\" aria-label=\"计划资料\">\n    <div class=\"source-head\">\n      <h2 class=\"source-title\"></h2>\n      <button class=\"source-close\" type=\"button\">关闭</button>\n    </div>\n    <p class=\"source-empty work-empty\" hidden>导入资料后，可从长期计划点「查看资料」。</p>\n    <p class=\"source-notice work-empty\" role=\"status\" hidden></p>\n    <div class=\"source-actions source-links\">\n      <a class=\"source-link\" target=\"_blank\" rel=\"noopener noreferrer\" hidden>打开来源</a>\n      <a class=\"source-open-file\" target=\"_blank\" rel=\"noopener noreferrer\" hidden>打开原件</a>\n      <a class=\"source-file\" hidden>保存原文件</a>\n      <label class=\"source-attach\" hidden><span class=\"source-attach-label\">添加本机附件</span>\n        <input class=\"source-replace sr-only\" type=\"file\" accept=\".docx,.pdf,.md,.markdown\">\n      </label>\n      <button class=\"source-raw\" type=\"button\" hidden>查看原文</button>\n    </div>\n    <div class=\"document-body\"></div>\n    <section class=\"document-tasks\" aria-label=\"文档中的任务\" hidden>\n      <h3>文档中的任务</h3>\n      <p class=\"work-empty\">勾选要加入的项目，已存在的项目会跳过。</p>\n      <div class=\"suggested-tasks\"></div>\n      <div class=\"source-actions\">\n        <button class=\"import-to-today\" type=\"button\">加入今日任务</button>\n        <button class=\"import-to-plans\" type=\"button\">加入长期计划</button>\n      </div>\n      <p class=\"suggestion-status work-empty\" role=\"status\"></p>\n    </section>\n  </dialog>\n  <dialog class=\"plan-delete\" aria-label=\"删除长期计划\">\n    <form method=\"dialog\">\n      <h2>删除这条长期计划？</h2>\n      <p class=\"dialog-note plan-delete-title\"></p>\n      <div class=\"dialog-actions\">\n        <button type=\"submit\" value=\"cancel\" autofocus>取消</button>\n        <button class=\"primary plan-delete-confirm\" type=\"submit\" value=\"delete\">删除</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n";
+const ReplayWebTemplates = "<template id=\"web-stage-template\">\n  <section class=\"clock-stage\" aria-label=\"专注计时\">\n    <div class=\"stage-top\">\n      <span class=\"stage-phase\" role=\"status\"></span>\n      <div class=\"stage-tools\">\n        <button type=\"button\" class=\"float-open\" aria-pressed=\"false\">悬浮</button>\n        <button type=\"button\" class=\"float-close\" hidden>收起</button>\n        <button type=\"button\" class=\"mute-toggle\" aria-label=\"静音\" aria-pressed=\"false\"><span aria-hidden=\"true\"></span></button>\n        <button type=\"button\" class=\"settings-open\">设置</button>\n      </div>\n    </div>\n    <div class=\"stage-clock\">\n      <p class=\"anchor-title\" hidden></p>\n      <button type=\"button\" class=\"timer-face settings-open\" aria-label=\"计时设置\"><span class=\"minutes\"></span><span class=\"colon\">:</span><span class=\"seconds\"></span></button>\n      <button type=\"button\" class=\"dial-face\" aria-label=\"查看确切剩余时间和本地时间\" aria-expanded=\"false\" hidden>\n        <span class=\"dial-top\" aria-hidden=\"true\">12</span><span class=\"dial-right\" aria-hidden=\"true\">3</span><span class=\"dial-bottom\" aria-hidden=\"true\">6</span><span class=\"dial-left\" aria-hidden=\"true\">9</span>\n        <span class=\"dial-hour\" aria-hidden=\"true\"></span><span class=\"dial-minute\" aria-hidden=\"true\"></span><span class=\"dial-second\" aria-hidden=\"true\" hidden></span>\n      </button>\n      <p class=\"dial-exact\" hidden></p>\n      <p class=\"rest-copy\" hidden>闭眼放空或远眺，勿切换窗口</p>\n    </div>\n    <div class=\"stage-timeline\" aria-label=\"学习进度\">\n      <div class=\"timeline-elapsed\"></div><div class=\"timeline-protection\"></div><div class=\"timeline-marks\"></div>\n    </div>\n    <div class=\"stage-actions\">\n      <button type=\"button\" class=\"clock-toggle\">开始专注</button>\n      <button type=\"button\" class=\"accept-micro\" hidden>开始微休</button>\n      <button type=\"button\" class=\"skip-rest\" hidden></button>\n      <button type=\"button\" class=\"break-toggle\">打断</button>\n      <button type=\"button\" class=\"hold-reset\" aria-label=\"按住 2.5 秒重置或放弃\" hidden><span>按住重置</span></button>\n    </div>\n    <div class=\"break-details\" hidden>\n      <div class=\"reason-list break-reasons\" aria-label=\"打断原因\"></div>\n      <button type=\"button\" class=\"break-note\">填写事项</button>\n    </div>\n    <p class=\"break-status\" hidden></p>\n    <div class=\"stage-footer\"><button type=\"button\" class=\"mode-toggle\" aria-pressed=\"false\">连续模式</button><span class=\"stage-config\"></span></div>\n    <div class=\"settlement\" hidden>\n      <p class=\"settlement-label\">重放纯净度</p><span class=\"stamp\"></span>\n      <div class=\"settlement-energy\"><span>本轮精力</span><div class=\"energy-options\"></div><button type=\"button\" class=\"skip-energy\">略过</button></div>\n    </div>\n    <p class=\"clock-storage\" role=\"status\" hidden>本机暂时无法保存计时记录。</p>\n  </section>\n</template>\n<template id=\"web-dialogs-template\">\n  <dialog class=\"settings-dialog\" aria-label=\"计时设置\">\n    <form novalidate>\n      <div class=\"dialog-head\"><h2>计时设置</h2><button type=\"button\" class=\"dialog-close\">关闭</button></div>\n      <div class=\"preset-list\" aria-label=\"计时预设\"></div>\n      <p class=\"preset-details\"></p>\n      <details class=\"advanced-settings\">\n        <summary>高级自定义</summary>\n        <div class=\"form-grid\">\n          <label>学习（分钟）<input type=\"number\" name=\"focus\" required></label>\n          <label>长休（分钟）<input type=\"number\" name=\"long\" required></label>\n          <label>随机间隔下界（分钟）<input type=\"number\" name=\"min\" required></label>\n          <label>随机间隔上界（分钟）<input type=\"number\" name=\"max\" required></label>\n          <label>微休（秒）<input type=\"number\" name=\"micro\" required></label>\n        </div>\n      </details>\n      <div class=\"settings-checks\">\n        <label><input type=\"checkbox\" name=\"continuous\"> 连续模式</label>\n        <label><input type=\"checkbox\" name=\"dial\"> 指针</label>\n        <label><input type=\"checkbox\" name=\"seconds\"> 秒针</label>\n      </div>\n      <div class=\"settings-sound\">\n        <label>提示音 <select name=\"cue\"></select></label><button type=\"button\" class=\"preview-cue\">试听</button>\n        <span class=\"cue-status\" role=\"status\"></span>\n      </div>\n      <p class=\"settings-error\" role=\"alert\" hidden></p>\n      <div class=\"dialog-actions\"><button type=\"submit\">保存</button></div>\n    </form>\n  </dialog>\n  <dialog class=\"abandon-dialog\" aria-label=\"重置原因\">\n    <div class=\"dialog-head\"><h2>选择重置原因</h2><button type=\"button\" class=\"close-abandon\">取消</button></div>\n    <div class=\"reason-list abandon-reasons\"></div>\n  </dialog>\n  <dialog class=\"note-dialog\" aria-label=\"编辑打断事项\">\n    <form>\n      <div class=\"dialog-head\"><h2>打断事项</h2><button type=\"button\" class=\"close-note\">取消</button></div>\n      <div class=\"reason-list note-reasons\"></div>\n      <input name=\"note\" aria-label=\"事项\" maxlength=\"180\" placeholder=\"补充事项\">\n      <div class=\"dialog-actions\"><button type=\"submit\">保存</button></div>\n    </form>\n  </dialog>\n</template>\n<template id=\"web-panel-template\">\n  <aside class=\"work-panel\">\n    <div class=\"panel-tabs\" role=\"tablist\" aria-label=\"任务与学习日报\">\n      <button type=\"button\" id=\"today-tab\" role=\"tab\" aria-controls=\"today-panel\" aria-selected=\"true\">今日任务</button>\n      <button type=\"button\" id=\"report-tab\" role=\"tab\" aria-controls=\"report-panel\" aria-selected=\"false\" tabindex=\"-1\">学习日报</button>\n    </div>\n    <section class=\"today-panel\" id=\"today-panel\" role=\"tabpanel\" aria-labelledby=\"today-tab\">\n      <form class=\"task-add\">\n        <input name=\"text\" aria-label=\"新任务\" maxlength=\"180\" placeholder=\"写下今天要做的事\" required>\n        <button type=\"submit\" aria-label=\"添加任务\">＋</button>\n      </form>\n      <div class=\"task-history\"><select aria-label=\"查看历史任务\"></select></div>\n      <ul class=\"task-items\"></ul>\n      <p class=\"task-empty\">今天还没有任务。</p>\n    </section>\n    <section class=\"report-panel\" id=\"report-panel\" role=\"tabpanel\" aria-labelledby=\"report-tab\" hidden>\n      <div class=\"report-date-row\">\n        <input type=\"date\" class=\"report-date\" aria-label=\"学习日期\"><button type=\"button\" class=\"report-today\">今天</button>\n      </div>\n      <p class=\"report-feedback\"></p>\n      <dl class=\"report-metrics\"></dl>\n      <div class=\"report-rounds\"></div>\n      <details class=\"report-details\"><summary>学习与任务明细</summary><div></div></details>\n      <div class=\"report-interruptions\"></div>\n      <div class=\"report-exports\">\n        <button type=\"button\" class=\"export-pdf\">导出 PDF</button>\n        <button type=\"button\" class=\"copy-markdown\">复制 Markdown</button>\n        <button type=\"button\" class=\"open-vault\">写入 Obsidian</button>\n        <a class=\"pdf-download\" hidden>下载 PDF</a>\n      </div>\n      <p class=\"report-message\" role=\"status\" hidden></p>\n    </section>\n  </aside>\n  <dialog class=\"vault-dialog\" aria-label=\"写入 Obsidian 的今日日记\">\n    <form>\n      <div class=\"dialog-head\"><h2>写入今日日记</h2><button type=\"button\" class=\"close-vault\">取消</button></div>\n      <p class=\"vault-help\"></p>\n      <label>Vault 名称 <input name=\"vault\" required maxlength=\"200\"></label>\n      <div class=\"dialog-actions\"><button type=\"submit\">打开 Obsidian 并写入</button></div>\n    </form>\n  </dialog>\n</template>\n";
 // 独立计时逻辑。时间戳和随机数由调用方传入，不依赖 DOM、音频或存储。
 const ReplayClock = (() => {
   const minute = 60000;
@@ -910,1092 +750,6 @@ const ReplayReports = (() => {
   return { restore, account, taskEvent, interrupt, edit, daySummary, duration, time, interruptionText, taskText, localDay };
 })();
 
-function createReplaySession(win, saved, save, loadFailed = false) {
-  const audio = ReplayAudio.create(win);
-  const listeners = new Set();
-  let state = {
-    timer: ReplayClock.restore(saved?.timer ?? saved),
-    tasks: ReplayTasks.restore(saved?.tasks),
-    cue: ReplayAudio.restore(saved?.cue),
-    display: { dial: saved?.display?.dial === true, seconds: saved?.display?.seconds === true },
-    report: ReplayReports.restore(saved?.report, Date.now()),
-  };
-  let failed = loadFailed;
-  let soundStatus = "";
-  let audioRequest = 0;
-  let saveVersion = 0;
-  let idSuffix = 0;
-  let pendingSave = Promise.resolve(!loadFailed);
-  let disposed = false;
-
-  function notify(now = Date.now()) {
-    for (const view of listeners) view.render(state, now, failed, soundStatus);
-  }
-
-  function commit(next) {
-    if (next === state) return;
-    state = next;
-    const version = ++saveVersion;
-    const setFailed = value => {
-      if (version === saveVersion && failed !== value) {
-        failed = value;
-        notify();
-      }
-    };
-    try {
-      const result = save(next);
-      if (result?.then) pendingSave = Promise.resolve(result).then(() => { setFailed(false); return true; }, () => { setFailed(true); return false; });
-      else {
-        setFailed(false);
-        pendingSave = Promise.resolve(true);
-      }
-    } catch {
-      setFailed(true);
-      pendingSave = Promise.resolve(false);
-    }
-  }
-
-  function canPlay() {
-    return !disposed && !state.report.active && !state.timer.continuous && !state.timer.muted;
-  }
-
-  function unlock() {
-    if (canPlay()) audio.unlock();
-  }
-
-  async function play(preview) {
-    if (!canPlay()) return;
-    const request = ++audioRequest;
-    const clip = ReplayAudio.choose(state.cue, Math.random);
-    const played = await audio.play(clip, preview, canPlay);
-    if (!canPlay() || request !== audioRequest) return;
-    if (played) {
-      const cue = ReplayAudio.restore({ ...state.cue, last: clip.id });
-      if (cue.last !== state.cue.last) commit({ ...state, cue });
-      soundStatus = (preview ? "试听 · " : "刚播放 · ") + clip.label;
-      notify();
-    } else if (preview) {
-      soundStatus = "暂时无法试听，请检查音频设置。";
-      notify();
-    }
-  }
-
-  function tick(live = [...listeners].some(view => view.visible())) {
-    const now = Date.now();
-    if (state.report.active) { notify(now); return; }
-    const result = ReplayClock.advance(state.timer, now, Math.random, live);
-    const run = state.timer.run;
-    if (result.state !== state.timer || (run?.phase === "focus" && run.pausedAt === null && now - state.report.cursor >= 15000)) {
-      const report = ReplayReports.account(state.report, state.timer, result.state, now);
-      commit({ ...state, timer: result.state, report });
-    }
-    if (result.cue) play(false);
-    notify(now);
-  }
-
-  function timer(action, settings) {
-    const now = Date.now();
-    if (state.report.active && action !== "mute" && action !== "save") return;
-    const result = state.report.active ? { state: state.timer, cue: false }
-      : ReplayClock.advance(state.timer, now, Math.random, action !== "reset");
-    const next = ReplayClock.act(result.state, action, now, Math.random, settings);
-    if (next !== state.timer) {
-      const report = ReplayReports.account(state.report, state.timer, result.state, now);
-      commit({ ...state, timer: next, report });
-    }
-    if (!canPlay()) audio.stop();
-    if (action === "toggle" || action === "mute" || action === "continuous") unlock();
-    if (result.cue && next.run?.pausedAt === null && next.run.microEnds !== null) play(false);
-    notify(now);
-  }
-
-  function select(selection) {
-    const cue = ReplayAudio.restore({ ...state.cue, selection });
-    if (cue.selection === state.cue.selection) return;
-    audioRequest++;
-    audio.stop();
-    soundStatus = "";
-    commit({ ...state, cue });
-    notify();
-  }
-
-  function makeId() {
-    return win.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}-${++idSuffix}`;
-  }
-
-  function tasks(action, payload) {
-    const now = Date.now();
-    const next = ReplayTasks.change(state.tasks, action, payload, now, makeId);
-    if (next === state.tasks) {
-      notify(now);
-      return false;
-    }
-    const report = ReplayReports.taskEvent(state.report, state.tasks, next, action, payload.id, now);
-    commit({ ...state, tasks: next, report });
-    notify(now);
-    return true;
-  }
-
-  function display(key) {
-    if (key !== "dial" && key !== "seconds") return;
-    commit({ ...state, display: { ...state.display, [key]: !state.display[key] } });
-    notify();
-  }
-
-  function interrupt() {
-    const now = Date.now();
-    const active = state.report.active;
-    if (active) {
-      const resume = active.resume && state.timer.run?.pausedAt === active.start;
-      const timer = resume ? ReplayClock.act(state.timer, "toggle", Math.max(now, active.start), Math.random) : state.timer;
-      commit({ ...state, timer, report: ReplayReports.interrupt(state.report, active.id, now, false) });
-      unlock();
-    } else {
-      const advanced = ReplayClock.advance(state.timer, now, Math.random, false).state;
-      const accounted = ReplayReports.account(state.report, state.timer, advanced, now);
-      const run = advanced.run;
-      const resume = run?.pausedAt === null && (run.phase === "focus" || run.phase === "long");
-      const timer = resume ? ReplayClock.act(advanced, "toggle", now, Math.random) : advanced;
-      commit({ ...state, timer, report: ReplayReports.interrupt(accounted, makeId(), now, resume) });
-      audioRequest++;
-      audio.stop();
-    }
-    notify(now);
-  }
-
-  function editInterruption(id, note) {
-    const report = ReplayReports.edit(state.report, id, note);
-    if (report !== state.report) commit({ ...state, report });
-    notify();
-  }
-
-  function subscribe(view) {
-    listeners.add(view);
-    notify();
-    return () => listeners.delete(view);
-  }
-
-  const onReturn = () => tick(false);
-  const interval = win.setInterval(tick, 200);
-  win.document.addEventListener("visibilitychange", onReturn);
-  win.addEventListener("pageshow", onReturn);
-  tick(false);
-
-  function dispose() {
-    disposed = true;
-    win.clearInterval(interval);
-    win.document.removeEventListener("visibilitychange", onReturn);
-    win.removeEventListener("pageshow", onReturn);
-    listeners.clear();
-    audio.close();
-  }
-
-  return {
-    timer, tasks, select, display, interrupt, editInterruption, preview: () => play(true), unlock,
-    subscribe, dispose, makeId, saved: () => pendingSave, getState: () => state,
-  };
-}
-
-function webAttachments(win) {
-  let opening;
-  function database() {
-    if (!opening) {
-      opening = new Promise((resolve, reject) => {
-        const request = win.indexedDB.open("replay-focus-clock-attachments", 1);
-        request.onupgradeneeded = () => request.result.createObjectStore("documents");
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-      opening.catch(() => { opening = null; });
-    }
-    return opening;
-  }
-  async function transact(mode, action) {
-    const db = await database();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction("documents", mode);
-      const operation = action(tx.objectStore("documents"));
-      tx.oncomplete = () => resolve(operation.result);
-      tx.onabort = tx.onerror = () => reject(tx.error ?? operation.error);
-    });
-  }
-  return {
-    read: id => transact("readonly", store => store.get(id)),
-    write: (id, bytes) => transact("readwrite", store => store.put(bytes, id)),
-    remove: id => transact("readwrite", store => store.delete(id)),
-  };
-}
-
-function vaultAttachments(adapter, pluginDirectory) {
-  const directory = pluginDirectory + "/attachments";
-  function path(id) {
-    if (!ReplaySource.validId(id)) throw new Error("无效的附件记录。");
-    return directory + "/" + id;
-  }
-  let creating;
-  async function ensureDirectory() {
-    creating ??= (async () => {
-      if (!await adapter.exists(directory)) await adapter.mkdir(directory);
-    })();
-    try { await creating; } catch (error) { creating = null; throw error; }
-  }
-  return {
-    read: id => adapter.readBinary(path(id)),
-    write: async (id, bytes) => { await ensureDirectory(); await adapter.writeBinary(path(id), bytes); },
-    remove: async id => {
-      const managed = path(id);
-      if (await adapter.exists(managed)) await adapter.remove(managed);
-    },
-  };
-}
-
-const ReplayDocuments = (() => {
-  const decoder = new TextDecoder();
-  const text = value => value.replace(/\s+/g, " ").trim();
-  const tasks = lines => lines.map(taskLine).filter(Boolean);
-
-  class ImportError extends Error {}
-
-  function taskLine(line) {
-    const match = /^\s*(?:[-*+•]\s+|\d+[.)]\s+)?(?:\[([ xX])\]|([☐☑☒□✓✔]))\s*(.+)$/.exec(line);
-    return match && { text: text(match[3]), done: /[xX☑☒✓✔]/.test(match[1] ?? match[2]) };
-  }
-
-  function markdown(raw) {
-    const blocks = [];
-    let fence = null;
-    let title = "";
-    for (const line of raw.split(/\r?\n/).slice(0, 4000)) {
-      const marker = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
-      if (fence) {
-        if (marker?.[1][0] === fence[0] && marker[1].length >= fence.length) fence = null;
-        else if (blocks.length < 1200) blocks.push({ kind: "code", text: line });
-        continue;
-      }
-      if (marker) { fence = marker[1]; continue; }
-      if (!line.trim()) continue;
-      const heading = /^\s{0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/.exec(line);
-      if (heading && !title) title = heading[2];
-      const task = taskLine(line);
-      const item = /^\s*(?:([-*+])\s+|(\d+[.)])\s+)(.*)$/.exec(line);
-      if (blocks.length < 1200) {
-        if (heading) blocks.push({ kind: "heading", level: heading[1].length, text: heading[2] });
-        else if (task) blocks.push({ kind: "task", ...task });
-        else if (item) blocks.push({ kind: item[2] ? "ordered" : "list", text: item[3] });
-        else blocks.push({ kind: "paragraph", text: line });
-      }
-    }
-    return { blocks, title, raw };
-  }
-
-  function parseXml(input, doc) {
-    const raw = decoder.decode(input);
-    if (/<!\s*(?:DOCTYPE|ENTITY)/i.test(raw)) throw new ImportError("Word 文档含不支持的 XML 声明。");
-    const xml = new doc.defaultView.DOMParser().parseFromString(raw, "application/xml");
-    if (xml.getElementsByTagName("parsererror").length) throw new ImportError("Word 文档的 XML 损坏，无法读取。");
-    return xml;
-  }
-
-  function docx(bytes, doc) {
-    const files = new Set(["word/document.xml", "docProps/core.xml", "word/numbering.xml"]);
-    let entries;
-    try {
-      entries = ReplayImportLibs.unzipSync(new Uint8Array(bytes), {
-        filter: entry => files.has(entry.name) && entry.originalSize <= 6 * 1024 * 1024,
-      });
-    } catch {
-      throw new ImportError("DOCX 压缩包无效或损坏。");
-    }
-    if (!entries["word/document.xml"]) throw new ImportError("DOCX 没有可读取的正文，或正文过大。");
-    const xml = parseXml(entries["word/document.xml"], doc);
-    const namespace = xml.documentElement.namespaceURI;
-    const word = (node, name) => [...node.getElementsByTagNameNS(namespace, name)];
-    const attribute = (node, name) => node?.getAttributeNS(namespace, name) ?? node?.getAttribute("w:" + name);
-    const metadata = entries["docProps/core.xml"];
-    let title = metadata ? parseXml(metadata, doc).getElementsByTagNameNS("*", "title")[0]?.textContent ?? "" : "";
-    const blocks = [];
-    for (const paragraph of word(xml, "p").slice(0, 1200)) {
-      const line = text(word(paragraph, "t").map(node => node.textContent).join(""));
-      if (!line) continue;
-      const style = attribute(word(paragraph, "pStyle")[0], "val") ?? "";
-      const heading = /^(?:Title|Heading\s*([1-6]))$/i.exec(style);
-      let wrapper = paragraph.parentElement;
-      while (wrapper && wrapper.localName !== "sdt") wrapper = wrapper.parentElement;
-      const properties = wrapper && word(wrapper, "p")[0] === paragraph
-        ? [...wrapper.children].find(child => child.localName === "sdtPr") : null;
-      const box = paragraph.getElementsByTagNameNS("*", "checkbox")[0] ?? properties?.getElementsByTagNameNS("*", "checkbox")[0];
-      const marker = box?.getElementsByTagNameNS("*", "checked")[0];
-      const checked = marker?.getAttributeNS(marker.namespaceURI, "val") ?? marker?.getAttribute("w14:val");
-      const explicit = taskLine(line);
-      if (box || explicit) blocks.push({ kind: "task", text: explicit?.text ?? line, done: box ? /^(1|true|on)$/i.test(checked ?? "") : explicit.done });
-      else if (heading) {
-        title ||= line;
-        blocks.push({ kind: "heading", level: Number(heading[1] ?? 1), text: line });
-      } else blocks.push({ kind: word(paragraph, "numPr").length ? "list" : "paragraph", text: line });
-    }
-    return { title: text(title), blocks };
-  }
-
-  function html(raw) {
-    const tree = ReplayImportLibs.parseHtml(raw);
-    const children = node => node.childNodes ?? [];
-    const attribute = (node, name) => node.attrs?.find(item => item.name === name)?.value;
-    const ignored = new Set(["script", "style", "template", "iframe", "object", "embed", "svg", "noscript", "nav", "footer", "form"]);
-    function flatten(node) {
-      const pieces = [];
-      const stack = [node];
-      let length = 0;
-      while (stack.length && length < 24000) {
-        const child = stack.pop();
-        if (ignored.has(child.tagName)) continue;
-        if (child.value) { pieces.push(child.value); length += child.value.length; }
-        const descendants = children(child);
-        for (let index = descendants.length - 1; index >= 0; index--) stack.push(descendants[index]);
-      }
-      return pieces.join("").slice(0, 24000);
-    }
-    const all = [];
-    const queue = [tree];
-    while (queue.length && all.length < 24000) {
-      const node = queue.pop();
-      all.push(node);
-      for (let index = children(node).length - 1; index >= 0; index--) queue.push(children(node)[index]);
-    }
-    const body = all.find(node => node.tagName === "article" || node.tagName === "main") ?? all.find(node => node.tagName === "body") ?? tree;
-    const headingText = text(flatten(all.find(node => node.tagName === "title") ?? {}));
-    if (all.some(node => node.tagName === "input" && attribute(node, "type")?.toLowerCase() === "password")
-      && (text(flatten(body)).length < 500 || /log[ -]?in|sign[ -]?in|登录/i.test(headingText))) {
-      throw new ImportError("来源返回登录页面。可打开原链接，登录后下载文件再导入。");
-    }
-    const blocks = [];
-    const pending = [body];
-    while (pending.length && blocks.length < 1200) {
-      const node = pending.pop();
-      if (ignored.has(node.tagName)) continue;
-      const kind = /^h[1-6]$/.test(node.tagName) ? "heading" : node.tagName === "li" ? "list" : "paragraph";
-      if (kind !== "paragraph" || /^(p|blockquote|pre|dt|dd)$/.test(node.tagName)) {
-        const line = text(flatten(node));
-        if (line) blocks.push({ kind, text: line.slice(0, 4000), level: Number(node.tagName.slice(1)) });
-      } else {
-        for (let index = children(node).length - 1; index >= 0; index--) pending.push(children(node)[index]);
-      }
-    }
-    if (!blocks.length) {
-      const bodyText = text(flatten(body));
-      if (bodyText) blocks.push({ kind: "paragraph", text: bodyText.slice(0, 12000) });
-    }
-    if (!blocks.length) throw new ImportError("网页未提供可读取的正文。可打开来源或导入文件。");
-    return { title: headingText || blocks.find(block => block.kind === "heading")?.text || "", blocks };
-  }
-
-  function detectFile(name, bytes, mime = "", remote = false) {
-    const type = mime.toLowerCase().split(";")[0].trim();
-    const extension = /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase();
-    const header = decoder.decode(new Uint8Array(bytes, 0, Math.min(1024, bytes.byteLength)));
-    if (remote && (type === "text/html" || type === "application/xhtml+xml")) return "html";
-    if (extension === "doc" || type === "application/msword") throw new ImportError("旧版 .doc 不支持本地预览。请另存为 .docx 后导入。");
-    if (extension === "pdf" || type === "application/pdf" || (remote && header.includes("%PDF-"))) {
-      if (!header.includes("%PDF-")) throw new ImportError("文件内容不是有效的 PDF。");
-      return "pdf";
-    }
-    if (extension === "docx" || type === ReplaySource.kinds.docx) return "docx";
-    if (extension === "md" || extension === "markdown" || (remote && /^(text\/markdown|text\/plain)$/.test(type))) {
-      if (header.includes("\0")) throw new ImportError("Markdown 文件应使用 UTF-8 文本编码。");
-      return "md";
-    }
-    throw new ImportError(remote ? "来源没有返回支持的网页或文件。可打开原链接。" : "请选择 .docx、.pdf、.md 或 .markdown 文件。");
-  }
-
-  function checkSize(bytes, limit = ReplaySource.maxFile) {
-    if (!bytes || !bytes.byteLength) throw new ImportError("文件没有内容。");
-    if (bytes.byteLength > limit) throw new ImportError(limit === ReplaySource.maxText ? "正文超过 2 MB，无法预览。" : "文件超过 20 MB 的导入上限。");
-  }
-
-  function read(kind, bytes, doc) {
-    checkSize(bytes, kind === "md" || kind === "html" ? ReplaySource.maxText : ReplaySource.maxFile);
-    if (kind === "md") {
-      try { return markdown(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
-      catch { throw new ImportError("无法按 UTF-8 读取 Markdown。请另存为 UTF-8 后重试。"); }
-    }
-    if (kind === "html") return html(decoder.decode(bytes));
-    if (kind === "docx") return docx(bytes, doc);
-    throw new ImportError("此文件没有文本预览。");
-  }
-
-  async function identify(kind, bytes, doc) {
-    checkSize(bytes);
-    if (kind !== "pdf") return read(kind, bytes, doc).title;
-    const loading = ReplayImportLibs.openPdf(bytes, doc);
-    try {
-      const document = await loading.promise;
-      const metadata = await document.getMetadata().catch(() => null);
-      return metadata?.info?.Title ?? "";
-    } catch (error) {
-      if (error.name === "PasswordException") return "";
-      throw new ImportError("无法读取 PDF，文件可能损坏。");
-    } finally {
-      await loading.close();
-    }
-  }
-
-  return { ImportError, tasks, read, identify, detectFile, checkSize };
-})();
-
-const ReplayNetwork = (() => {
-  const error = message => new ReplayDocuments.ImportError(message);
-
-  function status(response) {
-    if (response.status === 401 || response.status === 403) throw error("来源要求登录或拒绝访问，可打开链接后下载文件再导入。");
-    if (response.status < 200 || response.status >= 300) throw error(`来源返回 HTTP ${response.status}，已保留链接。`);
-    return response;
-  }
-
-  async function browser(address, win) {
-    const controller = new win.AbortController();
-    const timer = win.setTimeout(() => controller.abort(), 12000);
-    const limit = ReplaySource.maxFile;
-    try {
-      const response = status(await win.fetch(address, {
-        credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", signal: controller.signal,
-      }));
-      if (Number(response.headers.get("content-length")) > limit) throw error("来源文件超过 20 MB，已保留链接。");
-      const reader = response.body.getReader();
-      const chunks = [];
-      let total = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        total += value.byteLength;
-        if (total > limit) {
-          await reader.cancel();
-          throw error("来源文件超过 20 MB，已保留链接。");
-        }
-        chunks.push(value);
-      }
-      const bytes = new Uint8Array(total);
-      let offset = 0;
-      for (const chunk of chunks) {
-        bytes.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-      return { bytes: bytes.buffer, mime: response.headers.get("content-type") ?? "", disposition: response.headers.get("content-disposition") ?? "" };
-    } catch (cause) {
-      if (cause instanceof ReplayDocuments.ImportError) throw cause;
-      if (controller.signal.aborted) throw error("读取来源超时，可打开来源或导入文件。");
-      throw error("浏览器无法读取来源，可能是跨域限制、网络故障或重定向。可打开链接后导入下载的文件。");
-    } finally { win.clearTimeout(timer); }
-  }
-
-  async function obsidian(address, requestUrl) {
-    let response;
-    try { response = await requestUrl({ url: address, method: "GET", throw: false }); }
-    catch { throw error("无法访问来源，可打开来源或导入文件。"); }
-    status(response);
-    if (response.arrayBuffer.byteLength > ReplaySource.maxFile) throw error("来源文件超过 20 MB，已保留链接。");
-    const headers = Object.fromEntries(Object.entries(response.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
-    return { bytes: response.arrayBuffer, mime: headers["content-type"] ?? "", disposition: headers["content-disposition"] ?? "" };
-  }
-
-  function name(address, disposition) {
-    const location = new URL(address);
-    const candidate = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposition)?.[1]
-      ?? /filename\s*=\s*(?:"([^"]+)"|([^;]+))/i.exec(disposition)?.slice(1).find(Boolean)
-      ?? location.pathname.split("/").filter(Boolean).at(-1) ?? location.hostname;
-    try { return ReplaySource.fileName(decodeURIComponent(candidate)); }
-    catch { return ReplaySource.fileName(candidate); }
-  }
-
-  return { browser, obsidian, name };
-})();
-
-function mountReplayImports(root, session, environment, showToday, web) {
-  const doc = root.ownerDocument;
-  const win = doc.defaultView;
-  const { attachments, fetchUrl } = environment;
-  const find = selector => root.querySelector(selector);
-  const form = find(".import-url");
-  const picker = find(".import-file");
-  const zone = find(".file-drop");
-  const message = find(".import-message");
-  const modal = find(".source-view");
-  const heading = find(".source-title");
-  const notice = find(".source-notice");
-  const link = find(".source-link");
-  const file = find(".source-file");
-  const fileOpen = find(".source-open-file");
-  const attach = find(".source-attach");
-  const replace = find(".source-replace");
-  const rawToggle = find(".source-raw");
-  const body = find(".document-body");
-  const suggestions = find(".document-tasks");
-  const suggestionList = find(".suggested-tasks");
-  const suggestionStatus = find(".suggestion-status");
-  const empty = find(".source-empty");
-  const closeButton = find(".source-close");
-  const sourceActions = find(".source-links");
-  let busy = false;
-  let disposed = false;
-  let viewing;
-  let previewTrigger;
-  let viewerSequence = 0;
-  let releasePdf;
-  let objectURL;
-  let selectedRows = [];
-
-  if (web) {
-    modal.classList.add("source-pane");
-    doc.querySelector(".workspace-shell").append(modal);
-    modal.show();
-    blankPane();
-  }
-
-  function el(tag, value = "") {
-    const element = doc.createElement(tag);
-    element.textContent = value;
-    return element;
-  }
-
-  function say(node, value) {
-    node.textContent = value;
-    node.hidden = !value;
-  }
-
-  function assetError(cause) {
-    if (cause?.name === "QuotaExceededError") return "本机储存空间不足，无法保存附件。";
-    return "无法保存本机附件。请检查浏览器存储权限或笔记库写入权限。";
-  }
-
-  function setBusy(value) {
-    busy = value;
-    for (const element of [...form.elements, picker, replace]) element.disabled = value;
-    zone.setAttribute("aria-disabled", String(value));
-  }
-
-  function label(title, filename) {
-    return typeof title === "string" && title.trim() ? title.trim() : filename.replace(/\.(?:docx|pdf|md|markdown|html?)$/i, "");
-  }
-
-  async function store(bytes, kind, filename) {
-    const id = session.makeId();
-    const type = kind === "html" ? "html" : kind === "md" ? "md" : kind;
-    const clean = ReplaySource.fileName(filename) || `导入资料.${type}`;
-    const name = new RegExp(`\\.${type}$`, "i").test(clean) || (type === "md" && /\.markdown$/i.test(clean)) ? clean : `${clean}.${type}`;
-    try { await attachments.write(id, bytes); }
-    catch (cause) { throw new ReplayDocuments.ImportError(assetError(cause)); }
-    return { id, kind, name };
-  }
-
-  async function removeAsset(asset) {
-    if (!asset) return;
-    try { await attachments.remove(asset.id); }
-    catch { say(message, "计划已更新，旧附件副本暂未清理。"); }
-  }
-
-  async function importFile(input, replaceId) {
-    if (busy || !input) return;
-    const status = replaceId ? notice : message;
-    setBusy(true);
-    say(status, "正在读取文件…");
-    try {
-      if (!input.size) throw new ReplayDocuments.ImportError("文件没有内容。");
-      if (input.size > ReplaySource.maxFile) throw new ReplayDocuments.ImportError("文件超过 20 MB 的导入上限。");
-      const bytes = await input.arrayBuffer();
-      const kind = ReplayDocuments.detectFile(input.name, bytes, input.type);
-      const title = await ReplayDocuments.identify(kind, bytes, doc);
-      if (disposed) return;
-      const attachment = await store(bytes, kind, input.name);
-      if (disposed) { await removeAsset(attachment); return; }
-      const plan = replaceId ? current(replaceId) : null;
-      if (replaceId && !plan) { await removeAsset(attachment); return; }
-      const source = { url: plan?.source?.url ?? "", attachment, notice: "" };
-      const id = plan?.id ?? session.makeId();
-      const action = plan ? "plan-attach" : "plan-import";
-      session.tasks(action, { id, text: label(title, attachment.name), source });
-      const saved = await session.saved();
-      if (saved) await removeAsset(plan?.source?.attachment);
-      say(message, saved ? (plan ? "已添加本机附件。" : "已导入长期计划。") : "资料已打开，计划记录暂时无法保存。");
-      if (!disposed && (!replaceId || (viewing === replaceId && modal.open))) await open(id);
-    } catch (cause) {
-      say(status, cause instanceof ReplayDocuments.ImportError ? cause.message : "无法读取文件，请重新选择本机文件。");
-    } finally { setBusy(false); }
-  }
-
-  function current(id) {
-    return session.getState().tasks.plans.find(row => row.id === id);
-  }
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    if (busy) return;
-    const input = form.elements.namedItem("url");
-    const address = ReplaySource.url(input.value);
-    if (!address) { say(message, "请输入完整的 HTTP 或 HTTPS 链接。"); return; }
-    setBusy(true);
-    const source = { url: address, attachment: null, notice: "" };
-    let title = new URL(address).hostname;
-    try {
-      if (event.submitter?.value === "import") {
-        say(message, "正在读取来源…");
-        const { bytes, mime, disposition } = await fetchUrl(address, win);
-        const filename = ReplayNetwork.name(address, disposition);
-        const kind = ReplayDocuments.detectFile(filename, bytes, mime, true);
-        title = label(await ReplayDocuments.identify(kind, bytes, doc), filename) || title;
-        if (!disposed) source.attachment = await store(bytes, kind, filename);
-      }
-    } catch (cause) {
-      source.notice = cause instanceof ReplayDocuments.ImportError ? cause.message : "无法读取来源，可打开链接或导入本机文件。";
-    }
-    try {
-      if (disposed) { await removeAsset(source.attachment); return; }
-      const id = session.makeId();
-      session.tasks("plan-import", { id, text: title, source });
-      const saved = await session.saved();
-      form.reset();
-      say(message, saved ? (source.attachment ? "已导入长期计划。" : "已保存来源链接。") : "来源已打开，计划记录暂时无法保存。");
-      await open(id);
-    } finally { setBusy(false); }
-  });
-
-  picker.addEventListener("change", () => { const first = picker.files[0]; picker.value = ""; importFile(first); });
-  replace.addEventListener("change", () => { const first = replace.files[0]; replace.value = ""; importFile(first, viewing); });
-  zone.addEventListener("dragover", event => {
-    if (!event.dataTransfer.types.includes("Files")) return;
-    event.preventDefault();
-    event.dataTransfer.dropEffect = busy ? "none" : "copy";
-    zone.classList.toggle("dragging", !busy);
-  });
-  zone.addEventListener("dragleave", () => zone.classList.remove("dragging"));
-  zone.addEventListener("drop", event => {
-    event.preventDefault();
-    zone.classList.remove("dragging");
-    if (busy) return;
-    if (event.dataTransfer.files.length > 1) { say(message, "请一次拖入一个文件。"); return; }
-    importFile(event.dataTransfer.files[0]);
-  });
-
-  function renderInline(parent, text) {
-    const pattern = /(!?)\[([^\]]+)\]\(([^\s)]+)\)/g;
-    let offset = 0;
-    for (const match of text.matchAll(pattern)) {
-      parent.append(doc.createTextNode(text.slice(offset, match.index)));
-      const address = match[1] ? "" : ReplaySource.url(match[3]);
-      if (address) {
-        const a = el("a", match[2]);
-        a.href = address;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        parent.append(a);
-      } else parent.append(doc.createTextNode(match[2]));
-      offset = match.index + match[0].length;
-    }
-    parent.append(doc.createTextNode(text.slice(offset)));
-  }
-
-  function renderText(preview, isMarkdown) {
-    body.replaceChildren();
-    let list;
-    let code;
-    for (const block of preview.blocks) {
-      const isList = ["list", "ordered", "task"].includes(block.kind);
-      const listTag = block.kind === "ordered" ? "ol" : "ul";
-      if (isList && list?.localName !== listTag) { list = el(listTag); body.append(list); }
-      if (!isList) list = null;
-      if (block.kind === "code") {
-        if (!code) { code = el("pre"); body.append(code); }
-        code.append(doc.createTextNode(block.text + "\n"));
-        continue;
-      }
-      code = null;
-      const tag = block.kind === "heading" ? `h${Math.min(6, (block.level || 1) + 2)}` : isList ? "li" : "p";
-      const node = el(tag);
-      if (block.kind === "task") node.append(doc.createTextNode(block.done ? "☑ " : "☐ "));
-      if (isMarkdown) renderInline(node, block.text);
-      else node.append(doc.createTextNode(block.text));
-      (list ?? body).append(node);
-    }
-    if (!preview.blocks.length) body.append(el("p", "文档没有可显示的正文，可查看原文件。"));
-  }
-
-  function renderSuggestions(rows) {
-    selectedRows = [];
-    suggestionList.replaceChildren();
-    say(suggestionStatus, "");
-    suggestions.hidden = rows.length === 0;
-    for (const row of rows.slice(0, 150)) {
-      const label = el("label");
-      const check = el("input");
-      check.type = "checkbox";
-      label.append(check, doc.createTextNode(`${row.done ? "☑" : "☐"} ${row.text}`));
-      suggestionList.append(label);
-      selectedRows.push({ row, check });
-    }
-  }
-
-  function accept(kind) {
-    const items = selectedRows.filter(({ check }) => check.checked).map(({ row }) => row);
-    if (!items.length) { say(suggestionStatus, "请先勾选要加入的项目。"); return; }
-    const count = () => {
-      const state = session.getState().tasks;
-      return (kind === "plan" ? state.plans : state.days[ReplayTasks.recent(Date.now())[0]] ?? []).length;
-    };
-    if (kind === "task") showToday();
-    const before = count();
-    const source = current(viewing);
-    session.tasks(`${kind}-from-document`, { items, origin: source ? { id: source.id, title: source.text, url: source.source?.url } : null });
-    const added = count() - before;
-    say(suggestionStatus, added ? `已添加 ${added} 项，跳过 ${items.length - added} 个重复项目。` : "所选项目已存在。");
-    for (const { check } of selectedRows) check.checked = false;
-  }
-
-  modal.querySelector(".import-to-today").addEventListener("click", () => accept("task"));
-  modal.querySelector(".import-to-plans").addEventListener("click", () => accept("plan"));
-
-  function clearViewer() {
-    viewerSequence++;
-    releasePdf?.();
-    releasePdf = null;
-    if (objectURL) win.URL.revokeObjectURL(objectURL);
-    objectURL = null;
-    file.removeAttribute("href");
-    fileOpen.removeAttribute("href");
-    rawToggle.onclick = null;
-    renderSuggestions([]);
-    body.replaceChildren();
-  }
-
-  function blankPane() {
-    viewing = null;
-    clearViewer();
-    heading.textContent = "资料预览";
-    empty.hidden = false;
-    closeButton.hidden = true;
-    sourceActions.hidden = true;
-    say(notice, "");
-  }
-
-  async function renderPdf(bytes, sequence) {
-    const loading = ReplayImportLibs.openPdf(bytes, doc);
-    releasePdf = () => { loading.close().catch(() => {}); };
-    try {
-      const pdf = await loading.promise;
-      if (sequence !== viewerSequence) return;
-      const navigation = el("div");
-      navigation.className = "pdf-navigation";
-      const previous = el("button", "上一页");
-      const next = el("button", "下一页");
-      const pageLabel = el("output");
-      pageLabel.setAttribute("aria-label", "当前 PDF 页码");
-      const canvas = el("canvas");
-      canvas.setAttribute("aria-label", "PDF 页面预览");
-      navigation.append(previous, pageLabel, next);
-      body.replaceChildren(navigation, canvas);
-      let pageIndex = 1;
-      async function pageAt(index) {
-        previous.disabled = next.disabled = true;
-        try {
-          const page = await pdf.getPage(index);
-          if (sequence !== viewerSequence) return;
-          const base = page.getViewport({ scale: 1 });
-          const viewport = page.getViewport({ scale: Math.min(2, 1050 / base.width, 1500 / base.height) });
-          canvas.width = Math.ceil(viewport.width);
-          canvas.height = Math.ceil(viewport.height);
-          await page.render({ canvas, canvasContext: canvas.getContext("2d"), viewport }).promise;
-          if (sequence !== viewerSequence) return;
-          pageIndex = index;
-          pageLabel.textContent = `${index} / ${pdf.numPages}`;
-          const extracted = await page.getTextContent().catch(() => null);
-          if (sequence !== viewerSequence) return;
-          let line = "";
-          const lines = [];
-          for (const item of extracted?.items ?? []) {
-            if (typeof item.str !== "string") continue;
-            line += item.str + " ";
-            if (item.hasEOL) { lines.push(line); line = ""; }
-          }
-          if (line) lines.push(line);
-          renderSuggestions(ReplayDocuments.tasks(lines));
-        } catch {
-          if (sequence === viewerSequence) say(notice, "此页无法渲染，可保存原 PDF 在本机阅读器中打开。");
-        } finally {
-          previous.disabled = pageIndex <= 1;
-          next.disabled = pageIndex >= pdf.numPages;
-        }
-      }
-      previous.addEventListener("click", () => pageAt(pageIndex - 1));
-      next.addEventListener("click", () => pageAt(pageIndex + 1));
-      await pageAt(1);
-    } catch (cause) {
-      if (sequence !== viewerSequence) return;
-      body.replaceChildren();
-      say(notice, cause.name === "PasswordException" ? "此 PDF 需要密码，可保存原文件后在本机阅读器中打开。" : "无法渲染 PDF，可尝试保存原文件在本机打开。");
-    }
-  }
-
-  async function open(id, trigger) {
-    const plan = current(id);
-    if (!plan?.source || disposed) return;
-    clearViewer();
-    if (viewing !== id || trigger) previewTrigger = trigger;
-    viewing = id;
-    const sequence = viewerSequence;
-    const source = plan.source;
-    heading.textContent = plan.text;
-    empty.hidden = true;
-    closeButton.hidden = false;
-    sourceActions.hidden = false;
-    link.hidden = !source.url;
-    if (source.url) link.href = source.url;
-    else link.removeAttribute("href");
-    file.hidden = true;
-    fileOpen.hidden = true;
-    rawToggle.hidden = true;
-    attach.hidden = false;
-    attach.querySelector("span").textContent = source.attachment ? "替换本机附件" : "添加本机附件";
-    if (!modal.open) modal.showModal();
-    if (web && win.matchMedia("(max-width: 699px)").matches) modal.scrollIntoView({ block: "start" });
-    say(notice, source.notice || (source.attachment ? "正在打开本机附件…" : "已保存链接，可直接打开来源或添加本机附件。"));
-    if (!source.attachment) return;
-    try {
-      const { id, name, kind } = source.attachment;
-      const bytes = await attachments.read(id);
-      if (sequence !== viewerSequence) return;
-      if (!bytes) throw new Error("Attachment missing");
-      if (kind !== "html") {
-        objectURL = win.URL.createObjectURL(new win.Blob([bytes], { type: ReplaySource.kinds[kind] }));
-        file.href = objectURL;
-        file.download = name;
-        file.hidden = false;
-        if (kind === "pdf" && web) {
-          fileOpen.href = objectURL;
-          fileOpen.hidden = false;
-        }
-      }
-      say(notice, source.notice);
-      if (kind === "pdf") { await renderPdf(bytes, sequence); return; }
-      const preview = ReplayDocuments.read(kind, bytes, doc);
-      renderText(preview, kind === "md");
-      renderSuggestions(preview.blocks.filter(block => block.kind === "task"));
-      if (kind === "md") {
-        rawToggle.hidden = false;
-        rawToggle.textContent = "查看原文";
-        rawToggle.onclick = () => {
-          const raw = rawToggle.textContent === "查看原文";
-          rawToggle.textContent = raw ? "查看正文" : "查看原文";
-          if (raw) body.replaceChildren(el("pre", preview.raw));
-          else renderText(preview, true);
-        };
-      }
-    } catch (cause) {
-      if (sequence !== viewerSequence) return;
-      say(notice, cause instanceof ReplayDocuments.ImportError ? cause.message : "本机附件缺失或无法读取，可重新添加文件。");
-    }
-  }
-
-  function close() {
-    if (web) {
-      blankPane();
-      const trigger = previewTrigger?.isConnected ? previewTrigger : zone.querySelector("input");
-      previewTrigger = null;
-      trigger.focus({ preventScroll: !win.matchMedia("(max-width: 699px)").matches });
-    } else modal.close();
-  }
-  closeButton.addEventListener("click", close);
-  modal.addEventListener("close", () => { if (!modal.open) { viewing = null; clearViewer(); } });
-  async function remove(plan) {
-    const managed = current(plan.id)?.source?.attachment;
-    if (!session.tasks("plan-delete", { id: plan.id })) return;
-    if (viewing === plan.id) close();
-    if (await session.saved()) await removeAsset(managed);
-  }
-
-  function dispose() {
-    disposed = true;
-    clearViewer();
-    if (web) modal.remove();
-  }
-
-  return { open, remove, dispose };
-}
-
-function mountReplayTasks(root, session, clone, documents, web) {
-  clone("tasks-template", root);
-  const doc = root.ownerDocument;
-  const find = selector => root.querySelector(selector);
-  const dates = find(".task-date");
-  const newTask = find(".new-task");
-  const newPlan = find(".new-plan");
-  const taskList = find(".task-list");
-  const planList = find(".plan-list");
-  const taskEmpty = find(".task-empty");
-  const planEmpty = find(".plan-empty");
-  const taskStatus = find(".task-status");
-  const edit = find(".work-edit");
-  const editor = edit.querySelector("form");
-  const deleteDialog = find(".plan-delete");
-  const deleteTitle = find(".plan-delete-title");
-  let selected = null;
-  let day;
-  let current;
-  let shown;
-  let shownDay;
-  let editing;
-  let editTrigger;
-  let deleting;
-  const imports = mountReplayImports(root, session, documents, () => { selected = null; }, web);
-
-  function el(tag, text, className) {
-    const node = doc.createElement(tag);
-    if (text) node.textContent = text;
-    if (className) node.className = className;
-    return node;
-  }
-
-  function control(label, handler) {
-    const button = el("button", label);
-    button.type = "button";
-    button.addEventListener("click", handler);
-    return button;
-  }
-
-  function openEditor(row, plan, trigger) {
-    editing = { id: row.id, day, plan };
-    editTrigger = trigger;
-    const label = plan ? "编辑计划" : "编辑任务";
-    edit.setAttribute("aria-label", label);
-    editor.querySelector("h2").textContent = label;
-    editor.elements.namedItem("text").value = row.text;
-    editor.elements.namedItem("due").value = row.due ?? "";
-    editor.querySelector(".edit-due").hidden = !plan;
-    edit.showModal();
-  }
-
-  function renderRow(row, plan, rowDay, editable) {
-    const kind = plan ? "plan" : "task";
-    const item = el("li", null, "work-item");
-    item.dataset.id = row.id;
-    item.classList.toggle("is-done", row.done);
-    const label = el("label", null, "item-label");
-    const check = el("input");
-    check.type = "checkbox";
-    check.checked = row.done;
-    check.disabled = !editable;
-    const content = el("span", null, "item-content");
-    content.append(el("span", row.text, "item-title"));
-    if (row.due) {
-      const time = el("time", row.due, "item-due");
-      time.dateTime = row.due;
-      content.append(time);
-    }
-    if (row.origin) content.append(el("span", "来自 " + row.origin.title, "item-origin"));
-    label.append(check, content);
-    item.append(label);
-    check.addEventListener("change", () => {
-      if (session.tasks(`${kind}-toggle`, { id: row.id, day: rowDay })) {
-        const updated = [...(plan ? planList : taskList).children]
-          .find(child => child.dataset.id === row.id);
-        updated?.querySelector("input")?.focus();
-      }
-    });
-    if (editable) {
-      const actions = el("div", null, "task-actions");
-      actions.append(control("编辑", event => openEditor(row, plan, event.currentTarget)));
-      if (plan) {
-        if (row.source) actions.append(control("查看资料", event => imports.open(row.id, event.currentTarget)));
-        actions.append(control("删除", () => {
-          deleting = row;
-          deleteDialog.returnValue = "";
-          deleteTitle.textContent = row.text;
-          deleteDialog.showModal();
-        }));
-        actions.append(control("加到今日", () => {
-          selected = null;
-          if (session.tasks("task-from-plan", { id: row.id })) taskStatus.textContent = "已添加到今日任务";
-        }));
-      } else {
-        actions.append(control("删除", () => {
-          if (session.tasks("task-delete", { id: row.id, day: rowDay })) newTask.elements.namedItem("text").focus();
-        }));
-      }
-      item.append(actions);
-    }
-    return item;
-  }
-
-  function render(tasks, now) {
-    const days = ReplayTasks.recent(now);
-    const today = days[0];
-    if (today !== day) {
-      day = today;
-      const options = days.map((date, index) => {
-        const option = el("option", index === 0 ? `今天 · ${date.slice(5)}` : date);
-        option.value = date;
-        return option;
-      });
-      dates.replaceChildren(...options);
-      dates.value = days.includes(selected) ? selected : today;
-      if (dates.value === today) selected = null;
-      if (edit.open && !editing?.plan && editing?.day !== today) edit.close();
-    }
-    current = tasks;
-    const viewing = selected ?? today;
-    if (tasks === shown && viewing === shownDay) return;
-    const previous = shown;
-    shown = tasks;
-    shownDay = viewing;
-    dates.value = viewing;
-    const isToday = viewing === today;
-    const tasksForDay = tasks.days[viewing] ?? [];
-    newTask.hidden = !isToday;
-    taskList.replaceChildren(...tasksForDay.map(row => renderRow(row, false, viewing, isToday)));
-    taskEmpty.hidden = tasksForDay.length > 0;
-    taskEmpty.textContent = isToday ? "今天还没有任务。" : "这天没有任务。";
-    if (tasks.plans !== previous?.plans) {
-      planList.replaceChildren(...tasks.plans.map(row => renderRow(row, true, null, true)));
-      planEmpty.hidden = tasks.plans.length > 0;
-    }
-  }
-
-  dates.addEventListener("change", () => {
-    selected = dates.value === day ? null : dates.value;
-    render(current, Date.now());
-  });
-  for (const [form, kind] of [[newTask, "task"], [newPlan, "plan"]]) {
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-      const text = form.elements.namedItem("text");
-      const due = form.elements.namedItem("due");
-      if (session.tasks(`${kind}-add`, { text: text.value, due: due?.value })) {
-        form.reset();
-        text.focus();
-      }
-    });
-  }
-  editor.querySelector(".cancel").addEventListener("click", () => edit.close());
-  deleteDialog.addEventListener("close", () => {
-    if (deleteDialog.returnValue === "delete" && deleting) imports.remove(deleting);
-    deleting = null;
-  });
-  edit.addEventListener("close", () => {
-    editTrigger?.focus();
-    editTrigger = null;
-    editing = null;
-  });
-  editor.addEventListener("submit", event => {
-    event.preventDefault();
-    if (!editing) return;
-    const updated = session.tasks(editing.plan ? "plan-edit" : "task-edit", {
-      ...editing, text: editor.elements.namedItem("text").value, due: editor.elements.namedItem("due").value,
-    });
-    if (updated) {
-      const list = editing.plan ? planList : taskList;
-      editTrigger = [...list.children].find(child => child.dataset.id === editing.id)?.querySelector(".task-actions button");
-      edit.close();
-    }
-  });
-
-  return { render, dispose: imports.dispose };
-}
-
 const ReplayReportPdf = (() => {
   const writer = new TextEncoder();
   const font = '"Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
@@ -2096,521 +850,1249 @@ const ReplayReportPdf = (() => {
   return { generate };
 })();
 
-function mountReplayReport(root, session, clone, editInterruption, saveInVault) {
-  clone("report-template", root);
-  const doc = root.ownerDocument;
-  const win = doc.defaultView;
-  const find = selector => root.querySelector(selector);
-  const date = find(".report-date");
-  const metric = find(".report-metrics");
-  const feedback = find(".report-feedback");
-  const details = find(".report-rows");
-  const timeline = find(".interruptions");
-  const save = find(".report-export");
-  const download = find(".report-download");
-  const actionStatus = find(".report-export-status");
-  let selected = "";
-  let lastDate;
-  let lastReport;
-  let lastTasks;
-  let lastSecond;
-  let downloadURL;
-  let disposed = false;
+const ReplayWebRun = (() => {
+  const minute = 60000;
+  const reasons = Object.freeze(["外部打断", "精力耗尽", "任务过大", "走神"]);
+  const energies = Object.freeze(["心流", "正常", "疲惫"]);
+  const qualityLabels = { Solid: "完整巩固", Encoded: "已学习", Interrupted: "中途折断" };
+  const fields = { ...ReplayClock.fields, micro: { ...ReplayClock.fields.micro, min: 0.1, step: 0.1 } };
+  const presets = Object.freeze([
+    { id: "light", label: "轻度冲刺", focus: 45, long: 10, continuous: false },
+    { id: "deep", label: "深度推演", focus: 60, long: 15, continuous: true },
+    { id: "standard", label: "标准重放", focus: 90, long: 20, continuous: false },
+  ].map(preset => ({ ...preset, settings: { focus: preset.focus, long: preset.long, min: 7, max: 15, micro: 20 } })));
+  const duration = run => run.settings.focus * minute;
+  const microCutoff = run => run.focusEnds - Math.min(10 * minute, run.settings.focus * minute / 2) - run.settings.micro * 1000;
+  const active = run => run && (run.phase === "focus" || run.phase === "long");
+  const isCycle = run => run && run.phase !== "done";
+  const isTime = value => Number.isFinite(value) && value >= 0;
 
-  function node(tag, text) {
-    const element = doc.createElement(tag);
-    if (text != null) element.textContent = text;
-    return element;
+  function validate(settings) {
+    const micro = settings?.micro;
+    const microOk = Number.isFinite(micro) && micro >= fields.micro.min && micro <= fields.micro.max
+      && Math.abs(micro * 10 - Math.round(micro * 10)) <= 1e-8;
+    const baseError = ReplayClock.validate({ ...settings, micro: microOk ? Math.max(1, Math.round(micro)) : 1 });
+    if (baseError) return baseError;
+    if (!microOk) return { name: "micro", message: "微休须在 0.1～120 秒之间，请按 0.1 秒填写。" };
+    return null;
   }
 
-  function today(now) { return ReplayReports.localDay(now); }
-
-  function summary(state, now) {
-    const current = ReplayReports.account(state.report, state.timer, state.timer, now);
-    return ReplayReports.daySummary(current, state.tasks, selected || today(now), now);
+  function restoreTimer(saved) {
+    const config = saved?.settings;
+    const run = saved?.run;
+    const hasConfig = !validate(config);
+    const validRunSettings = !validate(run?.settings);
+    const integral = settings => ({ ...settings, micro: Math.max(1, Math.round(settings.micro)) });
+    const timer = ReplayClock.restore({
+      ...saved,
+      settings: hasConfig ? integral(config) : presets[0].settings,
+      run: validRunSettings ? { ...run, settings: integral(run.settings) } : run,
+      continuous: hasConfig && saved.continuous === true,
+    });
+    if (hasConfig) timer.settings = { ...config };
+    if (timer.run && validRunSettings) timer.run = { ...timer.run, settings: { ...run.settings } };
+    return timer;
   }
 
-  function say(line) {
-    actionStatus.textContent = line;
-    actionStatus.hidden = !line;
+  function roundOf(id, continuous) {
+    return { id, continuous, points: [], confirmed: 0, interrupted: false, disturbances: 0, gap: null, pause: null, legacy: false };
   }
 
-  function remark(day) {
-    const done = day.rows.filter(task => task.done).length;
-    if (!day.recorded) return day.rows.length ? "这一天保留了旧版任务记录。" : "这一天还没有学习记录。";
-    if (!day.focusMs) return day.rows.length ? `今日任务完成 ${done} 项，尚无净学习时间。` : "这一天尚无净学习时间。";
-    const milestone = day.cycles.length ? `，完成 ${day.cycles.length} 轮完整循环` : "";
-    return `净学习 ${ReplayReports.duration(day.focusMs)}${milestone}。今日任务完成 ${done} 项。`;
+  function restore(saved, now, makeId, clips) {
+    const timer = restoreTimer(saved?.timer ?? saved);
+    const web = saved?.web;
+    const tasks = ReplayTasks.restore(saved?.tasks);
+    if (Array.isArray(saved?.tasks?.plans)) tasks.plans = saved.tasks.plans;
+    const installed = new Set(clips.map(clip => clip.id));
+    const settlementIds = new Set();
+    const settlements = Array.isArray(web?.settlements) ? web.settlements.filter(item => {
+      if (!item || typeof item.id !== "string" || settlementIds.has(item.id)
+          || !isTime(item.at) || !Object.hasOwn(qualityLabels, item.quality)) return false;
+      settlementIds.add(item.id);
+      return true;
+    }) : [];
+    const tracked = web?.round;
+    const round = isCycle(timer.run)
+      ? tracked && typeof tracked.id === "string" && Array.isArray(tracked.points)
+        ? { ...roundOf(tracked.id, tracked.continuous === true), ...tracked }
+        : { ...roundOf(makeId(), timer.continuous), legacy: true }
+      : null;
+    return {
+      timer, tasks,
+      cue: { selection: installed.has(saved?.cue?.selection) ? saved.cue.selection : "random", last: installed.has(saved?.cue?.last) ? saved.cue.last : null },
+      display: { dial: saved?.display?.dial === true, seconds: saved?.display?.seconds === true },
+      report: ReplayReports.restore(saved?.report, now),
+      web: {
+        round, settlements, result: settlementIds.has(web?.result) ? web.result : null,
+        hiddenSince: isTime(web?.hiddenSince) ? web.hiddenSince : null,
+        interruptionInfo: web?.interruptionInfo && typeof web.interruptionInfo === "object" ? web.interruptionInfo : {},
+        anchor: web?.anchor ?? null,
+        vault: typeof web?.vault === "string" ? web.vault : "",
+      },
+    };
+  }
+
+  function quality({ focusDone, longDone, longSkipped, confirmed, disturbances, interrupted, abandoned }) {
+    if (interrupted || abandoned) return "Interrupted";
+    if (!focusDone) return null;
+    return longDone && !longSkipped && confirmed > 0 && disturbances === 0 ? "Solid" : "Encoded";
+  }
+
+  function settle(state, at, facts) {
+    const round = state.web.round;
+    if (!round || state.web.settlements.some(item => item.id === round.id)) return state;
+    const rating = quality({ ...round, ...facts });
+    if (!rating) return state;
+    const record = {
+      id: round.id, at, quality: rating, energy: "", disturbances: round.disturbances,
+      reason: facts.reason ?? "", interrupted: round.interrupted, abandoned: facts.abandoned === true,
+      confirmed: round.confirmed, focusDone: facts.focusDone === true, longDone: facts.longDone === true,
+      longSkipped: facts.longSkipped === true,
+    };
+    return { ...state, web: { ...state.web, round: null, result: record.id, settlements: [...state.web.settlements, record] } };
+  }
+
+  function longOverlap(before, after, cursor, hiddenSince, now) {
+    if (hiddenSince === null || !before || before.pausedAt !== null) return 0;
+    if (before.phase !== "long" && !(before.phase === "focus" && (after?.phase === "long" || after?.phase === "done"))) return 0;
+    const run = before.phase === "long" ? before : after;
+    const start = before.phase === "long" ? run.longEnds - run.settings.long * minute : before.focusEnds;
+    return Math.max(0, Math.min(now, run.longEnds) - Math.max(start, hiddenSince, cursor));
+  }
+
+  function advance(state, now, random, live, force = false) {
+    const { timer, report, web } = state;
+    const run = timer.run;
+    let round = web.round;
+    if (!run || !round || report.active) return { state, cue: false };
+    const atFocusEnd = run.phase === "focus" && now >= run.focusEnds;
+    const freshDue = run.phase === "focus" && !atFocusEnd && run.pausedAt === null && live
+      && run.next <= now && run.next <= microCutoff(run) && now <= microCutoff(run)
+      && now - run.next <= 1500 && (run.microEnds === null || run.next >= run.microEnds);
+    const candidateMode = round.legacy ? round.continuous : !atFocusEnd || round.continuous;
+    const moved = ReplayClock.advance({ ...timer, continuous: candidateMode }, now, random, live);
+    const next = moved.state.run;
+    const overlap = longOverlap(run, next, report.cursor, web.hiddenSince, now);
+    const gap = round.gap?.since === web.hiddenSince ? round.gap : null;
+    const disturbed = overlap > 0 && !gap?.counted && (gap?.ms ?? 0) + overlap > 15000;
+    const focusCheckpoint = run.phase === "focus" && run.pausedAt === null && now - report.cursor >= 15000;
+    if (next === run && !disturbed && !focusCheckpoint && !force) return { state, cue: false };
+    if (overlap > 0) {
+      round = {
+        ...round, disturbances: round.disturbances + Number(disturbed),
+        gap: { since: web.hiddenSince, ms: (gap?.ms ?? 0) + overlap, counted: disturbed || gap?.counted === true },
+      };
+    }
+    const newPending = !round.legacy && ((next.pending && !run.pending) || (next.pending && freshDue && next.next !== run.next));
+    if (newPending) {
+      if (run.pending) round = resolvePoint(round, false);
+      round = { ...round, points: [...round.points, { at: Math.max(0, duration(next) - (next.focusEnds - now)), status: "pending" }] };
+    } else if (round.legacy && next.pending && !run.pending) {
+      round = { ...round, points: [...round.points, { at: Math.max(0, duration(next) - (next.focusEnds - now)), status: "pending" }] };
+    } else if (round.legacy && next.microEnds !== null && next.microEnds !== run.microEnds) {
+      round = { ...round, points: [...round.points, { at: Math.max(0, duration(next) - (next.focusEnds - now)), status: "triggered" }] };
+    } else if (run.pending && !next.pending) {
+      round = resolvePoint(round);
+    }
+    const advanced = next === run ? timer : { ...timer, run: next };
+    let updated = {
+      ...state, timer: advanced, report: ReplayReports.account(report, timer, advanced, now),
+      web: round === web.round ? web : { ...web, round },
+    };
+    if (next.phase === "done") updated = settle(updated, next.longEnds, { focusDone: true, longDone: true });
+    return { state: updated, cue: moved.cue || newPending && !round.continuous && !timer.muted };
+  }
+
+  function visibility(state, now, hidden, random) {
+    if (!state.web.round && state.web.hiddenSince === null) return state;
+    const updated = advance(state, now, random, false, true).state;
+    const since = hidden && updated.web.round ? (updated.web.hiddenSince ?? now) : null;
+    const round = !hidden && updated.web.round?.gap ? { ...updated.web.round, gap: null } : updated.web.round;
+    return since === updated.web.hiddenSince && round === updated.web.round ? updated : {
+      ...updated, web: { ...updated.web, hiddenSince: since, round },
+    };
+  }
+
+  function targetGaps(run, now) {
+    return Object.fromEntries(["focusEnds", "longEnds", "microEnds", "next"]
+      .map(key => [key, run[key] === null ? null : run[key] - now]));
+  }
+
+  function resolvePoint(round, confirmed = false) {
+    const points = round.points.map(point => point.status === "pending"
+      ? { ...point, status: confirmed ? "confirmed" : "triggered" } : point);
+    return { ...round, points, confirmed: round.confirmed + Number(confirmed) };
+  }
+
+  function pause(timer, round, now) {
+    return [{ ...timer, run: { ...timer.run, pausedAt: now } }, { ...round, pause: targetGaps(timer.run, now) }];
+  }
+
+  function resume(timer, round, now) {
+    const gaps = round.pause ?? targetGaps(timer.run, timer.run.pausedAt);
+    const targets = Object.fromEntries(Object.entries(gaps).map(([key, value]) => [key, value === null ? null : now + value]));
+    return [{ ...timer, run: { ...timer.run, ...targets, pausedAt: null } }, { ...round, pause: null }];
+  }
+
+  function command(state, name, arg, now, random, makeId) {
+    let prepared = advance(state, now, random, false, true).state;
+    let { timer, report, web } = prepared;
+    let round = web.round;
+    const original = timer;
+    const run = timer.run;
+    if (name === "settings") {
+      if (!validate(arg.settings)) timer = { ...timer, settings: arg.settings, continuous: arg.continuous === true };
+    } else if (name === "mute") {
+      timer = { ...timer, muted: !timer.muted };
+    } else if (name === "reason") {
+      const current = report.active?.id === arg.id || report.interruptions.some(item => item.id === arg.id);
+      if (current && reasons.includes(arg.reason)) web = {
+        ...web, interruptionInfo: { ...web.interruptionInfo, [arg.id]: { reason: arg.reason, round: web.interruptionInfo[arg.id]?.round ?? null } },
+      };
+    } else if (name === "note") {
+      report = ReplayReports.edit(report, arg.id, arg.note);
+    } else if (name === "interrupt") {
+      if (report.active) {
+        if (report.active.resume && round && run?.pausedAt != null) [timer, round] = resume(timer, round, now);
+        report = ReplayReports.interrupt(report, report.active.id, now, false);
+      } else {
+        const id = makeId();
+        const running = Boolean(active(run) && run.pausedAt === null);
+        if (running) [timer, round] = pause(timer, round, now);
+        if (round) round = { ...round, interrupted: true };
+        web = { ...web, interruptionInfo: { ...web.interruptionInfo, [id]: { reason: "", round: round?.id ?? null } } };
+        report = ReplayReports.interrupt(report, id, now, running);
+      }
+    } else if (!report.active) {
+      if (name === "toggle") {
+        if (!isCycle(run)) {
+          timer = ReplayClock.act(timer, "toggle", now, random);
+          round = roundOf(makeId(), timer.continuous);
+          web = { ...web, result: null };
+        } else if (run.phase === "waiting") timer = ReplayClock.act(timer, "toggle", now, random);
+        else if (run.pausedAt !== null) [timer, round] = resume(timer, round, now);
+        else [timer, round] = pause(timer, round, now);
+      } else if (name === "accept" || name === "skip-pending" || name === "skip-active") {
+        if (run?.pausedAt === null || name === "skip-active" && run?.microEnds != null) {
+          timer = ReplayClock.act(timer, name, now, random);
+          if (run.pending && !timer.run.pending) round = resolvePoint(round, name === "accept");
+          if (name === "skip-active" && round.pause) round = { ...round, pause: { ...round.pause, microEnds: null } };
+        }
+      } else if (name === "skip-long" || name === "abandon") {
+        const focusDone = run?.phase === "long" || run?.phase === "waiting";
+        const skipped = focusDone && (name === "skip-long" || name === "abandon");
+        if (name === "skip-long" && !skipped) return prepared;
+        if (name === "abandon" && !reasons.includes(arg)) return prepared;
+        if (round) {
+          prepared = settle({ ...prepared, web: { ...web, round } }, now, {
+            focusDone, longDone: false, longSkipped: skipped, abandoned: !focusDone, reason: arg ?? "",
+          });
+          web = prepared.web;
+        }
+        round = null;
+        timer = { ...timer, run: skipped ? { ...run, phase: "done", longEnds: now, pausedAt: null } : null };
+      }
+    }
+    if (timer !== original && now >= report.cursor) report = { ...report, cursor: now };
+    return { ...prepared, timer, report, web: { ...web, round } };
+  }
+
+  return {
+    fields, presets, reasons, energies, qualityLabels, quality, validate, restore, advance, visibility, command, active, isCycle,
+    protection: minutes => Math.min(10, minutes / 2),
+  };
+})();
+
+const ReplayWebReport = (() => {
+  const time = ReplayReports.time;
+  const dateOf = ReplayReports.localDay;
+
+  function summary(state, date, now) {
+    const projected = ReplayReports.account(state.report, state.timer, state.timer, now);
+    const day = ReplayReports.daySummary(projected, state.tasks, date, now);
+    const rounds = state.web.settlements.filter(item => dateOf(item.at) === date).map(item => ({
+      ...item, interruptionReasons: Object.values(state.web.interruptionInfo)
+        .filter(info => info?.round === item.id && info.reason).map(info => info.reason),
+    }));
+    const disturbances = rounds.reduce((value, item) => value + (item.disturbances ?? 0), 0);
+    return {
+      ...day, rounds, disturbances,
+      interruptions: day.interruptions.map(item => ({ ...item, reason: state.web.interruptionInfo[item.id]?.reason ?? "" })),
+    };
   }
 
   function metrics(day) {
+    const enrolled = day.recorded || day.rounds.length > 0;
     return [
       ["净学习", day.recorded ? ReplayReports.duration(day.focusMs) : "—"],
-      ["完成学习段", day.recorded ? `${day.focusDone.length} 次` : "—"],
-      ["完整循环", day.recorded ? `${day.cycles.length} 轮` : "—"],
+      ["学习段", day.recorded ? day.focusDone.length + " 次" : "—"],
+      ["完整循环", day.recorded ? day.cycles.length + " 轮" : "—"],
       ["当日任务", day.recorded || day.rows.length
-        ? `已完成 ${day.rows.filter(row => row.done).length} · 未完成 ${day.rows.filter(row => !row.done).length}` : "—"],
-      ["当日完成的长期计划", day.recorded ? `${day.plansDone.length} 项` : "—"],
+        ? `${day.rows.filter(item => item.done).length} 完成 · ${day.rows.filter(item => !item.done).length} 未完成` : "—"],
+      ["休息受干扰", enrolled ? day.disturbances + " 次" : "—"],
     ];
   }
 
-  function activities(day) {
+  function remark(day) {
+    if (day.focusMs) return `净学习 ${ReplayReports.duration(day.focusMs)}，完成 ${day.focusDone.length} 个学习段。`;
+    if (!day.recorded && day.rows.length) return "这一天保留了旧版任务记录。";
+    if (available(day)) return "这一天暂无净学习时间。";
+    return "这一天还没有学习记录。";
+  }
+
+  function roundText(row, date) {
+    return [time(row.at, date), ReplayWebRun.qualityLabels[row.quality], row.energy ? "精力 " + row.energy : "精力未评",
+      `确认微休 ${row.confirmed ?? 0} 次`, `休息受干扰 ${row.disturbances ?? 0} 次`,
+      row.longSkipped ? "跳过长休" : "", ...new Set([row.reason, ...(row.interruptionReasons ?? [])])].filter(Boolean).join(" · ");
+  }
+
+  function interruptionText(row, date, now) {
+    const heading = row.reason ? row.reason + (row.note ? " · " + row.note : "") : row.note;
+    return ReplayReports.interruptionText({ ...row, note: heading }, date, now);
+  }
+
+  function sections(day, now) {
     return [
-      ["完成学习段", day.focusDone.map(at => "学习段 · " + ReplayReports.time(at, day.date))],
-      ["完整循环", day.cycles.map(at => "长休结束 · " + ReplayReports.time(at, day.date))],
-      ["当日任务明细", day.rows.map(row => ReplayReports.taskText(row) + (row.origin?.url ? " · " + row.origin.url : ""))],
-      ["当日完成的长期计划", day.plansDone.map(plan =>
-        `${plan.text}${plan.origin ? "（来自 " + plan.origin + "）" : ""} · ${ReplayReports.time(plan.at, day.date)}${plan.source ? " · " + plan.source : ""}`)],
+      ["重放纯净度", day.rounds.map(item => roundText(item, day.date))],
+      ["完成学习段", day.focusDone.map(at => time(at, day.date))],
+      ["完整循环", day.cycles.map(at => time(at, day.date))],
+      ["当日任务明细", day.rows.map(ReplayReports.taskText)],
+      ["当日完成的长期计划", day.plansDone.map(row => row.text + " · " + time(row.at, day.date))],
+      ["打断记录", day.interruptions.map(row => interruptionText(row, day.date, now))],
     ];
   }
 
-  function reportRows(day, now) {
-    const sections = [...activities(day), ["打断记录", day.interruptions.map(row => ReplayReports.interruptionText(row, day.date, now))]];
-    return [
-      { text: remark(day) },
-      ...metrics(day).map(([name, value]) => ({ text: `${name} · ${value}` })),
-      ...sections.flatMap(([title, rows]) => [{ section: true, text: title }, ...(rows.length ? rows : ["无记录"]).map(text => ({ text }))]),
-    ];
+  function rows(day, now) {
+    return [{ text: remark(day) },
+      ...metrics(day).map(([key, value]) => ({ text: key + " · " + value })),
+      ...sections(day, now).flatMap(([heading, items]) => [{ section: true, text: heading },
+        ...(items.length ? items : ["无记录"]).map(text => ({ text }))])];
+  }
+
+  function markdown(day, now) {
+    const escape = value => value.replace(/[\\\[\]<>*_`]/g, "\\$&").replace(/[\r\n]+/g, " ");
+    return [`### 重放专注钟日报 ${day.date}`, "",
+      ...rows(day, now).flatMap(row => row.section ? ["", "#### " + row.text] : ["- " + escape(row.text)]), "",
+    ].join("\n");
+  }
+
+  function dailyUri(vault, content) {
+    const values = { vault, append: "true", heading: "Focus", spacing: "newline", content };
+    return "obsidian://daily?" + Object.entries(values).map(([name, value]) => name + "=" + encodeURIComponent(value)).join("&");
+  }
+
+  function available(day) { return day.recorded || day.rows.length > 0 || day.rounds.length > 0; }
+
+  return { summary, metrics, remark, roundText, interruptionText, sections, rows, markdown, dailyUri, available };
+})();
+
+function mountReplayWebReport(root, panel, session, editNote) {
+  const doc = root.ownerDocument;
+  const win = doc.defaultView;
+  const find = selector => panel.querySelector(selector);
+  const date = find(".report-date");
+  const metrics = find(".report-metrics");
+  const rounds = find(".report-rounds");
+  const interruptions = find(".report-interruptions");
+  const detail = find(".report-details div");
+  const message = find(".report-message");
+  const download = find(".pdf-download");
+  const vault = root.querySelector(".vault-dialog");
+  const vaultInput = vault.querySelector("[name=vault]");
+  let chosen = "";
+  let last;
+  let url;
+
+  function summary() {
+    const now = Date.now();
+    return [ReplayWebReport.summary(session.get(), chosen || ReplayReports.localDay(now), now), now];
+  }
+
+  function say(value) {
+    message.hidden = !value;
+    message.textContent = value;
+  }
+
+  function currentDate(value) {
+    const today = ReplayReports.localDay(Date.now());
+    chosen = value && value < today ? value : "";
+    last = null;
+    if (url) win.URL.revokeObjectURL(url);
+    url = null;
+    download.hidden = true;
+    say("");
+    render(session.get(), Date.now());
+  }
+
+  function element(tag, text = "", className = "") {
+    const node = doc.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    return node;
   }
 
   function render(state, now) {
-    date.max = today(now);
-    const chosen = selected || today(now);
-    if (date.value !== chosen) date.value = chosen;
-    if (lastDate === chosen && lastReport === state.report && lastTasks === state.tasks && lastSecond === Math.floor(now / 1000)) return;
-    const day = summary(state, now);
-    const previous = [...metric.children];
-    for (const [index, [label, value]] of metrics(day).entries()) {
-      if (!previous[index]) {
-        const item = node("div");
-        item.append(node("dt", label), node("dd", value));
-        metric.append(item);
-      } else if (previous[index].lastChild.textContent !== value) previous[index].lastChild.textContent = value;
-    }
-    const feedbackText = remark(day);
-    if (feedback.textContent !== feedbackText) feedback.textContent = feedbackText;
-    if (lastDate !== chosen || lastReport !== state.report || lastTasks !== state.tasks) {
-      details.replaceChildren(...activities(day).flatMap(([title, rows]) => {
-        const list = node("ul");
-        list.append(...(rows.length ? rows : ["无记录"]).map(text => node("li", text)));
-        return [node("h3", title), list];
-      }));
-      timeline.replaceChildren(...day.interruptions.map(row => {
-        const item = node("li");
-        item.dataset.id = row.id;
-        item.append(node("span", ReplayReports.interruptionText(row, day.date, now)));
-        const edit = node("button", "编辑事项");
-        edit.type = "button";
-        edit.addEventListener("click", () => editInterruption(row.id, edit));
-        item.append(edit);
+    if (panel.hidden) return;
+    const today = ReplayReports.localDay(now);
+    date.max = today;
+    const selected = chosen || today;
+    if (date.value !== selected) date.value = selected;
+    const currentSecond = Math.floor(now / 1000);
+    if (last?.state === state && last.date === selected && last.second === currentSecond) return;
+    const info = ReplayWebReport.summary(state, selected, now);
+    find(".report-feedback").textContent = ReplayWebReport.remark(info);
+    metrics.replaceChildren(...ReplayWebReport.metrics(info).map(([term, value]) => {
+      const item = element("div");
+      item.append(element("dt", term), element("dd", value));
+      return item;
+    }));
+    const changed = last?.state !== state || last?.date !== selected;
+    if (changed) {
+      rounds.replaceChildren(...info.rounds.map(row => {
+        const item = element("div", "", "round-row");
+        const stamp = element("span", ReplayWebRun.qualityLabels[row.quality], "stamp");
+        stamp.dataset.quality = row.quality;
+        item.append(stamp, element("span", ReplayWebReport.roundText(row, selected)));
         return item;
       }));
-      if (!day.interruptions.length) timeline.append(node("li", "这一天没有打断记录。"));
+      interruptions.replaceChildren(...info.interruptions.map(row => {
+        const item = element("div", "", "interrupt-row");
+        item.dataset.id = row.id;
+        const button = element("button", "编辑");
+        button.type = "button";
+        button.addEventListener("click", () => editNote(row.id, button));
+        item.append(element("span", ReplayWebReport.interruptionText(row, selected, now)), button);
+        return item;
+      }));
+      detail.replaceChildren(...ReplayWebReport.sections(info, now).slice(1, -1).flatMap(([heading, items]) => {
+        const list = element("ul");
+        list.append(...(items.length ? items : ["无记录"]).map(item => element("li", item)));
+        return [element("h3", heading), list];
+      }));
     } else if (state.report.active) {
-      const row = day.interruptions.find(item => item.id === state.report.active.id);
-      const label = row && [...timeline.children].find(item => item.dataset.id === row.id)?.firstChild;
-      if (label) label.textContent = ReplayReports.interruptionText(row, day.date, now);
+      const record = info.interruptions.find(row => row.id === state.report.active.id);
+      const row = record && [...interruptions.children].find(node => node.dataset.id === record.id);
+      if (row) row.firstChild.textContent = ReplayWebReport.interruptionText(record, selected, now);
     }
-    lastDate = chosen;
-    lastReport = state.report;
-    lastTasks = state.tasks;
-    lastSecond = Math.floor(now / 1000);
+    last = { state, second: currentSecond, date: selected };
   }
 
-  function onSelect(value) {
-    const now = Date.now();
-    selected = value && value < today(now) ? value : "";
-    say("");
-    resetDownload();
-    render(session.getState(), now);
-  }
-  date.addEventListener("change", () => onSelect(date.value));
-  find(".report-today").addEventListener("click", () => onSelect(""));
-
-  function resetDownload() {
-    if (downloadURL) win.URL.revokeObjectURL(downloadURL);
-    downloadURL = null;
-    download.hidden = true;
-    download.removeAttribute("href");
+  function ready() {
+    const [day, now] = summary();
+    if (ReplayWebReport.available(day)) return [day, now];
+    say("这一天没有可导出的记录。");
+    return null;
   }
 
-  save.addEventListener("click", async () => {
-    const now = Date.now();
-    const day = summary(session.getState(), now);
-    if (!day.recorded && !day.rows.length) { say("这一天没有可导出的记录。"); return; }
-    const title = `重放专注钟日报 ${day.date}`;
-    const filename = `重放专注钟日报-${day.date}.pdf`;
-    resetDownload();
-    save.disabled = true;
-    say("正在生成本地 PDF…");
+  date.addEventListener("change", () => currentDate(date.value));
+  find(".report-today").addEventListener("click", () => currentDate(""));
+  find(".export-pdf").addEventListener("click", async event => {
+    const info = ready();
+    if (!info) return;
+    const [day, now] = info;
+    const button = event.currentTarget;
+    button.disabled = true;
+    say("正在生成 PDF…");
     try {
-      const pdf = await ReplayReportPdf.generate(doc, title, reportRows(day, now));
-      if (disposed) return;
-      if (saveInVault) {
-        const path = await saveInVault(filename, pdf);
-        say("已保存到笔记库 · " + path);
-      } else {
-        downloadURL = win.URL.createObjectURL(pdf);
-        download.href = downloadURL;
-        download.download = filename;
-        download.hidden = false;
-        download.click();
-        say("已生成 PDF。");
-      }
+      const blob = await ReplayReportPdf.generate(doc, "重放专注钟日报 " + day.date, ReplayWebReport.rows(day, now));
+      if (url) win.URL.revokeObjectURL(url);
+      url = win.URL.createObjectURL(blob);
+      download.href = url;
+      download.download = `重放专注钟日报-${day.date}.pdf`;
+      download.hidden = false;
+      download.click();
+      say("PDF 已生成。");
+    } catch { say("暂时无法生成 PDF。"); }
+    finally { button.disabled = false; }
+  });
+  find(".copy-markdown").addEventListener("click", async () => {
+    const info = ready();
+    if (!info) return;
+    const report = ReplayWebReport.markdown(...info);
+    try {
+      if (!win.navigator.clipboard) throw new Error("clipboard");
+      await win.navigator.clipboard.writeText(report);
+      say("已复制 Markdown。");
     } catch {
-      say("暂时无法保存 PDF，请检查本机存储权限后重试。");
-    } finally { save.disabled = false; }
+      const text = element("textarea");
+      text.value = report;
+      text.className = "clipboard-buffer";
+      panel.append(text);
+      text.select();
+      const copied = doc.execCommand("copy");
+      text.remove();
+      say(copied ? "已复制 Markdown。" : "浏览器拒绝剪贴板权限。");
+    }
+  });
+  find(".open-vault").addEventListener("click", () => {
+    const info = ready();
+    if (!info) return;
+    vaultInput.value = session.get().web.vault;
+    vault.querySelector(".vault-help").textContent = `将 ${info[0].date} 的日报追加到 Obsidian 今日日记的 Focus 小节。`;
+    vault.showModal();
+  });
+  vault.querySelector(".close-vault").addEventListener("click", () => vault.close());
+  vault.querySelector("form").addEventListener("submit", event => {
+    event.preventDefault();
+    const name = vaultInput.value.trim();
+    if (!name) { vaultInput.focus(); return; }
+    const info = ready();
+    if (!info) return;
+    session.setVault(name);
+    const link = element("a");
+    link.href = ReplayWebReport.dailyUri(name, ReplayWebReport.markdown(...info));
+    vault.append(link);
+    link.click();
+    link.remove();
+    vault.close();
+    say("已向 Obsidian 发出写入今日日记请求。");
   });
 
-  return { render, dispose() { disposed = true; resetDownload(); } };
+  return render;
 }
 
-function mountReplayView(root, session, { web = false, styles = "", documents, saveReport } = {}) {
+function mountReplayWeb(root, session) {
   const doc = root.ownerDocument;
   const win = doc.defaultView;
-  const views = new Set();
-  const labels = { idle: "准备专注", focus: "学习段", micro: "微休", waiting: "可以开始长休", long: "长休", done: "本轮完成" };
   const templates = doc.createElement("template");
-  templates.innerHTML = ReplayTemplates;
-  root.classList.add("replay-surface");
-  let inline;
+  templates.innerHTML = ReplayWebTemplates;
+  const stages = new Set();
   let pip;
+  let inline;
   let opening = false;
-  let disposed = false;
-  let lastFrame;
+  let floatActive = false;
+  let tab = "today";
+  const clone = (id, element) => element.append(element.ownerDocument.importNode(templates.content.querySelector("#" + id).content, true));
+  const text = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 
-  function clone(id, target) {
-    const template = templates.content.querySelector(`#${id}`);
-    target.append(target.ownerDocument.importNode(template.content, true));
+  function button(owner, label, callback) {
+    const item = owner.createElement("button");
+    item.type = "button";
+    item.textContent = label;
+    item.addEventListener("click", callback);
+    return item;
   }
 
-  function text(node, value) {
-    if (node.textContent !== value) node.textContent = value;
-  }
-
-  function muteLabel(button, muted) {
-    button.setAttribute("aria-pressed", String(muted));
-    text(button, muted ? "已静音" : "静音");
-  }
-
-  function mountClock(target, compact = false) {
-    clone("clock-template", target);
-    clone("settings-template", target);
-    clone("interruption-template", target);
-    const find = selector => target.querySelector(selector);
-    const view = {
-      compact, card: find(".clock-card"), label: find(".phase"), digits: find(".timer span"),
-      progress: find(".progress"), toggle: find(".toggle"), mode: find(".switch"),
-      pending: find(".pending"), accept: find(".accept"), skipActive: find(".skip-active"),
-      summary: find(".summary"), storage: find(".storage-note"), float: find(".float-button"), sound: find(".float-sound"),
-      digital: find(".digital-face"), dialFace: find(".dial-face"), dial: find(".clock-dial"),
-      exact: find(".dial-exact"), second: find(".dial-second"), settingsButton: find(".dial-settings"),
-      display: find(".display-toggle"), secondsButton: find(".seconds-toggle"), reset: find(".reset"),
-      skipPending: find(".skip-pending"), interrupt: find(".interrupt-toggle"),
-      note: find(".interrupt-note"), interruption: find(".interrupt-status"), exactUntil: 0,
-    };
-    views.add(view);
-    view.float.hidden = compact || !web;
-    if (web && !compact) view.float.addEventListener("click", toggleFloat);
-    view.sound?.addEventListener("click", () => session.timer("mute"));
-    for (const action of ["toggle", "reset", "skip-active", "accept", "skip-pending"]) {
-      find(`.${action}`).addEventListener("click", () => session.timer(action));
-    }
-    view.mode.addEventListener("click", () => session.timer("continuous"));
-
-    const timerButton = find(".timer");
-    const dialog = find("dialog");
-    const form = dialog.querySelector("form");
-    const error = dialog.querySelector(".error");
-    const fields = Object.entries(ReplayClock.fields);
-    for (const [name, field] of fields) {
-      const input = form.elements.namedItem(name);
-      input.min = field.min;
-      input.max = field.max;
-      input.step = field.step;
-    }
-    let settingsTrigger;
-    function openSettings(event) {
-      settingsTrigger = event.currentTarget;
-      const settings = session.getState().timer.settings;
-      for (const [name] of fields) form.elements.namedItem(name).value = settings[name];
-      error.hidden = true;
-      dialog.showModal();
-    }
-    timerButton.addEventListener("click", openSettings);
-    view.settingsButton.addEventListener("click", openSettings);
-    dialog.addEventListener("close", () => settingsTrigger?.focus());
-    find(".cancel").addEventListener("click", () => dialog.close());
-    form.addEventListener("submit", event => {
+  function bindHold(element, complete) {
+    const owner = element.ownerDocument;
+    let timer;
+    let input;
+    let suppressClick = false;
+    function clearSuppress() { suppressClick = false; }
+    owner.addEventListener("pointerdown", clearSuppress, true);
+    owner.addEventListener("keydown", clearSuppress, true);
+    owner.addEventListener("click", event => {
+      if (!suppressClick) return;
+      suppressClick = false;
       event.preventDefault();
-      const settings = Object.fromEntries(fields.map(([name]) => [name, form.elements.namedItem(name).valueAsNumber]));
-      const validation = ReplayClock.validate(settings);
-      if (validation) {
-        error.hidden = false;
-        text(error, validation.message);
-        form.elements.namedItem(validation.name).focus();
+      event.stopPropagation();
+    }, true);
+    function cancel() {
+      win.clearTimeout(timer);
+      timer = null;
+      input = null;
+      element.classList.remove("holding");
+    }
+    function hold(source) {
+      if (input !== null && input !== undefined || element.disabled) return;
+      input = source;
+      element.classList.add("holding");
+      timer = win.setTimeout(() => {
+        const fromPointer = typeof input === "number";
+        cancel();
+        if (!element.disabled && !element.hidden) {
+          if (fromPointer) suppressClick = true;
+          complete();
+        }
+      }, 2500);
+    }
+    element.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      element.setPointerCapture?.(event.pointerId);
+      hold(event.pointerId);
+    });
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture", "blur"]) element.addEventListener(event, cancel);
+    element.addEventListener("keydown", event => {
+      if (event.key !== " " && event.key !== "Enter") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) hold(event.key);
+    });
+    element.addEventListener("keyup", event => {
+      if (event.key === input) cancel();
+    });
+    element.addEventListener("contextmenu", event => event.preventDefault());
+    element.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    return cancel;
+  }
+
+  function shortcuts(owner) {
+    owner.addEventListener("keydown", event => {
+      if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.isComposing) return;
+      const target = event.target;
+      if (target?.closest?.(".accept-micro") && event.key === "Enter" && event.repeat) {
+        event.preventDefault();
         return;
       }
-      session.timer("save", settings);
-      dialog.close();
+      if (target?.closest?.("input, textarea, select, button, a, summary, [contenteditable], [role=textbox]")
+          || owner.querySelector("dialog[open]") || event.repeat) return;
+      const current = session.get();
+      if (current.report.active) return;
+      if (event.key === " ") {
+        event.preventDefault();
+        session.command("toggle");
+      } else if (event.key === "Enter" && current.timer.run?.pending && current.timer.run.pausedAt === null) {
+        event.preventDefault();
+        session.command("accept");
+      }
     });
-    view.display.addEventListener("click", () => { view.exactUntil = 0; session.display("dial"); });
-    view.secondsButton.addEventListener("click", () => session.display("seconds"));
-    view.dial.addEventListener("click", () => {
-      const now = Date.now();
-      view.exactUntil = view.exactUntil > now ? 0 : now + 5000;
-      repaint();
-    });
-    view.interrupt.addEventListener("click", session.interrupt);
-    const editor = find(".interrupt-editor");
-    const editorForm = editor.querySelector("form");
-    const note = editorForm.elements.namedItem("note");
-    let editingId;
-    let editTrigger;
-    view.editInterruption = (id, trigger) => {
-      const report = session.getState().report;
-      const record = report.active?.id === id ? report.active : report.interruptions.find(row => row.id === id);
-      if (!record) return;
-      editingId = id;
-      editTrigger = trigger;
-      note.value = record.note;
-      editor.showModal();
-    };
-    editor.querySelector(".interrupt-cancel").addEventListener("click", () => editor.close());
-    editor.addEventListener("close", () => editTrigger?.focus());
-    editorForm.addEventListener("submit", event => {
+  }
+
+  function mountStage(container, compact = false, close = () => {}) {
+    clone("web-stage-template", container);
+    clone("web-dialogs-template", container);
+    const owner = container.ownerDocument;
+    const find = selector => container.querySelector(selector);
+    const stage = find(".clock-stage");
+    const phase = find(".stage-phase");
+    const anchor = find(".anchor-title");
+    const number = find(".timer-face");
+    const minute = find(".minutes");
+    const second = find(".seconds");
+    const dial = find(".dial-face");
+    const dialSecond = find(".dial-second");
+    const exact = find(".dial-exact");
+    const resting = find(".rest-copy");
+    const strip = find(".stage-timeline");
+    const progress = find(".timeline-elapsed");
+    const guard = find(".timeline-protection");
+    const marks = find(".timeline-marks");
+    const toggle = find(".clock-toggle");
+    const accept = find(".accept-micro");
+    const skip = find(".skip-rest");
+    const interrupt = find(".break-toggle");
+    const reset = find(".hold-reset");
+    const breakDetails = find(".break-details");
+    const breakStatus = find(".break-status");
+    const quick = find(".break-reasons");
+    const mode = find(".mode-toggle");
+    const muted = find(".mute-toggle");
+    const full = find(".float-open");
+    const small = find(".float-close");
+    const settings = find(".settings-dialog");
+    const form = settings.querySelector("form");
+    const byName = name => form.elements.namedItem(name);
+    const custom = find(".advanced-settings");
+    const styleFeedback = find(".preset-details");
+    const settingsError = find(".settings-error");
+    const schemeButtons = new Map();
+    const previewCue = find(".preview-cue");
+    const cueStatus = find(".cue-status");
+    const note = find(".note-dialog");
+    const noteForm = note.querySelector("form");
+    const noteInput = noteForm.elements.namedItem("note");
+    const abandonment = find(".abandon-dialog");
+    const settlement = find(".settlement");
+    const stamp = find(".stamp");
+    const energy = find(".settlement-energy");
+    const energyButtons = new Map();
+    let exactUntil = 0;
+    let trigger;
+    let describing;
+    let lastPoints;
+    let lastRound;
+    let lastResult;
+    let lastAnchor;
+
+    const readInput = () => Object.fromEntries(Object.keys(ReplayWebRun.fields).map(name => [name, byName(name).valueAsNumber]));
+    function renderPreset() {
+      const values = readInput();
+      const continuous = byName("continuous").checked;
+      for (const preset of ReplayWebRun.presets) {
+        schemeButtons.get(preset.id).setAttribute("aria-pressed", String(
+          continuous === preset.continuous && Object.keys(values).every(name => values[name] === preset.settings[name])));
+      }
+      const round = session.get().web.round;
+      const line = `长休 ${values.long || "—"} 分钟 · 微休 ${values.micro || "—"} 秒 · 间隔 ${values.min || "—"}–${values.max || "—"} 分钟`;
+      text(styleFeedback, line + (round ? " · 保存后下一轮生效" : ""));
+    }
+
+    for (const [name, field] of Object.entries(ReplayWebRun.fields)) {
+      const input = byName(name);
+      Object.assign(input, { min: field.min, max: field.max, step: field.step });
+      input.addEventListener("input", renderPreset);
+    }
+    for (const preset of ReplayWebRun.presets) {
+      const item = button(owner, `${preset.label} ${preset.focus}m`, () => {
+        for (const [name, value] of Object.entries(preset.settings)) byName(name).value = value;
+        byName("continuous").checked = preset.continuous;
+        settingsError.hidden = true;
+        renderPreset();
+      });
+      item.setAttribute("aria-pressed", "false");
+      schemeButtons.set(preset.id, item);
+      find(".preset-list").append(item);
+    }
+    for (const item of [{ id: "random", label: `随机（${session.clips.length} 种）` }, ...session.clips]) {
+      const option = owner.createElement("option");
+      option.value = item.id;
+      option.textContent = item.label;
+      byName("cue").append(option);
+    }
+    byName("continuous").addEventListener("change", renderPreset);
+    for (const field of ["dial", "seconds"]) byName(field).addEventListener("change", () => session.display(field));
+    byName("cue").addEventListener("change", () => session.setCue(byName("cue").value));
+    previewCue.addEventListener("click", session.preview);
+    function openSettings(event) {
+      const current = session.get();
+      trigger = event.currentTarget;
+      for (const [name, value] of Object.entries(current.timer.settings)) byName(name).value = value;
+      byName("continuous").checked = current.timer.continuous;
+      byName("cue").value = current.cue.selection;
+      byName("dial").checked = current.display.dial;
+      byName("seconds").checked = current.display.seconds;
+      custom.open = false;
+      settingsError.hidden = true;
+      renderPreset();
+      settings.showModal();
+    }
+    for (const target of container.querySelectorAll(".settings-open")) target.addEventListener("click", openSettings);
+    find(".dialog-close").addEventListener("click", () => settings.close());
+    settings.addEventListener("close", () => { if (trigger?.isConnected && !trigger.closest("[hidden]")) trigger.focus(); });
+    form.addEventListener("submit", event => {
       event.preventDefault();
-      session.editInterruption(editingId, note.value);
-      editor.close();
+      const values = readInput();
+      const error = ReplayWebRun.validate(values);
+      if (error) {
+        text(settingsError, error.message);
+        settingsError.hidden = false;
+        custom.open = true;
+        byName(error.name).focus();
+      } else {
+        session.command("settings", { settings: values, continuous: byName("continuous").checked });
+        settings.close();
+      }
     });
-    view.note.addEventListener("click", () => view.editInterruption(session.getState().report.active?.id, view.note));
-    target.addEventListener("pointerdown", session.unlock, { passive: true });
-    target.addEventListener("keydown", session.unlock);
-    return view;
-  }
 
-  function mountSound(card) {
-    clone("sound-template", card);
-    card.insertBefore(card.querySelector(".sound-panel"), card.querySelector(".pending"));
-    const select = card.querySelector(".cue-select");
-    const preview = card.querySelector(".preview-cue");
-    const mute = card.querySelector(".mute-cue");
-    const status = card.querySelector(".cue-status");
-    for (const { id, label } of [{ id: "random", label: "随机（20 种）" }, { id: "original", label: "原版短音" }, ...ReplayAudio.clips()]) {
-      const option = doc.createElement("option");
-      option.value = id;
-      option.textContent = label;
-      select.append(option);
+    function editNote(id, openedBy) {
+      const previous = session.get().report;
+      const row = previous.active?.id === id ? previous.active : previous.interruptions.find(item => item.id === id);
+      if (!row) return;
+      describing = { id, openedBy };
+      noteInput.value = row.note;
+      paintReasons(find(".note-reasons"), session.get().web.interruptionInfo[id]?.reason);
+      note.showModal();
     }
-    select.addEventListener("change", () => session.select(select.value));
-    preview.addEventListener("click", session.preview);
-    mute.addEventListener("click", () => session.timer("mute"));
-    return (state, message) => {
-      const { muted, continuous } = state.timer;
-      if (select.value !== state.cue.selection) select.value = state.cue.selection;
-      muteLabel(mute, muted);
-      preview.disabled = muted || continuous || Boolean(state.report.active);
-      const label = state.report.active ? "打断期间静音" : continuous ? "连续模式已静音" : muted ? "" : message;
-      status.hidden = !label;
-      text(status, label);
-    };
-  }
-
-  function render(state, now, failed, soundStatus) {
-    lastFrame = [state, now, failed, soundStatus];
-    const timer = state.timer;
-    const clock = ReplayClock.display(timer, now);
-    const seconds = Math.ceil(clock.ms / 1000);
-    const digits = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-    const settings = timer.run && clock.phase !== "done" ? timer.run.settings : timer.settings;
-    const toggleLabel = {
-      idle: "开始专注", waiting: "开始长休", done: "开始下一轮",
-    }[clock.phase] ?? (clock.paused ? "继续" : "暂停");
-    const floating = Boolean(pip || (inline && !inline.hidden));
-    const interruption = state.report.active;
-    const interrupted = Boolean(interruption);
-    const { dial, seconds: showSeconds } = state.display;
-    for (const view of views) {
-      view.card.dataset.phase = clock.phase;
-      text(view.label, labels[clock.phase] + (interrupted ? " · 打断中" : clock.paused ? " · 已暂停" : ""));
-      text(view.digits, digits);
-      view.progress.value = clock.progress;
-      text(view.toggle, toggleLabel);
-      view.toggle.disabled = view.reset.disabled = view.mode.disabled = interrupted;
-      view.mode.setAttribute("aria-checked", String(timer.continuous));
-      view.pending.hidden = !timer.run?.pending;
-      view.accept.disabled = clock.paused || interrupted;
-      view.skipPending.disabled = view.skipActive.disabled = interrupted;
-      view.skipActive.hidden = clock.phase !== "micro";
-      text(view.interrupt, interrupted ? "回来继续" : "打断");
-      view.interrupt.setAttribute("aria-pressed", String(interrupted));
-      view.note.hidden = !interrupted;
-      view.interruption.hidden = !interrupted;
-      if (interrupted) {
-        text(view.note, interruption.note ? "编辑打断事项" : "填写事项");
-        text(view.interruption, `开始 ${ReplayReports.time(interruption.start, ReplayReports.localDay(now))}${interruption.note ? " · " + interruption.note : ""}`);
-      }
-      view.digital.hidden = dial;
-      view.dialFace.hidden = !dial;
-      view.display.setAttribute("aria-pressed", String(dial));
-      text(view.display, dial ? "数字" : "指针");
-      view.secondsButton.hidden = !dial;
-      view.secondsButton.setAttribute("aria-pressed", String(showSeconds));
-      view.second.hidden = !showSeconds;
-      if (dial) {
-        view.dial.style.setProperty("--hour-angle", (seconds / 120) % 360 + "deg");
-        view.dial.style.setProperty("--minute-angle", (seconds / 10) % 360 + "deg");
-        view.dial.style.setProperty("--second-angle", (seconds * 6) % 360 + "deg");
-        const revealed = view.exactUntil > now;
-        view.exact.hidden = !revealed;
-        view.dial.setAttribute("aria-expanded", String(revealed));
-        if (revealed) text(view.exact, `剩余 ${digits} · 本地 ${ReplayReports.time(now, ReplayReports.localDay(now))}`);
-      }
-      if (!view.compact) {
-        text(view.summary, `学习 ${settings.focus} 分钟（含微休） · 微休 ${settings.micro} 秒 · 随机间隔 ${settings.min}–${settings.max} 分钟 · 长休 ${settings.long} 分钟`);
-        text(view.float, opening ? "正在打开…" : floating ? "收起悬浮" : "悬浮");
-        view.float.setAttribute("aria-expanded", String(floating));
-        view.float.disabled = opening;
-      }
-      if (view.sound) muteLabel(view.sound, timer.muted);
-      view.storage.hidden = !failed;
+    function paintReasons(list, value) {
+      for (const item of list.children) item.setAttribute("aria-pressed", String(item.textContent === value));
     }
-    if (web) doc.title = clock.phase === "idle" ? "重放专注钟" : `${digits} · ${labels[clock.phase]} · 重放专注钟`;
-    renderSound(state, soundStatus);
-    tasksView.render(state.tasks, now);
-    reportView.render(state, now);
-  }
+    for (const reason of ReplayWebRun.reasons) {
+      quick.append(button(owner, reason, () => {
+        const id = session.get().report.active?.id;
+        session.command("reason", { id, reason });
+      }));
+      find(".note-reasons").append(button(owner, reason, () => {
+        if (!describing) return;
+        session.command("reason", { id: describing.id, reason });
+        paintReasons(find(".note-reasons"), reason);
+      }));
+      find(".abandon-reasons").append(button(owner, reason, () => {
+        session.command("abandon", reason);
+        abandonment.close();
+      }));
+    }
+    find(".break-note").addEventListener("click", event => editNote(session.get().report.active?.id, event.currentTarget));
+    noteForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (describing) session.command("note", { id: describing.id, note: noteInput.value });
+      note.close();
+    });
+    note.addEventListener("close", () => { if (describing?.openedBy?.isConnected) describing.openedBy.focus(); });
+    find(".close-note").addEventListener("click", () => note.close());
+    find(".close-abandon").addEventListener("click", () => abandonment.close());
+    const cancelHold = bindHold(reset, () => {
+      if (!find("dialog[open]")) abandonment.showModal();
+    });
+    toggle.addEventListener("click", () => session.command("toggle"));
+    accept.addEventListener("click", () => session.command("accept"));
+    skip.addEventListener("click", () => session.command(skip.dataset.action));
+    interrupt.addEventListener("click", () => session.command("interrupt"));
+    muted.addEventListener("click", () => session.command("mute"));
+    mode.addEventListener("click", () => {
+      const current = session.get().timer;
+      session.command("settings", { settings: current.settings, continuous: !current.continuous });
+    });
+    dial.addEventListener("click", () => {
+      const now = Date.now();
+      exactUntil = exactUntil > now ? 0 : now + 5000;
+      renderClock(session.get(), now);
+    });
+    full.hidden = compact;
+    small.hidden = !compact;
+    if (!compact) full.addEventListener("click", toggleFloat);
+    else small.addEventListener("click", close);
+    for (const name of ReplayWebRun.energies) {
+      const item = button(owner, name, () => session.energy(session.get().web.result, name));
+      energyButtons.set(name, item);
+      find(".energy-options").append(item);
+    }
+    find(".skip-energy").addEventListener("click", session.dismissResult);
+    container.addEventListener("pointerdown", session.unlock, { passive: true });
 
-  function repaint() {
-    if (!disposed && lastFrame) render(...lastFrame);
-  }
+    function renderClock(state, now, failed = false, sound = "") {
+      const { timer, report, web, display } = state;
+      const clock = ReplayClock.display(timer, now);
+      const run = timer.run;
+      const round = web.round;
+      const broken = Boolean(report.active);
+      const calm = clock.phase === "micro" || clock.phase === "long";
+      const total = Math.ceil(clock.ms / 1000);
+      const mm = String(Math.floor(total / 60)).padStart(2, "0");
+      const ss = String(total % 60).padStart(2, "0");
+      const digits = mm + ":" + ss;
+      stage.dataset.phase = clock.phase;
+      stage.dataset.calm = String(calm && !broken);
+      const name = { idle: "准备专注", focus: "专注", micro: "微休", waiting: "可以长休", long: "长休", done: "本轮完成" }[clock.phase];
+      text(phase, name + (broken ? " · 打断中" : clock.paused ? " · 已暂停" : ""));
+      text(minute, mm);
+      text(second, ss);
+      number.hidden = display.dial;
+      dial.hidden = !display.dial;
+      if (display.dial) {
+        dial.style.setProperty("--hour", total / 120 % 360 + "deg");
+        dial.style.setProperty("--minute", total / 10 % 360 + "deg");
+        dial.style.setProperty("--second", total * 6 % 360 + "deg");
+      }
+      dialSecond.hidden = !display.seconds;
+      const revealed = display.dial && exactUntil > now;
+      dial.setAttribute("aria-expanded", String(revealed));
+      exact.hidden = !(revealed || (display.dial && calm));
+      if (!exact.hidden) text(exact, "剩余 " + digits + (revealed ? " · 本地 " + ReplayReports.time(now, ReplayReports.localDay(now)) : ""));
+      resting.hidden = !calm || broken;
 
-  function mountFloat(target, label, close) {
-    clone("float-header-template", target);
-    text(target.querySelector(".float-label"), label);
-    target.querySelector(".collapse").addEventListener("click", close);
-    return mountClock(target, true);
+      const today = ReplayReports.localDay(now);
+      const pinned = web.anchor?.date === today && state.tasks.days[today]?.find(item => item.id === web.anchor.id);
+      const label = pinned?.text ?? "";
+      if (label !== lastAnchor) { text(anchor, label); lastAnchor = label; }
+      anchor.hidden = !label || calm;
+
+      const config = run?.settings ?? timer.settings;
+      const visibleStrip = clock.phase === "focus" || clock.phase === "micro" || clock.phase === "idle";
+      strip.hidden = !visibleStrip;
+      const protectedMinutes = ReplayWebRun.protection(config.focus);
+      guard.style.width = (100 * protectedMinutes / config.focus) + "%";
+      guard.title = `末段保护 ${protectedMinutes} 分钟`;
+      const left = run ? (run.focusEnds - (run.pausedAt ?? now)) : config.focus * 60000;
+      progress.style.width = `${Math.min(100, Math.max(0, (1 - left / (config.focus * 60000)) * 100))}%`;
+      if (lastRound !== round?.id || lastPoints !== round?.points) {
+        marks.replaceChildren(...(round?.points ?? []).map(point => {
+          const dot = owner.createElement("span");
+          dot.className = "micro-dot";
+          dot.dataset.status = point.status;
+          dot.title = point.status === "pending" ? "待确认微休" : point.status === "confirmed" ? "已确认微休" : "已触发微休";
+          dot.style.left = `${Math.min(100, 100 * point.at / (config.focus * 60000))}%`;
+          return dot;
+        }));
+      }
+      lastRound = round?.id;
+      lastPoints = round?.points;
+      const starting = clock.phase === "idle" || clock.phase === "done";
+      toggle.classList.toggle("start-button", starting);
+      text(toggle, starting ? "开始专注" : clock.phase === "waiting" ? "开始长休" : clock.paused ? "继续" : "暂停");
+      toggle.hidden = broken;
+      accept.hidden = !run?.pending || broken || clock.paused;
+      skip.hidden = broken || !(calm || clock.phase === "waiting");
+      skip.dataset.action = clock.phase === "micro" ? "skip-active" : "skip-long";
+      text(skip, clock.phase === "micro" ? "跳过微休" : "跳过长休");
+      text(interrupt, broken ? "回来继续" : "打断");
+      interrupt.hidden = starting && !broken;
+      reset.hidden = starting || broken || clock.phase === "long" || clock.phase === "waiting";
+      if (reset.hidden) cancelHold();
+      breakDetails.hidden = !broken;
+      breakStatus.hidden = !broken;
+      if (broken) {
+        const details = report.active;
+        const reason = web.interruptionInfo[details.id]?.reason;
+        paintReasons(quick, reason);
+        text(breakStatus, ["开始 " + ReplayReports.time(details.start, today), reason, details.note].filter(Boolean).join(" · "));
+      }
+      const continuous = round?.continuous ?? timer.continuous;
+      mode.setAttribute("aria-pressed", String(continuous));
+      text(mode, continuous ? "连续模式开" : "连续模式关");
+      mode.disabled = Boolean(round) || broken;
+      text(find(".stage-config"), `${config.focus} / ${config.long} 分钟 · 微休 ${config.micro} 秒 · ${config.min}–${config.max} 分钟`);
+      muted.setAttribute("aria-pressed", String(timer.muted));
+      muted.setAttribute("aria-label", timer.muted ? "取消静音" : "静音");
+      muted.title = timer.muted ? "取消静音" : "静音";
+      previewCue.disabled = timer.muted || broken || continuous;
+      text(cueStatus, continuous ? "连续模式已静音" : timer.muted ? "已静音" : sound);
+      find(".clock-storage").hidden = !failed;
+      full.setAttribute("aria-pressed", String(floatActive));
+      text(full, opening ? "正在打开…" : floatActive ? "收起悬浮" : "悬浮");
+      full.disabled = opening;
+      const result = web.settlements.find(item => item.id === web.result);
+      settlement.hidden = !result || Boolean(round);
+      if (lastResult !== result && result) {
+        stamp.dataset.quality = result.quality;
+        text(stamp, ReplayWebRun.qualityLabels[result.quality]);
+        energy.hidden = compact;
+        for (const [option, item] of energyButtons) item.setAttribute("aria-pressed", String(option === result.energy));
+      }
+      lastResult = result;
+      if (!compact) doc.title = starting ? "重放专注钟" : `${digits} · ${name} · 重放专注钟`;
+    }
+
+    const controller = { render: renderClock, editNote, cancelHold };
+    stages.add(controller);
+    return controller;
   }
 
   function hideInline() {
-    inline.querySelector("dialog[open]")?.close();
-    inline.hidden = true;
-    repaint();
-    root.querySelector(".float-button").focus();
+    if (!inline) return;
+    inline.controller.cancelHold();
+    stages.delete(inline.controller);
+    inline.element.remove();
+    inline = null;
+    floatActive = Boolean(pip);
+    render(session.get(), Date.now());
+    root.querySelector(".float-open")?.focus();
   }
 
   function showInline() {
-    if (!inline) {
-      inline = doc.createElement("aside");
-      inline.className = "replay-surface float compact";
-      inline.id = "inline-view";
-      inline.setAttribute("aria-label", "页内浮窗");
-      mountFloat(inline, "页内浮窗", hideInline);
-      const note = doc.createElement("p");
-      note.className = "details";
-      note.textContent = "跨窗口置顶可用支持该功能的桌面浏览器。";
-      if (win.location.protocol === "file:") {
-        const preview = doc.createElement("a");
-        preview.href = "http://127.0.0.1:8765/";
-        preview.textContent = " 本地预览";
-        note.append(preview);
-      }
-      inline.append(note);
-      doc.body.append(inline);
-    }
-    inline.hidden = false;
-    inline.querySelector(".collapse").focus();
+    const element = doc.createElement("aside");
+    element.className = "web-inline compact-view";
+    element.setAttribute("aria-label", "页内浮窗");
+    doc.body.append(element);
+    inline = { element, controller: mountStage(element, true, hideInline) };
+    floatActive = true;
   }
 
   async function toggleFloat() {
     if (opening) return;
-    if (pip) {
-      pip.close();
-      return;
-    }
-    if (inline && !inline.hidden) {
-      hideInline();
-      return;
-    }
-    session.unlock();
+    if (pip) { pip.close(); return; }
+    if (inline) { hideInline(); return; }
     const mobile = win.navigator.userAgentData?.mobile || /Android|iPhone|iPad/.test(win.navigator.userAgent);
     if (!win.documentPictureInPicture || mobile) {
       showInline();
-      repaint();
+      render(session.get(), Date.now());
       return;
     }
+    let dialogWindow;
     opening = true;
-    let floatingWindow;
     try {
-      const request = win.documentPictureInPicture.requestWindow({ width: 380, height: 410 });
-      repaint();
-      floatingWindow = await request;
-      if (disposed) {
-        floatingWindow.close();
-        return;
-      }
-      const target = floatingWindow.document;
+      dialogWindow = await win.documentPictureInPicture.requestWindow({ width: 395, height: 420 });
+      if (dialogWindow.closed) throw new Error("closed");
+      const target = dialogWindow.document;
       target.title = "重放专注钟";
       target.documentElement.lang = "zh-CN";
-      const theme = target.createElement("style");
-      theme.textContent = styles;
-      target.head.append(theme);
-      target.body.className = "replay-page replay-surface pip compact";
-      const view = mountFloat(target.body, "系统置顶浮窗", () => floatingWindow.close());
-      pip = floatingWindow;
-      floatingWindow.addEventListener("pagehide", () => {
-        views.delete(view);
+      const css = target.createElement("style");
+      css.textContent = doc.querySelector("#theme").textContent;
+      target.head.append(css);
+      target.body.className = "web-pop compact-view";
+      const controller = mountStage(target.body, true, () => dialogWindow.close());
+      shortcuts(target);
+      pip = dialogWindow;
+      floatActive = true;
+      dialogWindow.addEventListener("pagehide", () => {
+        stages.delete(controller);
+        controller.cancelHold();
         pip = null;
-        repaint();
+        floatActive = Boolean(inline);
+        render(session.get(), Date.now());
       }, { once: true });
     } catch {
-      floatingWindow?.close();
-      if (!disposed) showInline();
+      dialogWindow?.close();
+      showInline();
     } finally {
       opening = false;
-      repaint();
+      render(session.get(), Date.now());
     }
   }
 
-  const main = mountClock(root);
-  const renderSound = mountSound(main.card);
-  const tasksView = mountReplayTasks(root, session, clone, documents, web);
-  const reportView = mountReplayReport(root, session, clone, main.editInterruption, saveReport);
-  const unsubscribe = session.subscribe({
-    render,
-    visible: () => (root.isConnected && doc.visibilityState === "visible")
-      || (pip && !pip.closed && pip.document.visibilityState === "visible"),
+  const primary = mountStage(root);
+  clone("web-panel-template", root);
+  const panel = root.querySelector(".work-panel");
+  const todayPanel = root.querySelector(".today-panel");
+  const reportPanel = root.querySelector(".report-panel");
+  const tabs = [...panel.querySelectorAll("[role=tab]")];
+  const taskView = mountReplayWebTasks(todayPanel, session);
+  const reportView = mountReplayWebReport(root, reportPanel, session, primary.editNote);
+  function selectTab(index) {
+    tab = index === 0 ? "today" : "report";
+    tabs.forEach((item, i) => {
+      item.setAttribute("aria-selected", String(i === index));
+      item.tabIndex = i === index ? 0 : -1;
+    });
+    todayPanel.hidden = tab !== "today";
+    reportPanel.hidden = tab !== "report";
+    render(session.get(), Date.now());
+  }
+  tabs.forEach((item, index) => {
+    item.addEventListener("click", () => selectTab(index));
+    item.addEventListener("keydown", event => {
+      const next = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      selectTab(next);
+      tabs[next].focus();
+    });
   });
 
-  return () => {
-    disposed = true;
-    unsubscribe();
-    tasksView.dispose();
-    reportView.dispose();
-    pip?.close();
-    inline?.remove();
-    root.removeEventListener("pointerdown", session.unlock);
-    root.removeEventListener("keydown", session.unlock);
-    root.replaceChildren();
-  };
+  function render(state, now, failed, sound) {
+    const hidden = Boolean(ReplayWebRun.active(state.timer.run) && state.timer.run.pausedAt === null && !state.report.active);
+    if (hidden && !panel.hidden && panel.contains(doc.activeElement)) root.querySelector(".clock-toggle").focus();
+    panel.hidden = hidden;
+    panel.inert = hidden;
+    root.dataset.running = String(hidden);
+    for (const controller of stages) controller.render(state, now, failed, sound);
+    if (!hidden && tab === "today") taskView(state, now);
+    if (!hidden && tab === "report") reportView(state, now);
+  }
+
+  const principle = doc.querySelector(".principle-dialog");
+  const principleOpen = doc.querySelector(".principle-open");
+  principleOpen.addEventListener("click", () => principle.showModal());
+  principle.querySelector("button").addEventListener("click", () => principle.close());
+  principle.addEventListener("close", () => principleOpen.focus());
+  shortcuts(doc);
+  session.subscribe(render);
+  return { floatVisible: () => Boolean(pip && !pip.closed && !pip.document.hidden) };
+}
+
+function mountReplayWebTasks(panel, session) {
+  const owner = panel.ownerDocument;
+  const list = panel.querySelector(".task-items");
+  const empty = panel.querySelector(".task-empty");
+  const history = panel.querySelector(".task-history select");
+  const form = panel.querySelector(".task-add");
+  let chosen;
+  let editing;
+  let last;
+  let day;
+
+  function render(state, now) {
+    const dates = ReplayTasks.recent(now);
+    const today = dates[0];
+    if (today !== day) {
+      day = today;
+      history.replaceChildren(...dates.map((value, index) => {
+        const option = owner.createElement("option");
+        option.value = value;
+        option.textContent = index ? value : "今天 · " + value.slice(5);
+        return option;
+      }));
+      if (!dates.includes(chosen)) chosen = undefined;
+      editing = null;
+    }
+    const showing = chosen ?? today;
+    const current = showing === today;
+    history.value = showing;
+    const rows = state.tasks.days[showing] ?? [];
+    const pinned = current && state.web.anchor?.date === today ? state.web.anchor.id : "";
+    if (last?.rows === rows && last.date === showing && last.pinned === pinned && last.editing === editing) return;
+    last = { rows, date: showing, pinned, editing };
+    form.hidden = !current;
+    list.replaceChildren(...rows.map(row => {
+      const item = owner.createElement("li");
+      item.dataset.id = row.id;
+      item.classList.toggle("task-done", row.done);
+      const checkbox = owner.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = row.done;
+      checkbox.disabled = !current;
+      checkbox.setAttribute("aria-label", "完成 " + row.text);
+      checkbox.addEventListener("change", () => session.tasks("task-toggle", { id: row.id, day: showing }));
+      const controls = owner.createElement("div");
+      controls.className = "task-actions";
+      const title = owner.createElement(current ? "button" : "span");
+      title.textContent = row.text;
+      title.className = "task-title";
+      if (current) {
+        title.type = "button";
+        title.title = "设为当前专注任务";
+        title.setAttribute("aria-pressed", String(pinned === row.id));
+        title.addEventListener("click", () => session.pin(row.id));
+      }
+      item.append(checkbox, title, controls);
+      if (current && editing !== row.id) {
+        for (const [label, action] of [["编辑", () => {
+          editing = row.id;
+          render(session.get(), Date.now());
+          list.querySelector(".task-edit input")?.focus();
+        }], ["删除", () => session.tasks("task-delete", { id: row.id, day: showing })]]) {
+          const button = owner.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.addEventListener("click", action);
+          controls.append(button);
+        }
+      } else if (current) {
+        const editor = owner.createElement("form");
+        editor.className = "task-edit";
+        const value = owner.createElement("input");
+        value.value = row.text;
+        value.maxLength = 180;
+        value.required = true;
+        value.setAttribute("aria-label", "编辑任务");
+        const submit = owner.createElement("button");
+        submit.textContent = "保存";
+        editor.append(value, submit);
+        editor.addEventListener("submit", event => {
+          event.preventDefault();
+          if (!value.value.trim()) return;
+          editing = null;
+          session.tasks("task-edit", { day: showing, id: row.id, text: value.value });
+        });
+        item.replaceChild(editor, title);
+      }
+      return item;
+    }));
+    empty.hidden = rows.length > 0;
+    empty.textContent = current ? "今天还没有任务。" : "这一天没有任务。";
+  }
+
+  history.addEventListener("change", () => {
+    chosen = history.value === day ? undefined : history.value;
+    editing = null;
+    render(session.get(), Date.now());
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const input = form.elements.namedItem("text");
+    if (!input.value.trim()) return;
+    session.tasks("task-add", { text: input.value });
+    input.value = "";
+    input.focus();
+  });
+  return render;
 }
 
 (() => {
-  const storageKey = "replay-focus-clock.v2";
-  const legacyKey = "replay-focus-clock.v1";
-  let saved;
+  const key = "replay-focus-clock.v2";
+  const makeId = () => window.crypto?.randomUUID?.() ?? Date.now() + "-" + Math.random().toString(36).slice(2);
+  const clips = [{ id: "original", label: "原版短音" }, ...ReplayAudio.clips()];
+  const audio = ReplayAudio.create(window);
+  const listeners = new Set();
+  let stored;
   let failed = false;
-  try {
-    saved = JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem(legacyKey));
-  } catch {
-    failed = true;
+  try { stored = JSON.parse(localStorage.getItem(key) ?? localStorage.getItem("replay-focus-clock.v1")); }
+  catch { failed = true; }
+  let state = ReplayWebRun.restore(stored, Date.now(), makeId, clips);
+  let sound = "";
+  let request = 0;
+
+  function publish(now = Date.now()) {
+    for (const listener of listeners) listener(state, now, failed, sound);
   }
-  const session = createReplaySession(window, saved, state => localStorage.setItem(storageKey, JSON.stringify(state)), failed);
-  mountReplayView(document.querySelector("#main-view"), session, {
-    web: true,
-    styles: document.querySelector("#theme").textContent,
-    documents: { attachments: webAttachments(window), fetchUrl: ReplayNetwork.browser },
-  });
+
+  function set(next) {
+    if (next === state) return;
+    state = next;
+    try { localStorage.setItem(key, JSON.stringify(state)); failed = false; }
+    catch { failed = true; }
+  }
+
+  const allowed = () => !state.timer.muted && !state.report.active && !(state.web.round?.continuous ?? state.timer.continuous);
+  function unlock() {
+    if (allowed()) audio.unlock();
+  }
+
+  async function play(preview) {
+    if (!allowed()) return;
+    const pool = clips.filter(clip => clip.id !== state.cue.last);
+    const clip = state.cue.selection === "random"
+      ? pool[Math.floor(Math.random() * pool.length)] : clips.find(item => item.id === state.cue.selection);
+    const pending = ++request;
+    if (await audio.play(clip, preview, allowed)) {
+      if (pending !== request || !allowed()) return;
+      set({ ...state, cue: { ...state.cue, last: clip.id } });
+      sound = `${preview ? "试听" : "刚播放"} · ${clip.label}`;
+    } else if (preview && pending === request) sound = "暂时无法播放提示音。";
+    publish();
+  }
+
+  function tick(live) {
+    const now = Date.now();
+    const outcome = ReplayWebRun.advance(state, now, Math.random, live);
+    set(outcome.state);
+    if (outcome.cue) play(false);
+    publish(now);
+  }
+
+  function visibility(hidden) {
+    const now = Date.now();
+    set(ReplayWebRun.visibility(state, now, hidden, Math.random));
+    publish(now);
+  }
+
+  const session = {
+    clips, unlock, get: () => state,
+    subscribe(listener) {
+      listeners.add(listener);
+      listener(state, Date.now(), failed, sound);
+      return () => listeners.delete(listener);
+    },
+    command(action, value) {
+      const now = Date.now();
+      set(ReplayWebRun.command(state, action, value, now, Math.random, makeId));
+      if (!allowed()) { request++; audio.stop(); }
+      else if (action === "toggle" || action === "interrupt" || action === "mute") unlock();
+      publish(now);
+    },
+    tasks(action, values) {
+      const now = Date.now();
+      const next = ReplayTasks.change(state.tasks, action, values, now, makeId);
+      if (next !== state.tasks) {
+        const report = ReplayReports.taskEvent(state.report, state.tasks, next, action, values.id, now);
+        set({ ...state, tasks: next, report });
+      }
+      publish(now);
+    },
+    pin(id) {
+      const date = ReplayReports.localDay(Date.now());
+      const current = state.web.anchor;
+      const anchor = current?.date === date && current.id === id ? null : { id, date };
+      set({ ...state, web: { ...state.web, anchor } });
+      publish();
+    },
+    display(field) {
+      set({ ...state, display: { ...state.display, [field]: !state.display[field] } });
+      publish();
+    },
+    energy(id, energy) {
+      if (!ReplayWebRun.energies.includes(energy)) return;
+      const settlements = state.web.settlements.map(item => item.id === id ? { ...item, energy } : item);
+      set({ ...state, web: { ...state.web, settlements } });
+      publish();
+    },
+    dismissResult() {
+      set({ ...state, web: { ...state.web, result: null } });
+      publish();
+    },
+    setVault(vault) {
+      set({ ...state, web: { ...state.web, vault: vault.trim() } });
+      publish();
+    },
+    setCue(selection) {
+      if (selection !== "random" && !clips.some(clip => clip.id === selection)) return;
+      audio.stop();
+      request++;
+      sound = "";
+      set({ ...state, cue: { ...state.cue, selection } });
+      publish();
+    },
+    preview: () => play(true),
+  };
+
+  const app = mountReplayWeb(document.querySelector("#main-view"), session);
+  document.addEventListener("visibilitychange", () => visibility(document.hidden));
+  window.addEventListener("pagehide", () => visibility(true));
+  window.addEventListener("pageshow", () => visibility(document.hidden));
+  visibility(document.hidden);
+  window.setInterval(() => tick(!document.hidden || app.floatVisible()), 200);
 })();
   </script>
 </body>

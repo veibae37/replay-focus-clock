@@ -1,5 +1,30 @@
 # 验收记录
 
+## 0.5.0
+
+- `npm run build` 生成单文件离线 `index.html`、`dist/web/clock/`、`dist/obsidian/`（清单名称更新为 `VBfocusclock`，版本号 `0.5.0`，符合 Obsidian 社区目录英文描述规范）及 `dist/replay-focus-clock-0.5.0.zip`。Web 运行时仅加载 `/clock/`（兼容 `/clock`）和 `/clock/assets/audio.js`，未新增额外公开运行时入口。
+- `node --check dist/obsidian/main.js` 与 `python -m zipfile -t dist/replay-focus-clock-0.5.0.zip` 通过；Obsidian 插件 `main.js` 和 `styles.css` 与 0.4.0 字节一致。
+- `node tests/core.mjs` 与 `node tests/web-core.mjs` 通过：覆盖 3 组预设（45/10 关连续、60/15 开连续、90/20 关连续）、首次无配置默认 45m、旧版配置与运行中兼容、小数微休校验、暂停差值保存与恢复重定目标、未确认首条微休时后续微休再提示、长休 15 秒边界（恰好 15 秒与两次独立 <=15 秒离开均不记干扰；超过 15 秒且跨刷新只记 1 次；专注期隐藏不计入长休）、三档重放纯净度判定、长休跳过记「已学习」不伪造放弃、跨日打断与 URI 参数编码。
+- `powershell -NoProfile -ExecutionPolicy Bypass -File tests/web.ps1` 在本地隔离 Chrome 159（模拟时间与隔离配置）通过：
+  - 验证 `/clock`、`/clock/` 与单文件 `index.html`；确认顶栏「原理」弹窗正文少于 100 字且含 3 个 DOI 链接。
+  - 验证旧版长期计划及 IndexedDB 附件原件非破坏保留、7 天历史任务回看、回车新增任务与输入焦点 `Space` 隔离、任务锚点显示。
+  - 验证 3 组预设与折叠「高级自定义」（5 项均 `min=0.1`、`step=0.1`）、20 个 Kenney 音效加原版 740 Hz 短音共 21 种实际解码与波形播放、随机池包含原短音且相邻去重。
+  - 验证运行态隐藏右栏且设置 `inert`、`Space` 开始/暂停、`Enter` 确认微休防长按重复、运行中改预设仅下一轮生效、时间轴末段保护与实空圆点、低刺激短休/长休提示文案、暂停后刷新恢复无追赶响铃。
+  - 验证真实 Chrome 切换标签超过 15 秒记 1 次休息受干扰、跳过长休记「已学习」、跨日打断恢复及原因/事项记录、鼠标短按取消与键盘/触屏长按 2.5 秒重置并抑制长按后合成 `click`、三档印章与一键精力自评。
+  - 验证指针与红色细秒针在桌面原生 Document Picture-in-Picture 浮窗同步、中文日报 PDF 生成与内容校验、真实剪贴板「复制 Markdown」、以及含中文空格/`&`/`#`/换行的 `obsidian://daily` URI 构造与 Vault 名持久化。
+  - 检查 1280px 桌面（待机、运行态、低刺激微休）、768px 平板与 390px 移动端触屏模拟截图，确认无横向溢出与页内浮窗切换正常。移动端验证范围为桌面浏览器触屏模拟，无 iOS/Android 真机结果。
+- 隔离 Obsidian 1.8.9 实测 `obsidian://daily?vault=...&append=true&heading=Focus&spacing=newline&content=...`（使用临时目录中名为 `测试 库&主题#日记` 的隔离笔记库，未读取或修改用户真实 Vault）：
+  - 结果：Obsidian 1.8.9 正确解析带中文空格、`&`、`#` 的 Vault 名称，打开今日日记 `2026-12-26.md` 并完整追加含日期、`&`、`#` 与换行的正文；但在 1.8.9 版本中追加位于文件末尾，未按 `heading=Focus` 插入该小节下方（该定位参数属新版 Obsidian URI 能力）。
+- `powershell -NoProfile -ExecutionPolicy Bypass -File tests/obsidian.ps1` 在隔离 Obsidian 1.8.9 与隔离测试 Vault 中通过 `VBfocusclock` 0.5.0 插件回归：清单版本与 `isDesktopOnly: false`、内置提示音、任务/长期计划、Markdown/DOCX/PDF 导入与 `requestUrl`、指针与打断恢复、Vault 内 PDF 日报导出全部通过。
+
+部署目录为 `dist/web/clock/`，以下为全部静态文件的路径与 SHA-256（使用同一页面文件处理 `/clock` 与 `/clock/`）：
+
+| 静态路径 | 公开 URL | 大小 | SHA-256 |
+| --- | --- | ---: | --- |
+| `dist/web/clock/index.html` | `/clock/`（兼容 `/clock`） | 110519 | `ff6f92414a0d5eb16e1f974238e7d80394de1ae59cdb764a2e692c69a464c44d` |
+| `dist/web/clock/assets/audio.js` | `/clock/assets/audio.js` | 220679 | `2705622f5ddcaca370bb0bfa3a88d39be9ceac0d8cce0c2a2acf46430e71d56a` |
+| `dist/web/clock/assets/audio-license.md` | `/clock/assets/audio-license.md`（许可说明） | 4111 | `375c3fbe58bfa3fd6843d6e90cc38e08d766fbf83a4bda0b2428d67a6b0bc94a` |
+
 ## 0.4.0
 
 - `npm run build` 生成离线 HTML、`dist/web/clock/`、Obsidian 安装文件和手动安装 ZIP。Web 运行时继续只读取 `/clock/`（兼容 `/clock`）和 `/clock/assets/audio.js`。
