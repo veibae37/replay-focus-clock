@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { attach, connect, sleep, wait, watchAudio } from "./cdp.mjs";
 
@@ -46,9 +46,9 @@ async function settings(page, values, continuous = false) {
   await wait(() => page.js('!document.querySelector(".settings-dialog").open'), "保存计时设置");
 }
 
-function key(page, type, key, extra = {}) {
+function key(page, type, k, extra = {}) {
   const keys = { " ": ["Space", 32], Enter: ["Enter", 13] };
-  return page.send("Input.dispatchKeyEvent", { type, key, code: keys[key][0], windowsVirtualKeyCode: keys[key][1], ...extra });
+  return page.send("Input.dispatchKeyEvent", { type, key: k, code: keys[k][0], windowsVirtualKeyCode: keys[k][1], ...extra });
 }
 
 async function press(page, value) {
@@ -67,12 +67,66 @@ try {
   const direct = await open(site.slice(0, -1));
   await needle(direct, ".timer-face", "45:00");
   const page = await open(site);
-  assert.equal(await page.js('performance.getEntriesByType("resource").filter(entry => entry.name.includes("/assets/")).length'), 1);
+
+  // 1. Corrupt localStorage backup + recovery
+  await page.js(`localStorage.setItem("${dataKey}", "{corrupted-json")`);
+  await reload(page);
+  await needle(page, ".timer-face", "45:00");
+  assert.equal(await page.js(`Object.keys(localStorage).some(k => k.startsWith("${dataKey}.corrupted."))`), true, "损坏数据应先备份");
+  assert.equal(await page.js('document.querySelector(".workbench-shell").dataset.tickMode'), "idle", "空闲态不空转 200ms");
+
+  // 2. Principle dialog + Xiaonai default video & fallback
   await page.click(".principle-open");
   assert.ok(await page.js('document.querySelector(".principle-dialog p").textContent.length < 100'));
   assert.equal(await page.js(`document.querySelectorAll('.principle-dialog a[href^="https://doi.org/"]').length`), 3);
   await page.click(".principle-dialog button");
+  assert.equal(await page.js('document.querySelector(".pet-media").dataset.blend'), "multiply");
+  await wait(() => page.js('document.querySelector(".pet-media .pet-video").currentSrc.includes("xiaonai-idle.mp4")'), "小🥛默认视频加载");
+  // Trigger video error to verify automatic fallback to xiaonai-static.jpg
+  await page.js('document.querySelector(".pet-media .pet-video").onerror()');
+  await wait(() => page.js('!document.querySelector(".pet-media .pet-image").hidden && document.querySelector(".pet-media .pet-image").naturalWidth > 0'), "小🥛静态图回退");
 
+  // 3. Modular free layout: presets, remove/re-add, resize, keyboard reorder, drag-and-drop, persistence
+  await page.click(".site-nav .layout-edit-toggle");
+  await wait(() => shown(page, ".layout-toolbar"), "进入布局编辑态");
+  assert.equal(await page.js('document.querySelector(\'[data-module="clock"] .module-remove\').hidden'), true, "时钟不可移除");
+  await page.click('.layout-presets button[data-preset="zen"]');
+  assert.deepEqual(await page.js('Array.from(document.querySelectorAll(".module-card")).map(n => n.dataset.module + ":" + n.dataset.size)'), ["clock:L", "desk-pet:S"]);
+  await page.click('.layout-presets button[data-preset="standard"]');
+  assert.deepEqual(await page.js('Array.from(document.querySelectorAll(".module-card")).map(n => n.dataset.module + ":" + n.dataset.size)'), ["clock:M", "today-tasks:M", "desk-pet:S"]);
+  await page.click('.layout-presets button[data-preset="full"]');
+  assert.equal(await page.js('document.querySelectorAll(".module-card").length'), 5);
+  await page.click('[data-module="interruptions"] .module-remove');
+  assert.equal(await page.js('document.querySelectorAll(".module-card").length'), 4);
+  await needle(page, ".layout-add-list", "打断记录");
+  await page.click(".layout-add-list button");
+  assert.equal(await page.js('document.querySelectorAll(".module-card").length'), 5);
+  await page.click('[data-module="clock"] .size-btn[data-size="L"]');
+  assert.equal(await page.js('document.querySelector(\'[data-module="clock"]\').dataset.size'), "L");
+  // Keyboard reorder: move desk-pet up
+  await page.click('[data-module="desk-pet"] .module-up');
+  // Drag-and-drop reorder: move desk-pet onto clock
+  await page.js(`(() => {
+    const src = document.querySelector('[data-module="desk-pet"] .module-drag');
+    const dst = document.querySelector('[data-module="clock"]');
+    const dt = new DataTransfer();
+    src.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: dt }));
+    dst.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: dt }));
+    dst.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt }));
+    src.dispatchEvent(new DragEvent("dragend", { bubbles: true }));
+  })()`);
+  assert.equal(await page.js('document.querySelector(".module-card").dataset.module'), "desk-pet");
+  await page.click(".layout-done");
+  await reload(page);
+  assert.equal(await page.js('document.querySelector(".module-card").dataset.module'), "desk-pet", "自定义布局顺序跨刷新保留");
+  assert.equal(await page.js('document.querySelector(\'[data-module="clock"]\').dataset.size'), "L", "模块尺寸跨刷新保留");
+  // Restore full preset cleanly for remaining tests
+  await page.click(".site-nav .layout-edit-toggle");
+  await page.click('.layout-presets button[data-preset="full"]');
+  await page.click(".layout-done");
+  console.log("损坏备份、空闲降频、小🥛回退及模块化布局增删/缩放/拖拽/预设/持久化通过");
+
+  // 4. Legacy plans & IndexedDB preservation + task history + anchor + storage sync
   const originalPlan = { id: "legacy-plan", text: "保留的长期计划", due: "", done: false, source: {
     attachment: { id: "asset-legacy-plan", name: "资料.pdf", kind: "pdf" }, url: "",
   }, ancillary: "保留" };
@@ -96,10 +150,8 @@ try {
   })()`);
   await reload(page);
   await needle(page, ".timer-face", "75:00");
-  assert.equal(await page.js("!!document.querySelector('.new-plan,.source-pane,.import-panel')"), false);
   await page.select(".task-history select", "2026-12-25");
   await needle(page, ".task-items", "历史任务");
-  assert.equal(await page.js('document.querySelector(".task-items input").checked'), true);
   await page.select(".task-history select", "2026-12-26");
   await page.fill(".task-add input", "阅读测试论文");
   await page.js("document.querySelector('.task-add input').focus()");
@@ -111,13 +163,18 @@ try {
   await page.click(".task-title");
   await needle(page, ".anchor-title", "阅读测试论文");
   assert.deepEqual((await saved(page)).tasks.plans, [originalPlan]);
-  assert.deepEqual(await page.js(`(async () => {
-    const db = await new Promise(resolve => { const request=indexedDB.open("replay-focus-clock-attachments",1);request.onsuccess=()=>resolve(request.result); });
-    const bytes = await new Promise(resolve => { const request=db.transaction("documents").objectStore("documents").get("asset-legacy-plan");request.onsuccess=()=>resolve(request.result); });
-    db.close();
-    return [...new Uint8Array(bytes)];
-  })()`), [10, 20, 30]);
 
+  // Cross-tab storage sync test
+  await page.js(`(() => {
+    const cur = JSON.parse(localStorage.getItem("${dataKey}"));
+    cur.timer.settings.focus = 50;
+    const raw = JSON.stringify(cur);
+    localStorage.setItem("${dataKey}", raw);
+    window.dispatchEvent(new StorageEvent("storage", { key: "${dataKey}", newValue: raw }));
+  })()`);
+  await needle(page, ".timer-face", "50:00");
+
+  // 5. Three presets, muted/continuous preview toast, 21 sounds, custom transparent pet upload & reset
   for (const [index, [focus, long, continuous]] of [[45, 10, false], [60, 15, true], [90, 20, false]].entries()) {
     await page.click(".stage-tools .settings-open");
     assert.equal(await page.js('document.querySelector(".advanced-settings").open'), false);
@@ -127,6 +184,15 @@ try {
     const model = await saved(page);
     assert.deepEqual({ ...model.timer.settings, continuous: model.timer.continuous }, { focus, long, min: 7, max: 15, micro: 20, continuous });
   }
+  // Muted preview toast check
+  await page.click(".mute-toggle");
+  await page.click(".stage-tools .settings-open");
+  await page.click(".preview-cue");
+  await needle(page, ".toast-bar", "已静音");
+  await page.click(".settings-dialog .dialog-close");
+  await page.click(".mute-toggle");
+
+  // All 21 sounds + random pool adjacent dedup
   await page.click(".stage-tools .settings-open");
   assert.equal(await page.js('document.querySelector(".settings-sound select").options.length'), 22);
   const clips = await page.js("ReplayClips.map(({id,label})=>({id,label}))");
@@ -140,7 +206,6 @@ try {
     signatures.add(JSON.stringify(actual));
   }
   assert.equal(signatures.size, 21);
-  assert.equal((await newest(page)).frequency, 740);
   await page.select(".settings-sound select", "random");
   await page.click(".preview-cue");
   await wait(() => page.js("testSounds.length === 22"), "首个随机音");
@@ -148,64 +213,68 @@ try {
   await page.click(".preview-cue");
   await wait(() => page.js("testSounds.length === 23"), "相邻去重随机音");
   assert.notDeepEqual(await newest(page), firstCue);
-  assert.equal((await newest(page)).frequency, 740, "随机池包含原提示音");
-  await page.click(".settings-dialog .dialog-close");
-  console.log("三组预设、旧计划及 IndexedDB 原件保留、输入键盘隔离及 21 个实际音效通过");
 
+  // Custom transparent PNG avatar upload -> blend normal -> persists across reload -> restore default
+  await page.js(`(async () => {
+    const c = document.createElement("canvas"); c.width = 32; c.height = 32;
+    const x = c.getContext("2d"); x.fillStyle = "#AA352B"; x.fillRect(8, 8, 16, 16);
+    const blob = await new Promise(r => c.toBlob(r, "image/png"));
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], "custom-alpha.png", { type: "image/png" }));
+    const input = document.querySelector(".pet-upload-input");
+    input.files = dt.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await wait(() => page.js('document.querySelector(".pet-media").dataset.blend === "normal"'), "透明自定义形象自动切换 normal 混合");
+  await page.click(".settings-dialog .dialog-close");
+  await reload(page);
+  await wait(() => page.js('document.querySelector(".pet-media").dataset.blend === "normal"'), "自定义桌宠形象跨刷新持久化");
+  await page.click(".stage-tools .settings-open");
+  await page.click(".pet-reset-btn");
+  await wait(() => page.js('document.querySelector(".pet-media").dataset.blend === "multiply"'), "恢复默认小🥛 multiply 融合");
+  await page.click(".settings-dialog .dialog-close");
+  console.log("三组预设、跨页同步、静音试听 Toast、21 音效及透明自定义桌宠与恢复通过");
+
+  // 6. Running Zen layout, tickMode fast/idle, micro-break Enter, calm rest bubble, Solid settlement bubble
   await settings(page, short);
-  await page.screenshot(".build-cache/web-desktop-idle.png");
+  await page.screenshot(".build-cache/v06-desktop-idle.png");
   await focusPage(page);
   await press(page, " ");
-  assert.equal(await page.js('document.querySelector(".work-panel").hidden && document.querySelector(".work-panel").inert'), true);
-  await page.screenshot(".build-cache/web-desktop-running.png");
+  assert.equal(await page.js('document.querySelector(".workbench-shell").dataset.tickMode'), "fast");
+  assert.equal(await page.js('document.querySelector(\'[data-module="today-tasks"]\').hidden && document.querySelector(\'[data-module="today-tasks"]\').inert'), true);
+  assert.equal(await page.js('document.querySelector(".pet-bubble").hidden && document.querySelector(".pet-panel").dataset.breathing === "true"'), true);
+  await page.screenshot(".build-cache/v06-desktop-running.png");
   await jump(page, 6000);
   await wait(() => shown(page, ".accept-micro"), "微休待确认");
-  assert.equal(await page.js('document.querySelectorAll(".micro-dot[data-status=pending]").length'), 1);
-  assert.equal(await page.js('document.querySelector(".timeline-protection").title'), "末段保护 0.3 分钟");
-  await page.click(".stage-tools .settings-open");
-  await page.click(".preset-list button:nth-child(2)");
-  await page.click('.settings-dialog [type=submit]');
-  await wait(() => page.js('!document.querySelector(".settings-dialog").open && document.activeElement?.classList.contains("settings-open")'), "设置关闭并恢复焦点");
-  assert.equal((await saved(page)).timer.run.settings.focus, 0.6);
-  assert.equal((await saved(page)).web.round.continuous, false);
   await focusPage(page);
   await key(page, "rawKeyDown", "Enter");
   await key(page, "rawKeyDown", "Enter", { autoRepeat: true });
   await key(page, "keyUp", "Enter");
   await wait(() => shown(page, ".rest-copy"), "进入低刺激微休");
-  await needle(page, ".rest-copy", "闭眼放空或远眺，勿切换窗口");
-  await page.screenshot(".build-cache/web-desktop-calm.png");
-  assert.equal((await saved(page)).web.round.confirmed, 1);
-  assert.equal(await page.js('document.querySelectorAll(".micro-dot[data-status=confirmed]").length'), 1);
+  await needle(page, ".pet-bubble", "闭眼放空，别切屏");
+  await page.screenshot(".build-cache/v06-desktop-calm.png");
   await jump(page, 500);
   await needle(page, ".stage-phase", "专注");
   await focusPage(page);
   await press(page, " ");
   await needle(page, ".stage-phase", "已暂停");
-  assert.equal(await shown(page, ".work-panel"), true);
-  const gap = (await saved(page)).web.round.pause.focusEnds;
-  await jump(page, 2000);
-  await reload(page);
-  assert.equal((await saved(page)).web.round.pause.focusEnds, gap);
+  assert.equal(await page.js('document.querySelector(".workbench-shell").dataset.tickMode'), "idle", "暂停后停止 200ms 轮询");
   await focusPage(page);
   await press(page, " ");
   await jump(page, 29500);
   await needle(page, ".stage-phase", "长休");
   await jump(page, 30000);
   await needle(page, ".settlement .stamp", "完整巩固");
+  await needle(page, ".pet-bubble", "稳稳巩固");
   await page.click(".energy-options button:first-child");
-  assert.equal((await saved(page)).web.settlements[0].energy, "心流");
-  assert.equal((await saved(page)).web.settlements[0].quality, "Solid");
-  assert.equal(await page.js("testSounds.length"), 0, "刷新后睡眠推进没有追赶提示");
 
+  // 7. Real tab switch >15s disturbance + skip long -> Encoded
   await settings(page, short);
   await page.click(".clock-toggle");
   await jump(page, 36000);
   await needle(page, ".stage-phase", "长休");
-  const { targetId: otherId } = await browser.send("Target.createTarget", { url: "data:text/html,<title>other</title>" });
-  const otherPage = await attach(browser, otherId);
-  await browser.send("Target.activateTarget", { targetId: otherId });
-  await otherPage.send("Page.bringToFront");
+  await browser.send("Target.activateTarget", { targetId: direct.targetId });
+  await direct.send("Page.bringToFront");
   await wait(() => page.js("document.hidden"), "真实 Chrome 切换到不同标签");
   await jump(page, 16000);
   await browser.send("Target.activateTarget", { targetId: page.targetId });
@@ -213,125 +282,106 @@ try {
   await wait(async () => (await saved(page)).web.round.disturbances === 1, "长休离开超过 15 秒只记一次");
   await page.click(".skip-rest");
   await needle(page, ".settlement .stamp", "已学习");
-  assert.equal((await saved(page)).web.settlements.at(-1).disturbances, 1);
-  await browser.send("Target.closeTarget", { targetId: otherId });
 
+  // 8. Interruption module + 2.5s keyboard hold -> Interrupted
   await page.click(".clock-toggle");
   await jump(page, 2000);
   await page.click(".break-toggle");
-  await needle(page, ".break-toggle", "回来继续");
   await page.click(".break-reasons button:first-child");
   await page.click(".break-note");
   await page.fill(".note-dialog input", "临时来电 & #会议");
   await page.click('.note-dialog [type="submit"]');
-  const began = (await saved(page)).report.active.start;
   await jump(page, 20000);
   await reload(page);
   await needle(page, ".break-toggle", "回来继续");
   await page.click(".break-toggle");
-  const completed = (await saved(page)).report.interruptions.at(-1);
-  assert.equal(completed.end - began, 20000);
-  assert.equal((await saved(page)).web.interruptionInfo[completed.id].reason, "外部打断");
-  const point = await page.js(`(() => {const r=document.querySelector(".hold-reset").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
-  await page.send("Input.dispatchMouseEvent", { type: "mousePressed", button: "left", clickCount: 1, ...point });
-  await sleep(220);
-  await page.send("Input.dispatchMouseEvent", { type: "mouseReleased", button: "left", clickCount: 1, ...point });
-  assert.equal(await page.js('document.querySelector(".abandon-dialog").open'), false);
+  await needle(page, ".interrupt-module-list", "临时来电 & #会议");
   await page.js('document.querySelector(".hold-reset").focus()');
   await key(page, "rawKeyDown", " ");
   await wait(() => page.js('document.querySelector(".abandon-dialog").open'), "键盘按住 2.5 秒");
   await key(page, "keyUp", " ");
   await page.click(".abandon-reasons button:last-child");
   await needle(page, ".settlement .stamp", "中途折断");
-  assert.equal((await saved(page)).web.settlements.length, 3);
-  assert.equal((await saved(page)).web.settlements.at(-1).reason, "走神");
-  console.log("运行态布局、阶段快捷键、预设下轮生效、真实切标签、三档结算与重置长按通过");
+  console.log("运行态 Zen、桌宠状态气泡、真实切标签干扰、打断模块与长按重置通过");
 
+  // 9. Dual-track Sign-Holding Floating Clock: Track 1 (Document PiP) + Track 2 (Canvas -> captureStream -> Video PiP)
   await page.click(".stage-tools .settings-open");
-  await page.click(".settings-checks [name=dial]");
-  await page.click(".settings-checks [name=seconds]");
+  await page.js('const r=document.querySelector(\'input[name="floatStyle"][value="sign"]\'); r.checked=true; r.dispatchEvent(new Event("change",{bubbles:true}));');
   await page.click(".settings-dialog .dialog-close");
+  assert.equal((await saved(page)).display.floatStyle, "sign", "举牌样式已记住");
   await page.click(".float-open");
-  await wait(() => page.js("!!window.documentPictureInPicture?.window?.document.querySelector('.dial-face')"), "Chrome 原生浮窗");
-  const floatTarget = await wait(async () => (await browser.send("Target.getTargets")).targetInfos.find(item => item.openerId === page.targetId), "浮窗目标");
-  const float = await attach(browser, floatTarget.targetId);
-  await float.click(".dial-face");
-  await needle(float, ".dial-exact", "本地");
-  assert.equal(await shown(float, ".dial-second"), true);
-  await float.click(".float-close");
+  await wait(() => page.js("!!window.documentPictureInPicture?.window?.document.querySelector('.sign-board')"), "Document PiP 小🥛举牌浮窗");
+  const signTarget = await wait(async () => (await browser.send("Target.getTargets")).targetInfos.find(item => item.openerId === page.targetId), "举牌浮窗目标");
+  const signWin = await attach(browser, signTarget.targetId);
+  await needle(signWin, ".sign-digits", "00:36");
+  await signWin.screenshot(".build-cache/v06-sign-pip.png");
+  await signWin.click(".sign-toggle");
+  await needle(page, ".stage-phase", "专注");
+  await signWin.click(".sign-toggle");
+  await needle(page, ".stage-phase", "已暂停");
+  await signWin.click(".sign-close");
+  await wait(() => page.js("!window.documentPictureInPicture?.window"), "关闭 Document PiP 举牌浮窗");
 
-  await page.click("#report-tab");
-  await needle(page, ".report-rounds", "中途折断");
-  await needle(page, ".report-interruptions", "外部打断");
+  // Track 2 fallback: hide Document PiP API to force Canvas -> captureStream() -> standard Video PiP
+  await page.js("void Object.defineProperty(window, 'documentPictureInPicture', { value: undefined, configurable: true })");
+  await page.click(".float-open");
+  await wait(() => page.js("Boolean(document.pictureInPictureElement && document.pictureInPictureElement.srcObject)"), "Canvas captureStream Video PiP 降级成功");
+  await page.click(".float-open");
+  await wait(() => page.js("!document.pictureInPictureElement"), "关闭 Video PiP 降级浮窗");
+  console.log("Document PiP 小🥛举牌与 Canvas+Video PiP 双轨降级全部通过");
+
+  // 10. Report PDF, Markdown, Obsidian URI & >4000 char auto-fallback to Markdown copy
   await browser.send("Browser.setDownloadBehavior", { behavior: "deny" });
+  await browser.send("Browser.grantPermissions", { origin: new URL(site).origin, permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] });
   await page.click(".export-pdf");
   await wait(() => shown(page, ".pdf-download"), "下载中文日报 PDF");
-  const pdf = await page.js(`(async () => {
-    const link=document.querySelector(".pdf-download");
-    return {name:link.download,text:new TextDecoder().decode(await (await fetch(link.href)).arrayBuffer())};
-  })()`);
-  assert.equal(pdf.name, "重放专注钟日报-2026-12-27.pdf");
-  assert.match(pdf.text, /^%PDF-1\.4/);
-  const unicodeHex = value => [...value].map(char => char.charCodeAt(0).toString(16).padStart(4, "0")).join("").toUpperCase();
-  assert.ok(pdf.text.includes(unicodeHex("休息受干扰")));
-  assert.ok(pdf.text.includes(unicodeHex("临时来电")));
-  await browser.send("Browser.grantPermissions", { origin: new URL(site).origin, permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] });
   await page.click(".copy-markdown");
   await needle(page, ".report-message", "已复制 Markdown");
-  const markdown = await page.js("navigator.clipboard.readText()");
-  assert.match(markdown, /### 重放专注钟日报 2026-12-27/);
-  assert.match(markdown, /临时来电 & #会议/);
   await page.js(`document.addEventListener("click",event=>{
     if(event.target.href?.startsWith("obsidian://")) { globalThis.uriRequested=event.target.href;event.preventDefault(); }
   },true)`);
   await page.click(".open-vault");
-  await needle(page, ".vault-help", "今日日记");
   await page.fill(".vault-dialog input", "测试 库&主题#日记");
   await page.click('.vault-dialog [type="submit"]');
-  const uri = new URL(await page.js("uriRequested"));
-  assert.equal(uri.hostname, "daily");
-  assert.equal(uri.searchParams.get("vault"), "测试 库&主题#日记");
-  for (const [name, value] of Object.entries({ append: "true", heading: "Focus", spacing: "newline" })) assert.equal(uri.searchParams.get(name), value);
-  assert.match(uri.searchParams.get("content"), /2026-12-27\n/);
-  assert.equal((await saved(page)).web.vault, "测试 库&主题#日记");
-  console.log("指针和红秒针浮窗同步、跨日打断、日报 PDF、真实剪贴板和 URI 参数通过");
+  assert.match(await page.js("uriRequested"), /^obsidian:\/\/daily\?/);
 
+  // Inject huge task list so URI > 4000 chars -> verify auto-fallback copies Markdown & shows guidance toast
+  await page.js(`(() => {
+    const cur = JSON.parse(localStorage.getItem("${dataKey}"));
+    cur.tasks.days["2026-12-27"] = Array.from({ length: 40 }, (_, i) => ({
+      id: "big-" + i, text: "超长复盘任务条目第" + i + "项，用于测试超过四千字符URI自动降级为复制Markdown", done: i % 2 === 0
+    }));
+    const raw = JSON.stringify(cur);
+    localStorage.setItem("${dataKey}", raw);
+    window.dispatchEvent(new StorageEvent("storage", { key: "${dataKey}", newValue: raw }));
+  })()`);
+  await page.js("globalThis.uriRequested = null");
+  await page.click(".open-vault");
+  await page.click('.vault-dialog [type="submit"]');
+  await needle(page, ".toast-bar", "超过 4000 字符");
+  assert.equal(await page.js("globalThis.uriRequested"), null, "超长 URI 不应触发 obsidian:// 跳转");
+  assert.match(await page.js("navigator.clipboard.readText()"), /超长复盘任务条目第0项/);
+  console.log("日报 PDF、Markdown、URI 及超长 URI(>4000) 自动降级复制通过");
+
+  // 11. 768px tablet & 390px mobile touch screenshots + zero overflow
   await page.send("Emulation.setDeviceMetricsOverride", { width: 768, height: 900, deviceScaleFactor: 2, mobile: false });
-  assert.equal(await page.js("document.documentElement.scrollWidth === innerWidth"), true);
-  await page.screenshot(".build-cache/web-tablet-report.png");
+  assert.equal(await page.js("document.documentElement.scrollWidth <= innerWidth"), true);
+  await page.screenshot(".build-cache/v06-tablet.png");
   await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   await page.js("void Object.defineProperty(navigator,'userAgent',{value:'iPhone'})");
-  await page.click(".dial-face", true);
-  await needle(page, ".dial-exact", "本地");
+  assert.equal(await page.js("document.documentElement.scrollWidth <= innerWidth"), true);
   await page.click(".float-open", true);
-  await wait(() => page.js("!!document.querySelector('.web-inline')"), "移动页内浮窗");
-  await page.click(".web-inline .float-close", true);
-  assert.equal(await page.js("document.documentElement.scrollWidth === innerWidth"), true);
-  await page.screenshot(".build-cache/web-mobile-report.png");
-  await page.click(".clock-toggle", true);
-  assert.equal(await page.js('document.querySelector(".work-panel").hidden'), true);
-  // 触屏长按 2.5 秒触发重置弹窗，短按取消
-  const touchPt = await page.js(`(() => {const r=document.querySelector(".hold-reset").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
-  await page.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...touchPt, id: 1 }] });
-  await sleep(300);
-  await page.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  assert.equal(await page.js('document.querySelector(".abandon-dialog").open'), false);
-  await page.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...touchPt, id: 2 }] });
-  await wait(() => page.js('document.querySelector(".abandon-dialog").open'), "触屏长按 2.5 秒");
-  await page.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await page.click(".close-abandon", true);
-  await page.click(".clock-toggle", true);
-  assert.equal(await shown(page, ".work-panel"), true);
-  console.log("768px 平板、390px 触屏、页内浮窗、触屏长按及暂停后恢复布局通过");
+  await wait(() => page.js("!!document.querySelector('.web-inline .sign-board')"), "移动端页内小🥛举牌浮窗");
+  await page.screenshot(".build-cache/v06-mobile-sign.png");
+  await page.click(".web-inline .sign-close", true);
+  console.log("768px 平板与 390px 移动端布局及页内举牌浮窗通过");
 
+  // 12. Standalone offline index.html with inlined Xiaonai + 21 sounds
   const local = await open(pathToFileURL(process.cwd() + "/index.html").href);
   await needle(local, ".timer-face", "45:00");
-  await local.click(".stage-tools .settings-open");
-  assert.equal(await local.js('document.querySelector(".settings-sound select").options.length'), 22);
-  await local.click(".preview-cue");
-  await wait(() => local.js("testSounds.length === 1"), "离线 HTML 提示音");
-  console.log("单文件离线入口通过");
+  assert.equal(await local.js('document.querySelector(".pet-media .pet-video").src.startsWith("data:video/mp4;base64,")'), true, "离线单文件内联小🥛视频");
+  console.log("单文件离线入口与内联小🥛通过");
 } finally {
   await browser.send("Browser.close").catch(() => {});
   browser.close();

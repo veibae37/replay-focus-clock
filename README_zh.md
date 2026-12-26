@@ -2,45 +2,47 @@
 
 [English (README.md)](README.md)
 
-把专注计时、微休确认、今日任务锚点与学习日报放在同一页面。
+把专注计时、模块化自由工作台、小🥛桌宠陪伴、微休确认与学习日报整合在同一页面。同时提供 **Web 网页版（[veibaequant.cn/clock](https://veibaequant.cn/clock)）** 与轻量离线 **Obsidian 插件（`VBfocusclock`，插件 ID `replay-focus-clock`）**。
 
-- **网页版（[veibaequant.cn/clock](https://veibaequant.cn/clock)）**：首次无配置默认「轻度冲刺 45m / 长休 10m」，设置顶部提供「轻度冲刺 45m」「深度推演 60m（开启连续模式）」「标准重放 90m」三组预设，微休 20 秒、随机间隔 7–15 分钟，已有配置与运行中的旧轮次向下兼容。
-- **Obsidian 插件（`VBfocusclock`，插件 ID `replay-focus-clock`）**：保留 90/20 分钟默认参数、数字/指针表盘、打断记录、学习日报写入笔记库，以及长期计划与链接/DOCX/PDF/Markdown 资料导入预览。
+## 核心特性（0.6.0）
 
-## 网页版开始使用
+- **模块化自由拼装布局（Web & Obsidian 同步支持）**：
+  - 核心常驻「时钟」模块（不可删除，支持 `S / M / L` 尺寸档位），搭配「今日任务」「学习日报」「打断记录」「桌宠伴侣」4 个独立模块，均可自由移除、重新加入、拖拽/键盘排序与调整尺寸。
+  - 顶部「自定义布局」默认锁定防误触；内置「极简禅定」「标准双栏」「完整复盘」3 个一键预设，布局自动持久化到浏览器 `localStorage` 或 Obsidian `data.json`。
+  - 专注运行中保持克制 Zen 退场，自动收起待办与复盘模块，暂停或结束时恢复。
+- **小🥛桌宠与悬浮「举牌时钟」**：
+  - 循环静音播放 `xiaonai-idle.mp4`，加载失败或系统开启减少动态效果时自动回退至 `xiaonai-static.jpg`；默认白底素材在暖米白纸感表面自然融合，上传透明通道自定义图片/短视频时自动保持原通道不变暗。
+  - 随计时状态呈现克制纸感气泡（专注中隐藏并仅保留轻呼吸陪伴，微休/长休提示「闭眼放空，别切屏」，巩固完成后简短鼓励）；设置中支持上传本地图片/短视频与一键恢复默认小🥛。
+  - 悬浮窗支持**「经典极简」**与**「小🥛举牌」**双模式（记住上次选择）：桌面优先使用 Document Picture-in-Picture 渲染举牌倒计时与悬停微按钮，不支持的桌面浏览器自动降级为 Canvas 实时合成 `captureStream()` 标准 Video PiP，移动端优雅降级为页内浮窗。
+- **计时预设、休眠防护与稳定持久化**：
+  - 内置「轻度冲刺 45m（首次默认，长休 10m）」「深度推演 60m（长休 15m，开启连续模式）」「标准重放 90m（长休 20m）」及折叠 0.1 步进高级自定义。
+  - 基于时间戳倒计时，具备系统时钟回拨保护、超过 60 秒合盖休眠不计入净学习时长、空闲/暂停停转 200ms 轮询、180 天历史裁剪、损坏存储备份及多标签页同步。
+  - Web 与 Obsidian 统一 21 种提示音池（20 个 CC0 音效 + 原版 740 Hz 短音），提醒前自动 `resume()`，静音/连续模式点击试听弹出轻量 Toast 提示。
+- **结算印章、打断记录与日报导出**：
+  - 每轮结束后展示「重放纯净度」印章（完整巩固 / 已学习 / 中途折断）与可选「心流 / 正常 / 疲惫」自评；重置/放弃需长按 2.5 秒并选原因。
+  - 学习日报支持本地中文 PDF（Web 下载，Obsidian 直接保存到 `VBfocusclock Reports/`）、复制 Markdown、以及 Web 端「写入 Obsidian 今日日记」（`obsidian://daily`，URI 超过 4000 字符自动降级复制 Markdown 并提示粘贴）。
 
-- 在线访问 [https://veibaequant.cn/clock](https://veibaequant.cn/clock)，或双击 [index.html](index.html) 离线使用。
-- 点击右上角「设置」（或左键点击倒计时）选择预设，或展开「高级自定义」调整 5 项 0.1 步进参数；提示音选择与试听（20 个界面短声 + 原版短音，共 21 种，支持随机去重）和数字/指针/秒针开关均在设置弹窗中，主界面保留独立静音图标。
-- 在右侧「今日任务」用输入框回车添加待办，点选任务标题可设为倒计时上方的当前专注锚点。点「开始专注」（或非输入/对话框焦点按 `Space`）进入运行态，右栏与非核心控件自动收起，暂停或结束时恢复。
-- 微休到点后显示轻量「开始微休」按钮（或按 `Enter` 确认一次），进入低刺激短休；长休到点进入低刺激远眺/呼吸态，提示「闭眼放空或远眺，勿切换窗口」并保留倒计时与跳过。长休期间单次连续离开页面且与长休重叠超过 15 秒时记录一次「休息受干扰」。
-- 临时离开点「打断」，回来点「回来继续」，支持快选原因与补充事项；重置/放弃需长按 2.5 秒（支持鼠标、触屏与键盘）并选择原因。
-- 每轮结束后在结算卡展示「重放纯净度」印章（完整巩固 / 已学习 / 中途折断）和可选「心流 / 正常 / 疲惫」一键自评；切到右侧「学习日报」可按日期查看统计、导出中文 PDF、复制 Markdown，或点击「写入 Obsidian」将日报追加到指定 Vault 的今日日记。
-- 网页版移除长期计划与资料导入界面，但保留本机已有的旧计划和 IndexedDB 附件原件不做破坏性迁移。
-
-详细用法、浮窗、快捷键和插件说明见[使用指南](docs/guide.md)，完整测试与哈希见[验收记录](docs/verification.md)。
+详细用法、快捷键、浮窗说明见[使用指南](docs/guide.md)，完整验收记录与静态文件哈希见[验收记录](docs/verification.md)。
 
 ## 在 Obsidian 中安装（VBfocusclock）
 
-1. 从 [GitHub Release](https://github.com/veibae37/replay-focus-clock/releases/latest) 下载 `manifest.json`、`main.js`、`styles.css`（或解压对应版本 ZIP）。
-2. 将文件放入笔记库的 `.obsidian/plugins/replay-focus-clock/`。提示音与文档解析依赖已随 `main.js` 打包。
-3. 在「设置 → 第三方插件」启用 **VBfocusclock**，从命令面板运行「打开专注钟」，或点击侧栏计时器图标。
+1. 从 [GitHub Release](https://github.com/veibae37/replay-focus-clock/releases/latest) 下载 `manifest.json`、`main.js`、`styles.css`（或解压 `replay-focus-clock-0.6.0.zip`）。
+2. 将文件放入笔记库的 `.obsidian/plugins/replay-focus-clock/`。21 种提示音与小🥛素材已离线内置在 `main.js` 中（总大小约 600 KB，远低于 Obsidian Sync 5 MB 上限）。
+3. 在「设置 → 第三方插件」启用 **VBfocusclock**，从命令面板运行「Open VBfocusclock」，或点击侧栏计时器图标。
 
-## 使用边界
+## Web 部署与纯 Node 构建
 
-- 移动端请在浏览器或 Obsidian 前台使用。锁屏或切后台后，回来时按时间戳 `targetTimestamp - Date.now()` 恢复，单轮只结算一次且不补响过期提示音。
-- 网页数据保存在当前浏览器，插件数据保存在当前笔记库，两处数据各自独立。
-- 网页版「写入 Obsidian」仅在明确点击后构造 `obsidian://daily?vault=...&append=true&heading=Focus&spacing=newline&content=...` 写入今日日记（日期包含在正文中）；旧版 Obsidian 客户端对 `heading` / `spacing` 参数的支持因版本而异（例如 Obsidian 1.8.9 会追加到今日日记末尾）。
-- 桌面 Chrome 支持系统置顶浮窗（Document Picture-in-Picture），不支持时自动降级为页内浮窗。
+把 [dist/web/clock/](dist/web/clock/) 完整复制到站点的 `clock/` 子目录。公开静态资源包括：
+- `/clock/index.html`（处理 `/clock` 与 `/clock/`）
+- `/clock/assets/audio.js`
+- `/clock/assets/pet/xiaonai-idle.mp4`
+- `/clock/assets/pet/xiaonai-static.jpg`
 
-## Web 部署与可重现构建
-
-把 [dist/web/clock/](dist/web/clock/) 复制到站点的 `clock/` 子目录。网页运行时只请求 `/clock/`（兼容 `/clock`）和 `/clock/assets/audio.js`。
-
-使用 Node.js 22+ 与 Python 3.10+，运行 `npm ci` 和 `npm run build` 可重建离线 `index.html`、`dist/web/clock/`、`dist/obsidian/` 及插件 ZIP。
+仅需 **Node.js 22+**（无需 Python 或任何外部构建包），运行 `npm run build` 即可重建离线 `index.html`、`dist/web/clock/`、`dist/obsidian/` 及插件 ZIP。
 
 ## 许可证
 
-本项目自有代码使用 [MIT](LICENSE)。提示音与文档预览依赖分别保留其原有授权：[提示音许可](docs/audio-licenses.md) · [文档依赖许可](docs/document-licenses.md)。
+本项目自有代码使用 [MIT](LICENSE)。提示音保留 CC0 1.0 授权：[提示音许可](docs/audio-licenses.md)。
 
 ## References
 

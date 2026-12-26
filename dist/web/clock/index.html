@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 由 python tools/build.py 生成。 -->
+<!-- 由 node tools/build.mjs 生成。 -->
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -23,48 +23,85 @@
   color: var(--ink);
 }
 *, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body { margin: 0; min-width: 0; }
+body { margin: 0; min-width: 0; background: var(--paper); color: var(--ink); }
 button, input, select { font: inherit; }
-button { padding: 0 11px; min-height: 38px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); cursor: pointer; background: var(--surface); font-size: 14px; font-weight: 620; }
+button { padding: 0 11px; min-height: 36px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); cursor: pointer; background: var(--surface); font-size: 14px; font-weight: 620; }
 button:hover { background: var(--soft); }
 button:disabled { opacity: .54; cursor: default; }
-button[aria-pressed="true"] { color: var(--accent); border-color: #C9877C; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button[aria-pressed="true"] { color: var(--accent); border-color: #C9877C; background: #FAECE7; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 a { color: var(--accent); }
-input, select { min-height: 39px; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; color: var(--ink); background: var(--surface); }
-input[type="checkbox"] { min-height: 0; accent-color: var(--accent); width: 17px; height: 17px; margin: 0; }
-.site-header { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 17px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+input, select { min-height: 38px; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; color: var(--ink); background: var(--surface); }
+input[type="checkbox"], input[type="radio"] { min-height: 0; accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; border: 0; white-space: nowrap; }
+.pip-video-sink { position: fixed; left: -9999px; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+
+.site-header { width: min(1160px, calc(100% - 32px)); margin: 0 auto; padding: 15px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 .brand { display: flex; align-items: center; gap: 8px; }
-.brand h1 { margin: 0; font-size: clamp(17px, 3vw, 20px); font-weight: 720; }
-.brand-icon { width: 18px; aspect-ratio: 1; border: 2px solid var(--accent); border-radius: 50%; position: relative; }
+.brand h1, .plugin-title { margin: 0; font-size: clamp(17px, 2.5vw, 20px); font-weight: 720; }
+.brand-icon { width: 18px; height: 18px; flex: none; border: 2px solid var(--accent); border-radius: 50%; position: relative; }
 .brand-icon::after { content: ""; position: absolute; top: 3px; left: 6px; width: 5px; height: 5px; border-left: 1px solid var(--accent); border-bottom: 1px solid var(--accent); }
-.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 15px; }
+.site-nav, .plugin-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .site-nav a { font-size: 13px; font-weight: 620; text-decoration: none; }
 .site-nav a:hover { text-decoration: underline; }
-.principle-open { color: var(--accent); font-size: 13px; min-height: 31px; background: transparent; }
-.web-layout { width: min(1120px, calc(100% - 32px)); margin: clamp(15px, 5vh, 48px) auto 40px; display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); align-items: start; gap: 16px; }
-.web-layout[data-running="true"] { grid-template-columns: minmax(0, 700px); justify-content: center; }
-.clock-stage, .work-panel { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.clock-stage { padding: clamp(14px, 3vw, 27px); }
+.principle-open, .layout-edit-toggle { color: var(--accent); font-size: 13px; min-height: 32px; background: transparent; padding: 0 10px; }
+
+.web-layout { width: min(1160px, calc(100% - 32px)); margin: clamp(14px, 3vh, 32px) auto 40px; }
+.workbench-shell { display: grid; gap: 14px; min-width: 0; }
+.plugin-topbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); gap: 8px; }
+
+.layout-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding: 10px 14px; border: 1px dashed #C9877C; border-radius: 12px; background: var(--surface); }
+.layout-presets, .layout-add-area, .layout-add-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.layout-add-label { font-size: 12px; color: var(--muted); font-weight: 650; }
+.layout-toolbar button { min-height: 32px; font-size: 13px; padding: 0 10px; }
+
+.module-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; gap: 14px; grid-auto-flow: dense; }
+.module-card { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: grid; transition: border-color .15s ease, opacity .15s ease; }
+.module-card[data-size="S"] { grid-column: span 4; }
+.module-card[data-size="M"] { grid-column: span 6; }
+.module-card[data-size="L"] { grid-column: span 12; }
+.module-card[data-dragging="true"] { opacity: .52; border-style: dashed; border-color: var(--accent); }
+.module-card[data-drag-over="true"] { border-color: var(--accent); }
+
+.workbench-shell[data-running="true"] .module-grid { grid-template-columns: minmax(0, 700px); justify-content: center; }
+.workbench-shell[data-running="true"] .module-card { grid-column: 1 / -1; }
+.workbench-shell[data-running="true"] .stage-footer { display: none; }
+.workbench-shell[data-running="true"] .stage-tools { opacity: .68; }
+.workbench-shell[data-running="true"] .stage-tools:hover, .workbench-shell[data-running="true"] .stage-tools:focus-within { opacity: 1; }
+
+.module-edit-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 10px; border-bottom: 1px solid var(--line); background: #FAF6F0; border-radius: 11px 11px 0 0; }
+.module-name { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: auto; }
+.module-drag { cursor: grab; min-height: 28px; padding: 0 7px; font-size: 13px; letter-spacing: -1px; color: var(--muted); }
+.module-drag:active { cursor: grabbing; }
+.module-edit-controls { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.module-edit-controls button { min-height: 28px; padding: 0 7px; font-size: 12px; border-radius: 8px; }
+.size-group { display: inline-flex; gap: 2px; }
+.module-remove { color: var(--accent); }
+.module-body { min-width: 0; }
+.module-section { padding: 14px; }
+.module-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.module-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+
+.clock-stage { padding: clamp(14px, 2.8vw, 24px); }
 .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
 .stage-phase { color: var(--accent); font-weight: 700; font-size: 14px; min-width: 0; }
-.stage-tools { display: flex; justify-content: end; align-items: center; flex-wrap: wrap; gap: 5px; transition: opacity .2s ease; }
-.web-layout[data-running="true"] .stage-tools { opacity: .68; }
-.web-layout[data-running="true"] .stage-tools:hover, .web-layout[data-running="true"] .stage-tools:focus-within { opacity: 1; }
-.stage-tools button { padding: 0 9px; min-height: 35px; font-size: 13px; }
-.mute-toggle > span { display: inline-block; width: 17px; height: 17px; position: relative; vertical-align: middle; }
-.mute-toggle > span::before { content: ""; position: absolute; left: 0; top: 1px; width: 12px; height: 15px; background: currentColor; clip-path: polygon(0 32%, 33% 32%, 90% 3%, 90% 97%, 33% 68%, 0 68%); }
-.mute-toggle > span::after { content: ""; position: absolute; top: 4px; right: 0; width: 5px; height: 9px; border-right: 2px solid currentColor; border-radius: 50%; }
-.mute-toggle[aria-pressed="true"] > span::after { top: 2px; right: 3px; height: 14px; border-radius: 0; transform: rotate(40deg); }
-.stage-clock { min-height: clamp(175px, 27vw, 275px); display: grid; align-content: center; justify-items: center; gap: 8px; text-align: center; padding: 12px 0; }
-.anchor-title { font-weight: 660; font-size: clamp(14px, 2.3vw, 18px); max-width: 100%; margin: 0; overflow-wrap: anywhere; }
-.timer-face { display: inline-flex; align-items: baseline; justify-content: center; border-color: transparent; border-radius: 10px; padding: 5px; color: var(--ink); background: transparent; font: 680 clamp(55px, 10vw, 129px)/.97 "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace; letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stage-tools { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 5px; transition: opacity .2s ease; }
+.stage-tools button { padding: 0 9px; min-height: 34px; font-size: 13px; }
+.mute-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; padding: 0 8px; }
+.icon-sound { display: block; }
+.mute-toggle[aria-pressed="false"] .icon-slash { display: none; }
+.mute-toggle[aria-pressed="true"] .icon-wave { display: none; }
+
+.stage-clock { min-height: clamp(160px, 22vw, 240px); display: grid; align-content: center; justify-items: center; gap: 8px; text-align: center; padding: 10px 0; }
+.anchor-title { font-weight: 660; font-size: clamp(14px, 2.1vw, 17px); max-width: 100%; margin: 0; overflow-wrap: anywhere; }
+.timer-face { display: inline-flex; align-items: baseline; justify-content: center; border-color: transparent; border-radius: 10px; padding: 5px; color: var(--ink); background: transparent; font: 680 clamp(48px, 8.5vw, 114px)/.97 "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace; letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.module-card[data-size="S"] .timer-face { font-size: clamp(42px, 5vw, 68px); }
+.module-card[data-size="L"] .timer-face { font-size: clamp(56px, 10vw, 129px); }
 .timer-face:hover { border-color: var(--line); color: var(--ink); background: var(--soft); }
 .colon { opacity: .55; transform: translateY(-.095em); }
-.dial-face { width: min(184px, 100%); height: auto; aspect-ratio: 1; position: relative; border-radius: 50%; padding: 0; background: var(--paper); }
+.dial-face { width: min(176px, 100%); height: auto; aspect-ratio: 1; position: relative; border-radius: 50%; padding: 0; background: var(--paper); }
 .dial-face > span { position: absolute; }
-.dial-top, .dial-right, .dial-bottom, .dial-left { font-size: 15px; transform: translate(-50%,-50%); }
+.dial-top, .dial-right, .dial-bottom, .dial-left { font-size: 14px; transform: translate(-50%,-50%); }
 .dial-top { left: 50%; top: 10%; }
 .dial-right { left: 90%; top: 50%; }
 .dial-bottom { left: 50%; top: 90%; }
@@ -75,12 +112,13 @@ input[type="checkbox"] { min-height: 0; accent-color: var(--accent); width: 17px
 .dial-minute { width: 3px; height: 32%; transform: translateX(-50%) rotate(var(--minute, 0deg)); }
 .dial-second { width: 1px; height: 36%; background: var(--accent); transform: translateX(-50%) rotate(var(--second, 0deg)); }
 .dial-exact, .rest-copy, .break-status, .clock-storage { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
-.clock-stage[data-calm="true"] { background: #F4F3EB; border-color: #DDD9CC; }
+.clock-stage[data-calm="true"] { background: #F4F3EB; border-radius: 11px; }
 .clock-stage[data-calm="true"] .stage-phase { color: #53604A; }
 .clock-stage[data-calm="true"] .timer-face:hover { background: var(--quiet); }
 .clock-stage[data-calm="true"] .rest-copy { display: inline-flex; align-items: center; gap: 8px; color: #53604A; }
 .clock-stage[data-calm="true"] .rest-copy::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #6B7B5E; animation: calm-breath 7s ease-in-out infinite; }
 @keyframes calm-breath { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: .95; transform: scale(1.18); } }
+
 .stage-timeline { height: 10px; margin: 7px 3px 15px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); position: relative; }
 .timeline-elapsed, .timeline-protection { position: absolute; top: 0; bottom: 0; }
 .timeline-elapsed { left: 0; background: #CE9288; border-radius: 5px; }
@@ -89,8 +127,8 @@ input[type="checkbox"] { min-height: 0; accent-color: var(--accent); width: 17px
 .micro-dot { position: absolute; top: 50%; width: 8px; height: 8px; transform: translate(-50%,-50%); border-radius: 50%; background: var(--accent); border: 1px solid var(--accent); }
 .micro-dot[data-status="pending"] { background: var(--surface); width: 10px; height: 10px; border-width: 2px; }
 .stage-actions { min-height: 44px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; }
-.stage-actions button { min-height: 43px; }
-.stage-actions .start-button { background: var(--accent); color: white; border-color: var(--accent); padding: 0 24px; }
+.stage-actions button { min-height: 42px; }
+.stage-actions .start-button { background: var(--accent); color: #fff; border-color: var(--accent); padding: 0 24px; }
 .stage-actions .start-button:hover { background: #902D25; }
 .accept-micro { border-color: #C9877C; color: var(--accent); }
 .hold-reset { position: relative; overflow: hidden; touch-action: none; user-select: none; }
@@ -101,10 +139,10 @@ input[type="checkbox"] { min-height: 0; accent-color: var(--accent); width: 17px
 .break-details { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: 11px 0 5px; }
 .break-status, .clock-storage { text-align: center; }
 .reason-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.stage-footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 5px 10px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; color: var(--muted); font-size: 12px; }
+.stage-footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 5px 10px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px; color: var(--muted); font-size: 12px; }
 .stage-footer button { font-size: 12px; min-height: 32px; background: transparent; }
-.web-layout[data-running="true"] .stage-footer { display: none; }
-.settlement { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; }
+
+.settlement { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; }
 .settlement-label { color: var(--muted); font-size: 13px; margin: 0 0 7px; }
 .stamp { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; padding: 5px 9px; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent); font-size: 13px; font-weight: 700; }
 .stamp[data-quality="Solid"] { background: var(--accent); color: #fff; }
@@ -112,24 +150,21 @@ input[type="checkbox"] { min-height: 0; accent-color: var(--accent); width: 17px
 .settlement-energy, .energy-options { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
 .settlement-energy { margin-top: 10px; font-size: 13px; }
 .settlement-energy button { min-height: 32px; font-size: 13px; }
-.work-panel { padding: 0 14px 14px; }
-.panel-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); margin-bottom: 11px; }
-.panel-tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; min-height: 48px; color: var(--muted); background: transparent; }
-.panel-tabs button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); }
+
 .task-add, .task-edit { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px; min-width: 0; }
-.task-add input, .task-edit input { width: 100%; font-size: 16px; }
-.task-history { display: flex; justify-content: flex-end; margin: 9px 0 0; }
-.task-history select { min-height: 34px; font-size: 13px; }
-.task-items { padding: 0; margin: 7px 0 0; list-style: none; }
+.task-add input, .task-edit input { width: 100%; font-size: 15px; }
+.task-history select { min-height: 32px; font-size: 13px; }
+.task-items { padding: 0; margin: 8px 0 0; list-style: none; }
 .task-items li { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; border-top: 1px solid var(--line); padding: 5px 0; }
 .task-title { flex: 1 1 110px; min-width: 0; text-align: left; overflow-wrap: anywhere; }
 button.task-title { border-color: transparent; background: transparent; padding: 0 5px; line-height: 1.4; }
 button.task-title[aria-pressed="true"] { border-color: #C9877C; background: #FAECE7; }
 .task-done .task-title { color: var(--muted); text-decoration: line-through; }
 .task-actions { margin-left: auto; display: flex; gap: 4px; }
-.task-actions button { min-height: 32px; font-size: 12px; padding: 0 6px; }
+.task-actions button { min-height: 30px; font-size: 12px; padding: 0 6px; }
 .task-edit { flex: 1 0 75%; }
-.task-empty, .report-feedback, .report-message { color: var(--muted); font-size: 13px; margin: 8px 0; }
+.task-empty, .report-feedback, .report-message, .interrupt-empty, .interrupt-count { color: var(--muted); font-size: 13px; margin: 6px 0; }
+
 .report-date-row, .report-exports { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .report-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
 .report-metrics div { border-bottom: 1px solid var(--line); padding: 6px 3px; }
@@ -137,60 +172,114 @@ button.task-title[aria-pressed="true"] { border-color: #C9877C; background: #FAE
 .report-metrics dd { margin: 3px 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 680; }
 .round-row, .interrupt-row { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 0; overflow-wrap: anywhere; }
 .round-row .stamp { min-width: 72px; flex: none; }
-.interrupt-row button { margin-left: auto; min-height: 31px; flex: none; }
-.report-rounds, .report-interruptions { margin-block: 6px; }
+.interrupt-row button { margin-left: auto; min-height: 30px; flex: none; font-size: 12px; }
+.report-rounds, .report-interruptions, .interrupt-module-list { margin-block: 6px; }
 .report-details summary { min-height: 33px; padding: 6px 0; cursor: pointer; color: var(--accent); font-weight: 630; font-size: 14px; }
 .report-details h3 { font-size: 14px; margin: 6px 0 3px; }
 .report-details ul { font-size: 13px; padding-left: 20px; margin: 2px 0 6px; overflow-wrap: anywhere; }
 .report-exports button, .pdf-download { font-size: 13px; }
 .clipboard-buffer { position: fixed; top: 0; left: 0; width: 2px; height: 2px; opacity: 0; }
-dialog { width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 17px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); overflow: auto; }
+
+.pet-settings-link { min-height: 28px; font-size: 12px; padding: 0 8px; color: var(--muted); background: transparent; }
+.pet-stage { display: grid; justify-items: center; gap: 8px; padding: 6px 4px 2px; background: var(--paper); border-radius: 10px; border: 1px solid var(--line); }
+.pet-bubble { margin: 4px 8px 0; padding: 6px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13px; line-height: 1.45; text-align: center; max-width: 92%; }
+.pet-media { width: min(176px, 100%); aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: var(--paper); }
+.pet-media video, .pet-media img, .sign-pet-stage video, .sign-pet-stage img { width: 100%; height: 100%; object-fit: contain; }
+.pet-media video:not([hidden]), .pet-media img:not([hidden]), .sign-pet-stage video:not([hidden]), .sign-pet-stage img:not([hidden]) { display: block; }
+.pet-media[data-blend="multiply"] video, .pet-media[data-blend="multiply"] img,
+.sign-pet-stage[data-blend="multiply"] video, .sign-pet-stage[data-blend="multiply"] img { mix-blend-mode: multiply; }
+.pet-panel[data-breathing="true"] .pet-media { animation: pet-breathe 6s ease-in-out infinite; }
+@keyframes pet-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+
+.sign-float { background: var(--paper); color: var(--ink); padding: 12px 14px 8px; display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 100%; overflow: hidden; }
+.sign-board { width: min(320px, 100%); background: var(--surface); border: 1px solid #E8DDD4; border-radius: 12px; padding: 10px 14px 12px; display: grid; gap: 6px; }
+.sign-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 28px; }
+.sign-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 680; color: var(--muted); }
+.sign-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+.sign-hover-actions { display: flex; gap: 4px; opacity: 0; transition: opacity .16s ease; }
+.sign-board:hover .sign-hover-actions, .sign-board:focus-within .sign-hover-actions { opacity: 1; }
+.sign-hover-actions button { min-height: 26px; padding: 0 7px; font-size: 11px; border-radius: 7px; }
+.sign-digits { text-align: center; font: 700 clamp(44px, 15vw, 66px)/1 "JetBrains Mono", "Cascadia Mono", Consolas, monospace; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.sign-progress { height: 5px; border-radius: 4px; background: #EFE7DF; overflow: hidden; }
+.sign-progress-fill { height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .2s linear; }
+.sign-pet-stage { width: min(170px, 56vw); aspect-ratio: 1; display: grid; place-items: center; margin-top: -2px; background: var(--paper); }
+
+.toast-bar { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; max-width: min(460px, calc(100% - 28px)); padding: 9px 14px; border-radius: 10px; border: 1px solid #C9877C; background: var(--surface); color: var(--ink); font-size: 13px; text-align: center; }
+
+dialog { width: min(490px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 17px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); overflow: auto; }
 dialog::backdrop { background: #30221F58; }
-.dialog-head { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 8px; }
-dialog h2 { margin: 0; font-size: 19px; }
-.dialog-head button { min-height: 35px; }
+.dialog-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+dialog h2 { margin: 0; font-size: 18px; }
+.dialog-head button { min-height: 34px; }
 .principle-dialog p { font-size: 15px; line-height: 1.7; }
 .principle-links { display: flex; flex-wrap: wrap; gap: 7px 13px; font-size: 13px; }
 .preset-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
-.preset-list button { font-size: 13px; min-height: 46px; padding: 3px; line-height: 1.4; }
-.preset-list button[aria-pressed="true"] { background: #FAECE7; }
+.preset-list button { font-size: 13px; min-height: 44px; padding: 3px; line-height: 1.35; }
 .preset-details { margin: 8px 0; font-size: 13px; color: var(--muted); }
 .advanced-settings { border-block: 1px solid var(--line); margin: 8px 0; }
 .advanced-settings summary { cursor: pointer; font-size: 14px; padding: 9px 0; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-bottom: 9px; }
 .form-grid label, .vault-dialog label { display: grid; gap: 4px; font-size: 13px; }
-.form-grid input, .vault-dialog input, .note-dialog input { width: 100%; font-size: 16px; }
-.settings-checks, .settings-sound { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0; }
-.settings-checks label { display: inline-flex; align-items: center; min-height: 31px; gap: 4px; font-size: 13px; }
-.settings-sound label { font-size: 13px; display: inline-flex; gap: 5px; align-items: center; }
-.cue-status, .settings-error, .vault-help { font-size: 13px; color: var(--muted); }
+.form-grid input, .vault-dialog input, .note-dialog input { width: 100%; font-size: 15px; }
+.settings-checks, .settings-sound, .settings-float-style, .settings-pet { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 9px 0; font-size: 13px; }
+.settings-checks label, .settings-float-style label { display: inline-flex; align-items: center; min-height: 30px; gap: 4px; }
+.settings-sound label { display: inline-flex; gap: 5px; align-items: center; }
+.settings-pet { padding-top: 8px; border-top: 1px solid var(--line); }
+.settings-pet-title { font-weight: 650; }
+.settings-pet-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.pet-upload-label { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); cursor: pointer; font-size: 13px; font-weight: 620; }
+.pet-upload-label:hover { background: var(--soft); }
+.pet-reset-btn { min-height: 34px; font-size: 13px; }
+.cue-status, .settings-error, .vault-help, .pet-upload-status { font-size: 13px; color: var(--muted); }
 .settings-error { color: var(--accent); }
 .dialog-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
 .abandon-dialog .reason-list, .note-dialog .reason-list { margin: 12px 0; }
-.web-inline { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 2; width: min(365px, calc(100% - 20px)); max-height: calc(100dvh - 20px); overflow: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+
+.web-inline { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 15; width: min(350px, calc(100% - 20px)); max-height: calc(100dvh - 20px); overflow: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
 .compact-view .clock-stage { border: 0; padding: 12px; }
 .compact-view .stage-clock { min-height: 125px; padding: 8px 0; }
-.compact-view .timer-face { font-size: clamp(47px, 16vw, 78px); }
+.compact-view .timer-face { font-size: clamp(46px, 15vw, 76px); }
 .compact-view .dial-face { width: 112px; }
 .compact-view .stage-footer { margin-top: 8px; }
+
+.workspace-leaf-content[data-type="replay-focus-clock"] .view-content.replay-obsidian-content { padding: 0; }
+.replay-plugin { background: var(--paper); color: var(--ink); padding: 14px; min-height: 100%; container-type: inline-size; }
+.replay-plugin button { height: auto; box-shadow: none; }
+
+@media (max-width: 859px) {
+  .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .module-card[data-size="S"], .module-card[data-size="M"] { grid-column: span 1; }
+  .module-card[data-size="L"] { grid-column: span 2; }
+}
 @media (max-width: 699px) {
-  .web-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .module-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .module-card[data-size="S"], .module-card[data-size="M"], .module-card[data-size="L"] { grid-column: span 1; }
   .stage-clock { min-height: 145px; }
-  .timer-face { font-size: clamp(52px, 14vw, 92px); }
-  .stage-top { align-items: start; }
-  .stage-phase { padding-top: 7px; }
+  .timer-face { font-size: clamp(50px, 14vw, 88px); }
+  .stage-top { align-items: flex-start; }
+  .stage-phase { padding-top: 6px; }
+  .sign-hover-actions { opacity: 1; }
+}
+@container (max-width: 679px) {
+  .replay-plugin .module-grid { grid-template-columns: minmax(0, 1fr); }
+  .replay-plugin .module-card[data-size="S"], .replay-plugin .module-card[data-size="M"], .replay-plugin .module-card[data-size="L"] { grid-column: span 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage-tools { transition: none; }
-  .clock-stage[data-calm="true"] .rest-copy::before { animation: none; opacity: .75; transform: none; }
+  .stage-tools, .module-card, .sign-hover-actions, .sign-progress-fill { transition: none; }
+  .clock-stage[data-calm="true"] .rest-copy::before, .pet-panel[data-breathing="true"] .pet-media { animation: none; transform: none; }
   .hold-reset.holding::before { animation: none; transform: scaleX(1); }
 }
+[hidden], .clock-stage [hidden], .module-card[hidden], .layout-toolbar[hidden], .module-edit-bar[hidden],
+.plugin-topbar[hidden], .toast-bar[hidden], .pet-bubble[hidden], .break-details[hidden],
+.settlement[hidden], .settlement-energy[hidden], .sign-hover-actions [hidden],
+.pet-media [hidden], .sign-pet-stage [hidden] { display: none; }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="brand"><span class="brand-icon" aria-hidden="true"></span><h1>重放专注钟</h1></div>
-    <nav class="site-nav" aria-label="项目链接">
+    <nav class="site-nav" aria-label="项目与布局">
+      <button type="button" class="layout-edit-toggle" aria-pressed="false">自定义布局</button>
       <a href="https://github.com/veibae37/replay-focus-clock" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://github.com/veibae37/replay-focus-clock/releases/latest" target="_blank" rel="noopener noreferrer">Obsidian 插件</a>
       <button type="button" class="principle-open">原理</button>
@@ -210,7 +299,7 @@ dialog h2 { margin: 0; font-size: 19px; }
   <script>if (location.pathname.endsWith("/clock")) {const base=document.createElement("base");base.href=location.pathname+"/";document.head.append(base);}</script>
   <script src="./assets/audio.js"></script>
   <script>
-const ReplayWebTemplates = "<template id=\"web-stage-template\">\n  <section class=\"clock-stage\" aria-label=\"专注计时\">\n    <div class=\"stage-top\">\n      <span class=\"stage-phase\" role=\"status\"></span>\n      <div class=\"stage-tools\">\n        <button type=\"button\" class=\"float-open\" aria-pressed=\"false\">悬浮</button>\n        <button type=\"button\" class=\"float-close\" hidden>收起</button>\n        <button type=\"button\" class=\"mute-toggle\" aria-label=\"静音\" aria-pressed=\"false\"><span aria-hidden=\"true\"></span></button>\n        <button type=\"button\" class=\"settings-open\">设置</button>\n      </div>\n    </div>\n    <div class=\"stage-clock\">\n      <p class=\"anchor-title\" hidden></p>\n      <button type=\"button\" class=\"timer-face settings-open\" aria-label=\"计时设置\"><span class=\"minutes\"></span><span class=\"colon\">:</span><span class=\"seconds\"></span></button>\n      <button type=\"button\" class=\"dial-face\" aria-label=\"查看确切剩余时间和本地时间\" aria-expanded=\"false\" hidden>\n        <span class=\"dial-top\" aria-hidden=\"true\">12</span><span class=\"dial-right\" aria-hidden=\"true\">3</span><span class=\"dial-bottom\" aria-hidden=\"true\">6</span><span class=\"dial-left\" aria-hidden=\"true\">9</span>\n        <span class=\"dial-hour\" aria-hidden=\"true\"></span><span class=\"dial-minute\" aria-hidden=\"true\"></span><span class=\"dial-second\" aria-hidden=\"true\" hidden></span>\n      </button>\n      <p class=\"dial-exact\" hidden></p>\n      <p class=\"rest-copy\" hidden>闭眼放空或远眺，勿切换窗口</p>\n    </div>\n    <div class=\"stage-timeline\" aria-label=\"学习进度\">\n      <div class=\"timeline-elapsed\"></div><div class=\"timeline-protection\"></div><div class=\"timeline-marks\"></div>\n    </div>\n    <div class=\"stage-actions\">\n      <button type=\"button\" class=\"clock-toggle\">开始专注</button>\n      <button type=\"button\" class=\"accept-micro\" hidden>开始微休</button>\n      <button type=\"button\" class=\"skip-rest\" hidden></button>\n      <button type=\"button\" class=\"break-toggle\">打断</button>\n      <button type=\"button\" class=\"hold-reset\" aria-label=\"按住 2.5 秒重置或放弃\" hidden><span>按住重置</span></button>\n    </div>\n    <div class=\"break-details\" hidden>\n      <div class=\"reason-list break-reasons\" aria-label=\"打断原因\"></div>\n      <button type=\"button\" class=\"break-note\">填写事项</button>\n    </div>\n    <p class=\"break-status\" hidden></p>\n    <div class=\"stage-footer\"><button type=\"button\" class=\"mode-toggle\" aria-pressed=\"false\">连续模式</button><span class=\"stage-config\"></span></div>\n    <div class=\"settlement\" hidden>\n      <p class=\"settlement-label\">重放纯净度</p><span class=\"stamp\"></span>\n      <div class=\"settlement-energy\"><span>本轮精力</span><div class=\"energy-options\"></div><button type=\"button\" class=\"skip-energy\">略过</button></div>\n    </div>\n    <p class=\"clock-storage\" role=\"status\" hidden>本机暂时无法保存计时记录。</p>\n  </section>\n</template>\n<template id=\"web-dialogs-template\">\n  <dialog class=\"settings-dialog\" aria-label=\"计时设置\">\n    <form novalidate>\n      <div class=\"dialog-head\"><h2>计时设置</h2><button type=\"button\" class=\"dialog-close\">关闭</button></div>\n      <div class=\"preset-list\" aria-label=\"计时预设\"></div>\n      <p class=\"preset-details\"></p>\n      <details class=\"advanced-settings\">\n        <summary>高级自定义</summary>\n        <div class=\"form-grid\">\n          <label>学习（分钟）<input type=\"number\" name=\"focus\" required></label>\n          <label>长休（分钟）<input type=\"number\" name=\"long\" required></label>\n          <label>随机间隔下界（分钟）<input type=\"number\" name=\"min\" required></label>\n          <label>随机间隔上界（分钟）<input type=\"number\" name=\"max\" required></label>\n          <label>微休（秒）<input type=\"number\" name=\"micro\" required></label>\n        </div>\n      </details>\n      <div class=\"settings-checks\">\n        <label><input type=\"checkbox\" name=\"continuous\"> 连续模式</label>\n        <label><input type=\"checkbox\" name=\"dial\"> 指针</label>\n        <label><input type=\"checkbox\" name=\"seconds\"> 秒针</label>\n      </div>\n      <div class=\"settings-sound\">\n        <label>提示音 <select name=\"cue\"></select></label><button type=\"button\" class=\"preview-cue\">试听</button>\n        <span class=\"cue-status\" role=\"status\"></span>\n      </div>\n      <p class=\"settings-error\" role=\"alert\" hidden></p>\n      <div class=\"dialog-actions\"><button type=\"submit\">保存</button></div>\n    </form>\n  </dialog>\n  <dialog class=\"abandon-dialog\" aria-label=\"重置原因\">\n    <div class=\"dialog-head\"><h2>选择重置原因</h2><button type=\"button\" class=\"close-abandon\">取消</button></div>\n    <div class=\"reason-list abandon-reasons\"></div>\n  </dialog>\n  <dialog class=\"note-dialog\" aria-label=\"编辑打断事项\">\n    <form>\n      <div class=\"dialog-head\"><h2>打断事项</h2><button type=\"button\" class=\"close-note\">取消</button></div>\n      <div class=\"reason-list note-reasons\"></div>\n      <input name=\"note\" aria-label=\"事项\" maxlength=\"180\" placeholder=\"补充事项\">\n      <div class=\"dialog-actions\"><button type=\"submit\">保存</button></div>\n    </form>\n  </dialog>\n</template>\n<template id=\"web-panel-template\">\n  <aside class=\"work-panel\">\n    <div class=\"panel-tabs\" role=\"tablist\" aria-label=\"任务与学习日报\">\n      <button type=\"button\" id=\"today-tab\" role=\"tab\" aria-controls=\"today-panel\" aria-selected=\"true\">今日任务</button>\n      <button type=\"button\" id=\"report-tab\" role=\"tab\" aria-controls=\"report-panel\" aria-selected=\"false\" tabindex=\"-1\">学习日报</button>\n    </div>\n    <section class=\"today-panel\" id=\"today-panel\" role=\"tabpanel\" aria-labelledby=\"today-tab\">\n      <form class=\"task-add\">\n        <input name=\"text\" aria-label=\"新任务\" maxlength=\"180\" placeholder=\"写下今天要做的事\" required>\n        <button type=\"submit\" aria-label=\"添加任务\">＋</button>\n      </form>\n      <div class=\"task-history\"><select aria-label=\"查看历史任务\"></select></div>\n      <ul class=\"task-items\"></ul>\n      <p class=\"task-empty\">今天还没有任务。</p>\n    </section>\n    <section class=\"report-panel\" id=\"report-panel\" role=\"tabpanel\" aria-labelledby=\"report-tab\" hidden>\n      <div class=\"report-date-row\">\n        <input type=\"date\" class=\"report-date\" aria-label=\"学习日期\"><button type=\"button\" class=\"report-today\">今天</button>\n      </div>\n      <p class=\"report-feedback\"></p>\n      <dl class=\"report-metrics\"></dl>\n      <div class=\"report-rounds\"></div>\n      <details class=\"report-details\"><summary>学习与任务明细</summary><div></div></details>\n      <div class=\"report-interruptions\"></div>\n      <div class=\"report-exports\">\n        <button type=\"button\" class=\"export-pdf\">导出 PDF</button>\n        <button type=\"button\" class=\"copy-markdown\">复制 Markdown</button>\n        <button type=\"button\" class=\"open-vault\">写入 Obsidian</button>\n        <a class=\"pdf-download\" hidden>下载 PDF</a>\n      </div>\n      <p class=\"report-message\" role=\"status\" hidden></p>\n    </section>\n  </aside>\n  <dialog class=\"vault-dialog\" aria-label=\"写入 Obsidian 的今日日记\">\n    <form>\n      <div class=\"dialog-head\"><h2>写入今日日记</h2><button type=\"button\" class=\"close-vault\">取消</button></div>\n      <p class=\"vault-help\"></p>\n      <label>Vault 名称 <input name=\"vault\" required maxlength=\"200\"></label>\n      <div class=\"dialog-actions\"><button type=\"submit\">打开 Obsidian 并写入</button></div>\n    </form>\n  </dialog>\n</template>\n";
+const ReplayWebTemplates = "<template id=\"web-workbench-template\">\n  <div class=\"workbench-shell\">\n    <div class=\"plugin-topbar\" hidden>\n      <div class=\"brand\"><span class=\"brand-icon\" aria-hidden=\"true\"></span><span class=\"plugin-title\">VBfocusclock</span></div>\n      <div class=\"plugin-nav\">\n        <button type=\"button\" class=\"layout-edit-toggle\" aria-pressed=\"false\">自定义布局</button>\n      </div>\n    </div>\n    <section class=\"layout-toolbar\" aria-label=\"布局编辑\" hidden>\n      <div class=\"layout-presets\" role=\"group\" aria-label=\"布局预设\"></div>\n      <div class=\"layout-add-area\">\n        <span class=\"layout-add-label\">添加模块</span>\n        <div class=\"layout-add-list\"></div>\n      </div>\n      <button type=\"button\" class=\"layout-done\">完成布局</button>\n    </section>\n    <div class=\"module-grid\"></div>\n    <div class=\"toast-bar\" role=\"status\" aria-live=\"polite\" hidden></div>\n  </div>\n</template>\n\n<template id=\"module-frame-template\">\n  <article class=\"module-card\">\n    <header class=\"module-edit-bar\" hidden>\n      <button type=\"button\" class=\"module-drag\" draggable=\"true\" aria-label=\"拖拽排序\">⋮⋮</button>\n      <span class=\"module-name\"></span>\n      <div class=\"module-edit-controls\">\n        <button type=\"button\" class=\"module-up\" aria-label=\"前移模块\">↑</button>\n        <button type=\"button\" class=\"module-down\" aria-label=\"后移模块\">↓</button>\n        <div class=\"size-group\" role=\"group\" aria-label=\"模块尺寸\">\n          <button type=\"button\" class=\"size-btn\" data-size=\"S\">S</button>\n          <button type=\"button\" class=\"size-btn\" data-size=\"M\">M</button>\n          <button type=\"button\" class=\"size-btn\" data-size=\"L\">L</button>\n        </div>\n        <button type=\"button\" class=\"module-remove\" aria-label=\"移除模块\">×</button>\n      </div>\n    </header>\n    <div class=\"module-body\"></div>\n  </article>\n</template>\n\n<template id=\"web-stage-template\">\n  <section class=\"clock-stage\" aria-label=\"专注计时\">\n    <div class=\"stage-top\">\n      <span class=\"stage-phase\" role=\"status\"></span>\n      <div class=\"stage-tools\">\n        <button type=\"button\" class=\"float-open\" aria-pressed=\"false\">悬浮</button>\n        <button type=\"button\" class=\"float-close\" hidden>收起</button>\n        <button type=\"button\" class=\"mute-toggle\" aria-label=\"静音\" aria-pressed=\"false\">\n          <svg class=\"icon-sound\" viewBox=\"0 0 20 20\" width=\"16\" height=\"16\" aria-hidden=\"true\">\n            <path d=\"M3 7.5h3.5L11 3.8v12.4L6.5 12.5H3z\" fill=\"currentColor\"></path>\n            <path class=\"icon-wave\" d=\"M13.5 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"></path>\n            <path class=\"icon-slash\" d=\"M13.2 7l4.2 6M17.4 7l-4.2 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"></path>\n          </svg>\n        </button>\n        <button type=\"button\" class=\"settings-open\">设置</button>\n      </div>\n    </div>\n    <div class=\"stage-clock\">\n      <p class=\"anchor-title\" hidden></p>\n      <button type=\"button\" class=\"timer-face settings-open\" aria-label=\"计时设置\"><span class=\"minutes\"></span><span class=\"colon\">:</span><span class=\"seconds\"></span></button>\n      <button type=\"button\" class=\"dial-face\" aria-label=\"查看确切剩余时间和本地时间\" aria-expanded=\"false\" hidden>\n        <span class=\"dial-top\" aria-hidden=\"true\">12</span><span class=\"dial-right\" aria-hidden=\"true\">3</span><span class=\"dial-bottom\" aria-hidden=\"true\">6</span><span class=\"dial-left\" aria-hidden=\"true\">9</span>\n        <span class=\"dial-hour\" aria-hidden=\"true\"></span><span class=\"dial-minute\" aria-hidden=\"true\"></span><span class=\"dial-second\" aria-hidden=\"true\" hidden></span>\n      </button>\n      <p class=\"dial-exact\" hidden></p>\n      <p class=\"rest-copy\" hidden>闭眼放空或远眺，勿切换窗口</p>\n    </div>\n    <div class=\"stage-timeline\" aria-label=\"学习进度\">\n      <div class=\"timeline-elapsed\"></div><div class=\"timeline-protection\"></div><div class=\"timeline-marks\"></div>\n    </div>\n    <div class=\"stage-actions\">\n      <button type=\"button\" class=\"clock-toggle\">开始专注</button>\n      <button type=\"button\" class=\"accept-micro\" hidden>开始微休</button>\n      <button type=\"button\" class=\"skip-rest\" hidden></button>\n      <button type=\"button\" class=\"break-toggle\">打断</button>\n      <button type=\"button\" class=\"hold-reset\" aria-label=\"按住 2.5 秒重置或放弃\" hidden><span>按住重置</span></button>\n    </div>\n    <div class=\"break-details\" hidden>\n      <div class=\"reason-list break-reasons\" aria-label=\"打断原因\"></div>\n      <button type=\"button\" class=\"break-note\">填写事项</button>\n    </div>\n    <p class=\"break-status\" hidden></p>\n    <div class=\"stage-footer\">\n      <button type=\"button\" class=\"mode-toggle\" aria-pressed=\"false\">连续模式</button>\n      <span class=\"stage-config\"></span>\n    </div>\n    <div class=\"settlement\" hidden>\n      <p class=\"settlement-label\">重放纯净度</p><span class=\"stamp\"></span>\n      <div class=\"settlement-energy\"><span>本轮精力</span><div class=\"energy-options\"></div><button type=\"button\" class=\"skip-energy\">略过</button></div>\n    </div>\n    <p class=\"clock-storage\" role=\"status\" hidden>本机暂时无法保存计时记录。</p>\n  </section>\n</template>\n\n<template id=\"web-sign-float-template\">\n  <section class=\"sign-float\" aria-label=\"小🥛举牌时钟\">\n    <div class=\"sign-board\">\n      <div class=\"sign-head\">\n        <span class=\"sign-status\"><span class=\"sign-dot\" aria-hidden=\"true\"></span><span class=\"sign-phase\"></span></span>\n        <div class=\"sign-hover-actions\">\n          <button type=\"button\" class=\"sign-toggle\">暂停</button>\n          <button type=\"button\" class=\"sign-accept\" hidden>确认微休</button>\n          <button type=\"button\" class=\"sign-close\" aria-label=\"关闭悬浮\">收起</button>\n        </div>\n      </div>\n      <div class=\"sign-digits\" role=\"timer\"></div>\n      <div class=\"sign-progress\"><div class=\"sign-progress-fill\"></div></div>\n    </div>\n    <div class=\"sign-pet-stage\" data-blend=\"multiply\">\n      <video class=\"pet-video\" autoplay loop muted playsinline></video>\n      <img class=\"pet-image\" alt=\"小🥛\" hidden>\n    </div>\n  </section>\n</template>\n\n<template id=\"module-tasks-template\">\n  <section class=\"today-panel module-section\" aria-label=\"今日任务\">\n    <div class=\"module-head\">\n      <h2>今日任务</h2>\n      <div class=\"task-history\"><select aria-label=\"查看历史任务\"></select></div>\n    </div>\n    <form class=\"task-add\">\n      <input name=\"text\" aria-label=\"新任务\" maxlength=\"180\" placeholder=\"写下今天要做的事\" required>\n      <button type=\"submit\" aria-label=\"添加任务\">＋</button>\n    </form>\n    <ul class=\"task-items\"></ul>\n    <p class=\"task-empty\">今天还没有任务。</p>\n  </section>\n</template>\n\n<template id=\"module-report-template\">\n  <section class=\"report-panel module-section\" aria-label=\"学习日报\">\n    <div class=\"module-head\">\n      <h2>学习日报</h2>\n      <div class=\"report-date-row\">\n        <input type=\"date\" class=\"report-date\" aria-label=\"学习日期\"><button type=\"button\" class=\"report-today\">今天</button>\n      </div>\n    </div>\n    <p class=\"report-feedback\"></p>\n    <dl class=\"report-metrics\"></dl>\n    <div class=\"report-rounds\"></div>\n    <details class=\"report-details\"><summary>学习与任务明细</summary><div></div></details>\n    <div class=\"report-interruptions\"></div>\n    <div class=\"report-exports\">\n      <button type=\"button\" class=\"export-pdf\">导出 PDF</button>\n      <button type=\"button\" class=\"copy-markdown\">复制 Markdown</button>\n      <button type=\"button\" class=\"open-vault\">写入 Obsidian</button>\n      <a class=\"pdf-download\" hidden>下载 PDF</a>\n    </div>\n    <p class=\"report-message\" role=\"status\" hidden></p>\n  </section>\n</template>\n\n<template id=\"module-interruptions-template\">\n  <section class=\"interruptions-panel module-section\" aria-label=\"打断记录\">\n    <div class=\"module-head\">\n      <h2>打断记录</h2>\n      <span class=\"interrupt-count\"></span>\n    </div>\n    <div class=\"interrupt-module-list\"></div>\n    <p class=\"interrupt-empty\">今日暂无打断记录。</p>\n  </section>\n</template>\n\n<template id=\"module-pet-template\">\n  <section class=\"pet-panel module-section\" aria-label=\"桌宠伴侣\">\n    <div class=\"module-head\">\n      <h2>小🥛</h2>\n      <button type=\"button\" class=\"pet-settings-link\">更换形象</button>\n    </div>\n    <div class=\"pet-stage\">\n      <p class=\"pet-bubble\" role=\"status\" hidden></p>\n      <div class=\"pet-media\" data-blend=\"multiply\">\n        <video class=\"pet-video\" autoplay loop muted playsinline></video>\n        <img class=\"pet-image\" alt=\"小🥛\" hidden>\n      </div>\n    </div>\n  </section>\n</template>\n\n<template id=\"web-dialogs-template\">\n  <dialog class=\"settings-dialog\" aria-label=\"计时设置\">\n    <form novalidate>\n      <div class=\"dialog-head\"><h2>计时设置</h2><button type=\"button\" class=\"dialog-close\">关闭</button></div>\n      <div class=\"preset-list\" aria-label=\"计时预设\"></div>\n      <p class=\"preset-details\"></p>\n      <details class=\"advanced-settings\">\n        <summary>高级自定义</summary>\n        <div class=\"form-grid\">\n          <label>学习（分钟）<input type=\"number\" name=\"focus\" required></label>\n          <label>长休（分钟）<input type=\"number\" name=\"long\" required></label>\n          <label>随机间隔下界（分钟）<input type=\"number\" name=\"min\" required></label>\n          <label>随机间隔上界（分钟）<input type=\"number\" name=\"max\" required></label>\n          <label>微休（秒）<input type=\"number\" name=\"micro\" required></label>\n        </div>\n      </details>\n      <div class=\"settings-checks\">\n        <label><input type=\"checkbox\" name=\"continuous\"> 连续模式</label>\n        <label><input type=\"checkbox\" name=\"dial\"> 指针</label>\n        <label><input type=\"checkbox\" name=\"seconds\"> 秒针</label>\n      </div>\n      <div class=\"settings-float-style\">\n        <span>悬浮样式</span>\n        <label><input type=\"radio\" name=\"floatStyle\" value=\"classic\"> 经典极简</label>\n        <label><input type=\"radio\" name=\"floatStyle\" value=\"sign\"> 小🥛举牌</label>\n      </div>\n      <div class=\"settings-sound\">\n        <label>提示音 <select name=\"cue\"></select></label><button type=\"button\" class=\"preview-cue\">试听</button>\n        <span class=\"cue-status\" role=\"status\"></span>\n      </div>\n      <div class=\"settings-pet\">\n        <span class=\"settings-pet-title\">桌宠形象</span>\n        <div class=\"settings-pet-controls\">\n          <label class=\"pet-upload-label\">上传图片/短视频<input type=\"file\" class=\"pet-upload-input sr-only\" accept=\"image/*,video/mp4,video/webm\"></label>\n          <button type=\"button\" class=\"pet-reset-btn\">恢复默认小🥛</button>\n        </div>\n        <span class=\"pet-upload-status\" role=\"status\"></span>\n      </div>\n      <p class=\"settings-error\" role=\"alert\" hidden></p>\n      <div class=\"dialog-actions\"><button type=\"submit\">保存</button></div>\n    </form>\n  </dialog>\n  <dialog class=\"abandon-dialog\" aria-label=\"重置原因\">\n    <div class=\"dialog-head\"><h2>选择重置原因</h2><button type=\"button\" class=\"close-abandon\">取消</button></div>\n    <div class=\"reason-list abandon-reasons\"></div>\n  </dialog>\n  <dialog class=\"note-dialog\" aria-label=\"编辑打断事项\">\n    <form>\n      <div class=\"dialog-head\"><h2>打断事项</h2><button type=\"button\" class=\"close-note\">取消</button></div>\n      <div class=\"reason-list note-reasons\"></div>\n      <input name=\"note\" aria-label=\"事项\" maxlength=\"180\" placeholder=\"补充事项\">\n      <div class=\"dialog-actions\"><button type=\"submit\">保存</button></div>\n    </form>\n  </dialog>\n  <dialog class=\"vault-dialog\" aria-label=\"写入 Obsidian 的今日日记\">\n    <form>\n      <div class=\"dialog-head\"><h2>写入今日日记</h2><button type=\"button\" class=\"close-vault\">取消</button></div>\n      <p class=\"vault-help\"></p>\n      <label>Vault 名称 <input name=\"vault\" required maxlength=\"200\"></label>\n      <div class=\"dialog-actions\"><button type=\"submit\">打开 Obsidian 并写入</button></div>\n    </form>\n  </dialog>\n</template>\n";
 // 独立计时逻辑。时间戳和随机数由调用方传入，不依赖 DOM、音频或存储。
 const ReplayClock = (() => {
   const minute = 60000;
@@ -220,7 +309,7 @@ const ReplayClock = (() => {
     long: { label: "长休", min: 0.1, max: 120, step: 0.1, unit: "分钟" },
     min: { label: "随机间隔下界", min: 0.1, max: 120, step: 0.1, unit: "分钟" },
     max: { label: "随机间隔上界", min: 0.1, max: 120, step: 0.1, unit: "分钟" },
-    micro: { label: "微休", min: 1, max: 120, step: 1, unit: "秒" },
+    micro: { label: "微休", min: 0.1, max: 120, step: 0.1, unit: "秒" },
   };
 
   function validate(settings) {
@@ -324,7 +413,7 @@ const ReplayClock = (() => {
         }
         if (run.phase === "waiting") return { ...state, run: startLong(run, now) };
         if (run.pausedAt === null) return { ...state, run: { ...run, pausedAt: now } };
-        const delay = now - run.pausedAt;
+        const delay = Math.max(0, now - run.pausedAt);
         return { ...state, run: {
           ...run, pausedAt: null, focusEnds: run.focusEnds + delay, next: run.next + delay,
           microEnds: run.microEnds === null ? null : run.microEnds + delay,
@@ -503,18 +592,22 @@ const ReplayAudio = (() => {
   const original = "original";
   const randomKey = "random";
 
+  const originalClip = Object.freeze({ id: original, label: "原版短音" });
+  const allClips = () => [originalClip, ...ReplayClips];
+  const isKnown = id => id === original || ReplayClips.some(clip => clip.id === id);
+
   function restore(saved) {
     const selection = saved?.selection;
     return {
-      selection: selection === original || ReplayClips.some(clip => clip.id === selection) ? selection : randomKey,
-      last: ReplayClips.some(clip => clip.id === saved?.last) ? saved.last : null,
+      selection: isKnown(selection) ? selection : randomKey,
+      last: isKnown(saved?.last) ? saved.last : null,
     };
   }
 
   function choose(state, random) {
-    if (state.selection === original) return { id: original, label: "原版短音" };
-    if (state.selection !== randomKey) return ReplayClips.find(clip => clip.id === state.selection);
-    const pool = ReplayClips.filter(clip => clip.id !== state.last);
+    if (state.selection === original) return originalClip;
+    if (state.selection !== randomKey) return ReplayClips.find(clip => clip.id === state.selection) ?? originalClip;
+    const pool = allClips().filter(clip => clip.id !== state.last);
     return pool[Math.floor(random() * pool.length)];
   }
 
@@ -557,7 +650,7 @@ const ReplayAudio = (() => {
     async function play(clip, preview, allowed) {
       stop();
       const request = generation;
-      if (preview && !await unlock()) return false;
+      if (!await unlock()) return false;
       if (context?.state !== "running" || request !== generation || !allowed()) return false;
       const gain = context.createGain();
       const now = context.currentTime;
@@ -603,7 +696,7 @@ const ReplayAudio = (() => {
     return { unlock, play, stop, close };
   }
 
-  return { restore, choose, create, clips: () => ReplayClips };
+  return { restore, choose, create, clips: () => ReplayClips, allClips };
 })();
 
 const ReplayReports = (() => {
@@ -650,17 +743,20 @@ const ReplayReports = (() => {
     };
     const old = previous.run;
     const next = advanced.run;
+    const sleeping = now - cursor > minute;
     if (old && !report.active && old.pausedAt === null) {
       if (old.phase === "focus") {
-        const end = Math.min(old.focusEnds, now);
-        let start = Math.max(cursor, old.microEnds ?? cursor);
-        while (start < end) {
-          const date = new Date(start);
-          const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
-          const stop = Math.min(end, midnight);
-          if (stop <= start) break;
-          update(localDay(start), day => ({ ...day, focusMs: day.focusMs + stop - start }));
-          start = stop;
+        if (!sleeping) {
+          const end = Math.min(old.focusEnds, now);
+          let start = Math.max(cursor, old.microEnds ?? cursor);
+          while (start < end) {
+            const date = new Date(start);
+            const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
+            const stop = Math.min(end, midnight);
+            if (stop <= start) break;
+            update(localDay(start), day => ({ ...day, focusMs: day.focusMs + stop - start }));
+            start = stop;
+          }
         }
         if (next?.phase !== "focus" && old.focusEnds >= cursor && old.focusEnds <= now) {
           update(localDay(old.focusEnds), day => ({ ...day, focusDone: [...day.focusDone, old.focusEnds] }));
@@ -748,6 +844,705 @@ const ReplayReports = (() => {
   }
 
   return { restore, account, taskEvent, interrupt, edit, daySummary, duration, time, interruptionText, taskText, localDay };
+})();
+
+const ReplayLayout = (() => {
+  const sizes = Object.freeze(["S", "M", "L"]);
+  const registry = Object.freeze([
+    Object.freeze({ id: "clock", label: "时钟", required: true, defaultSize: "M" }),
+    Object.freeze({ id: "today-tasks", label: "今日任务", required: false, defaultSize: "M" }),
+    Object.freeze({ id: "daily-report", label: "学习日报", required: false, defaultSize: "M" }),
+    Object.freeze({ id: "interruptions", label: "打断记录", required: false, defaultSize: "S" }),
+    Object.freeze({ id: "desk-pet", label: "桌宠伴侣", required: false, defaultSize: "S" }),
+  ]);
+  const byId = Object.fromEntries(registry.map(item => [item.id, item]));
+  const presets = Object.freeze([
+    Object.freeze({
+      id: "zen", label: "极简禅定",
+      items: Object.freeze([{ id: "clock", size: "L" }, { id: "desk-pet", size: "S" }]),
+    }),
+    Object.freeze({
+      id: "standard", label: "标准双栏",
+      items: Object.freeze([{ id: "clock", size: "M" }, { id: "today-tasks", size: "M" }, { id: "desk-pet", size: "S" }]),
+    }),
+    Object.freeze({
+      id: "full", label: "完整复盘",
+      items: Object.freeze([
+        { id: "clock", size: "M" }, { id: "today-tasks", size: "M" },
+        { id: "daily-report", size: "M" }, { id: "interruptions", size: "S" }, { id: "desk-pet", size: "S" },
+      ]),
+    }),
+  ]);
+  const presetMap = Object.fromEntries(presets.map(item => [item.id, item]));
+
+  function clonePreset(id) {
+    const preset = presetMap[id] ?? presetMap.full;
+    return { items: preset.items.map(item => ({ id: item.id, size: item.size })) };
+  }
+
+  function restore(saved) {
+    const raw = Array.isArray(saved?.items) ? saved.items : null;
+    if (!raw || !raw.length) return clonePreset("full");
+    const seen = new Set();
+    const items = [];
+    for (const entry of raw) {
+      const def = byId[entry?.id];
+      if (!def || seen.has(def.id)) continue;
+      seen.add(def.id);
+      items.push({ id: def.id, size: sizes.includes(entry.size) ? entry.size : def.defaultSize });
+    }
+    if (!seen.has("clock")) items.unshift({ id: "clock", size: "M" });
+    return { items };
+  }
+
+  function addModule(layout, id, size) {
+    const def = byId[id];
+    if (!def || layout.items.some(item => item.id === id)) return layout;
+    return { items: [...layout.items, { id, size: sizes.includes(size) ? size : def.defaultSize }] };
+  }
+
+  function removeModule(layout, id) {
+    if (byId[id]?.required || !layout.items.some(item => item.id === id)) return layout;
+    return { items: layout.items.filter(item => item.id !== id) };
+  }
+
+  function resizeModule(layout, id, size) {
+    if (!sizes.includes(size)) return layout;
+    if (!layout.items.some(item => item.id === id && item.size !== size)) return layout;
+    return { items: layout.items.map(item => item.id === id ? { ...item, size } : item) };
+  }
+
+  function moveModule(layout, fromId, toId) {
+    if (!fromId || !toId || fromId === toId) return layout;
+    const fromIndex = layout.items.findIndex(item => item.id === fromId);
+    const toIndex = layout.items.findIndex(item => item.id === toId);
+    if (fromIndex < 0 || toIndex < 0) return layout;
+    const items = [...layout.items];
+    const [moved] = items.splice(fromIndex, 1);
+    items.splice(toIndex, 0, moved);
+    return { items };
+  }
+
+  function stepModule(layout, id, delta) {
+    const index = layout.items.findIndex(item => item.id === id);
+    const target = index + delta;
+    if (index < 0 || target < 0 || target >= layout.items.length) return layout;
+    const items = [...layout.items];
+    const [moved] = items.splice(index, 1);
+    items.splice(target, 0, moved);
+    return { items };
+  }
+
+  function missing(layout) {
+    const present = new Set(layout.items.map(item => item.id));
+    return registry.filter(item => !present.has(item.id));
+  }
+
+  function activePreset(layout) {
+    for (const preset of presets) {
+      if (preset.items.length === layout.items.length
+          && preset.items.every((item, index) => layout.items[index].id === item.id && layout.items[index].size === item.size)) {
+        return preset.id;
+      }
+    }
+    return "";
+  }
+
+  return {
+    sizes, registry, byId, presets, restore, applyPreset: clonePreset,
+    addModule, removeModule, resizeModule, moveModule, stepModule, missing, activePreset,
+  };
+})();
+
+const ReplayWebRun = (() => {
+  const minute = 60000;
+  const reasons = Object.freeze(["外部打断", "精力耗尽", "任务过大", "走神"]);
+  const energies = Object.freeze(["心流", "正常", "疲惫"]);
+  const qualityLabels = { Solid: "完整巩固", Encoded: "已学习", Interrupted: "中途折断" };
+  const fields = ReplayClock.fields;
+  const presets = Object.freeze([
+    { id: "light", label: "轻度冲刺", focus: 45, long: 10, continuous: false },
+    { id: "deep", label: "深度推演", focus: 60, long: 15, continuous: true },
+    { id: "standard", label: "标准重放", focus: 90, long: 20, continuous: false },
+  ].map(preset => ({ ...preset, settings: { focus: preset.focus, long: preset.long, min: 7, max: 15, micro: 20 } })));
+  const duration = run => run.settings.focus * minute;
+  const microCutoff = run => run.focusEnds - Math.min(10 * minute, run.settings.focus * minute / 2) - run.settings.micro * 1000;
+  const active = run => run && (run.phase === "focus" || run.phase === "long");
+  const isCycle = run => run && run.phase !== "done";
+  const isTime = value => Number.isFinite(value) && value >= 0;
+  const validate = settings => ReplayClock.validate(settings);
+
+  function restoreTimer(saved) {
+    const hasConfig = !validate(saved?.settings);
+    return ReplayClock.restore({
+      ...saved,
+      settings: hasConfig ? { ...saved.settings } : presets[0].settings,
+      continuous: hasConfig && saved.continuous === true,
+    });
+  }
+
+  function roundOf(id, continuous) {
+    return { id, continuous, points: [], confirmed: 0, interrupted: false, disturbances: 0, gap: null, pause: null, legacy: false };
+  }
+
+  function restore(saved, now, makeId, clips) {
+    const timer = restoreTimer(saved?.timer ?? saved);
+    const web = saved?.web;
+    const tasks = ReplayTasks.restore(saved?.tasks);
+    if (Array.isArray(saved?.tasks?.plans)) tasks.plans = saved.tasks.plans;
+    const installed = new Set(clips.map(clip => clip.id));
+    const settlementIds = new Set();
+    const settlements = Array.isArray(web?.settlements) ? web.settlements.filter(item => {
+      if (!item || typeof item.id !== "string" || settlementIds.has(item.id)
+          || !isTime(item.at) || !Object.hasOwn(qualityLabels, item.quality)) return false;
+      settlementIds.add(item.id);
+      return true;
+    }) : [];
+    const tracked = web?.round;
+    const round = isCycle(timer.run)
+      ? tracked && typeof tracked.id === "string" && Array.isArray(tracked.points)
+        ? { ...roundOf(tracked.id, tracked.continuous === true), ...tracked }
+        : { ...roundOf(makeId(), timer.continuous), legacy: true }
+      : null;
+    const layout = typeof ReplayLayout !== "undefined" ? ReplayLayout.restore(saved?.layout) : { items: [{ id: "clock", size: "M" }] };
+    const floatStyle = saved?.display?.floatStyle === "sign" ? "sign" : "classic";
+    return {
+      timer, tasks, layout,
+      cue: { selection: installed.has(saved?.cue?.selection) ? saved.cue.selection : "random", last: installed.has(saved?.cue?.last) ? saved.cue.last : null },
+      display: { dial: saved?.display?.dial === true, seconds: saved?.display?.seconds === true, floatStyle },
+      report: ReplayReports.restore(saved?.report, now),
+      web: {
+        round, settlements, result: settlementIds.has(web?.result) ? web.result : null,
+        hiddenSince: isTime(web?.hiddenSince) ? web.hiddenSince : null,
+        interruptionInfo: web?.interruptionInfo && typeof web.interruptionInfo === "object" ? web.interruptionInfo : {},
+        anchor: web?.anchor ?? null,
+        vault: typeof web?.vault === "string" ? web.vault : "",
+      },
+    };
+  }
+
+  function prune(state, now, keepDays = 180) {
+    const cutoff = now - keepDays * 24 * 60 * 60000;
+    const cutoffDay = ReplayReports.localDay(cutoff);
+    const days = Object.fromEntries(Object.entries(state.tasks.days).filter(([day]) => day >= cutoffDay));
+    const reportDays = Object.fromEntries(Object.entries(state.report.days).filter(([day]) => day >= cutoffDay));
+    const interruptions = state.report.interruptions.filter(item => (item.end ?? item.start) >= cutoff);
+    const keptIds = new Set(interruptions.map(item => item.id));
+    if (state.report.active) keptIds.add(state.report.active.id);
+    const settlements = state.web.settlements.filter(item => item.at >= cutoff || item.id === state.web.result);
+    const interruptionInfo = Object.fromEntries(Object.entries(state.web.interruptionInfo).filter(([id]) => keptIds.has(id)));
+    return {
+      ...state,
+      tasks: { ...state.tasks, days },
+      report: { ...state.report, days: reportDays, interruptions },
+      web: { ...state.web, settlements, interruptionInfo },
+    };
+  }
+
+  function quality({ focusDone, longDone, longSkipped, confirmed, disturbances, interrupted, abandoned }) {
+    if (interrupted || abandoned) return "Interrupted";
+    if (!focusDone) return null;
+    return longDone && !longSkipped && confirmed > 0 && disturbances === 0 ? "Solid" : "Encoded";
+  }
+
+  function settle(state, at, facts) {
+    const round = state.web.round;
+    if (!round || state.web.settlements.some(item => item.id === round.id)) return state;
+    const rating = quality({ ...round, ...facts });
+    if (!rating) return state;
+    const record = {
+      id: round.id, at, quality: rating, energy: "", disturbances: round.disturbances,
+      reason: facts.reason ?? "", interrupted: round.interrupted, abandoned: facts.abandoned === true,
+      confirmed: round.confirmed, focusDone: facts.focusDone === true, longDone: facts.longDone === true,
+      longSkipped: facts.longSkipped === true,
+    };
+    return { ...state, web: { ...state.web, round: null, result: record.id, settlements: [...state.web.settlements, record] } };
+  }
+
+  function longOverlap(before, after, cursor, hiddenSince, now) {
+    if (hiddenSince === null || !before || before.pausedAt !== null) return 0;
+    if (before.phase !== "long" && !(before.phase === "focus" && (after?.phase === "long" || after?.phase === "done"))) return 0;
+    const run = before.phase === "long" ? before : after;
+    const start = before.phase === "long" ? run.longEnds - run.settings.long * minute : before.focusEnds;
+    return Math.max(0, Math.min(now, run.longEnds) - Math.max(start, hiddenSince, cursor));
+  }
+
+  function advance(state, now, random, live, force = false) {
+    const { timer, report, web } = state;
+    const run = timer.run;
+    let round = web.round;
+    if (!run || !round || report.active) return { state, cue: false };
+    const atFocusEnd = run.phase === "focus" && now >= run.focusEnds;
+    const freshDue = run.phase === "focus" && !atFocusEnd && run.pausedAt === null && live
+      && run.next <= now && run.next <= microCutoff(run) && now <= microCutoff(run)
+      && now - run.next <= 1500 && (run.microEnds === null || run.next >= run.microEnds);
+    const candidateMode = round.legacy ? round.continuous : !atFocusEnd || round.continuous;
+    const moved = ReplayClock.advance({ ...timer, continuous: candidateMode }, now, random, live);
+    const next = moved.state.run;
+    const overlap = longOverlap(run, next, report.cursor, web.hiddenSince, now);
+    const gap = round.gap?.since === web.hiddenSince ? round.gap : null;
+    const disturbed = overlap > 0 && !gap?.counted && (gap?.ms ?? 0) + overlap > 15000;
+    const focusCheckpoint = run.phase === "focus" && run.pausedAt === null && now - report.cursor >= 15000;
+    if (next === run && !disturbed && !focusCheckpoint && !force) return { state, cue: false };
+    if (overlap > 0) {
+      round = {
+        ...round, disturbances: round.disturbances + Number(disturbed),
+        gap: { since: web.hiddenSince, ms: (gap?.ms ?? 0) + overlap, counted: disturbed || gap?.counted === true },
+      };
+    }
+    const newPending = !round.legacy && ((next.pending && !run.pending) || (next.pending && freshDue && next.next !== run.next));
+    if (newPending) {
+      if (run.pending) round = resolvePoint(round, false);
+      round = { ...round, points: [...round.points, { at: Math.max(0, duration(next) - (next.focusEnds - now)), status: "pending" }] };
+    } else if (round.legacy && next.pending && !run.pending) {
+      round = { ...round, points: [...round.points, { at: Math.max(0, duration(next) - (next.focusEnds - now)), status: "pending" }] };
+    } else if (round.legacy && next.microEnds !== null && next.microEnds !== run.microEnds) {
+      round = { ...round, points: [...round.points, { at: Math.max(0, duration(next) - (next.focusEnds - now)), status: "triggered" }] };
+    } else if (run.pending && !next.pending) {
+      round = resolvePoint(round);
+    }
+    const advanced = next === run ? timer : { ...timer, run: next };
+    let updated = {
+      ...state, timer: advanced, report: ReplayReports.account(report, timer, advanced, now),
+      web: round === web.round ? web : { ...web, round },
+    };
+    if (next.phase === "done") updated = settle(updated, next.longEnds, { focusDone: true, longDone: true });
+    return { state: updated, cue: moved.cue || newPending && !round.continuous && !timer.muted };
+  }
+
+  function visibility(state, now, hidden, random) {
+    if (!state.web.round && state.web.hiddenSince === null) return state;
+    const updated = advance(state, now, random, false, true).state;
+    const since = hidden && updated.web.round ? (updated.web.hiddenSince ?? now) : null;
+    const round = !hidden && updated.web.round?.gap ? { ...updated.web.round, gap: null } : updated.web.round;
+    return since === updated.web.hiddenSince && round === updated.web.round ? updated : {
+      ...updated, web: { ...updated.web, hiddenSince: since, round },
+    };
+  }
+
+  function targetGaps(run, now) {
+    return Object.fromEntries(["focusEnds", "longEnds", "microEnds", "next"]
+      .map(key => [key, run[key] === null ? null : run[key] - now]));
+  }
+
+  function resolvePoint(round, confirmed = false) {
+    const points = round.points.map(point => point.status === "pending"
+      ? { ...point, status: confirmed ? "confirmed" : "triggered" } : point);
+    return { ...round, points, confirmed: round.confirmed + Number(confirmed) };
+  }
+
+  function pause(timer, round, now) {
+    return [{ ...timer, run: { ...timer.run, pausedAt: now } }, { ...round, pause: targetGaps(timer.run, now) }];
+  }
+
+  function resume(timer, round, now) {
+    const gaps = round.pause ?? targetGaps(timer.run, timer.run.pausedAt);
+    const base = Math.max(now, timer.run.pausedAt ?? now);
+    const targets = Object.fromEntries(Object.entries(gaps).map(([key, value]) => [key, value === null ? null : base + value]));
+    return [{ ...timer, run: { ...timer.run, ...targets, pausedAt: null } }, { ...round, pause: null }];
+  }
+
+  function command(state, name, arg, now, random, makeId) {
+    let prepared = advance(state, now, random, false, true).state;
+    let { timer, report, web } = prepared;
+    let round = web.round;
+    const original = timer;
+    const run = timer.run;
+    if (name === "settings") {
+      if (!validate(arg.settings)) timer = { ...timer, settings: arg.settings, continuous: arg.continuous === true };
+    } else if (name === "mute") {
+      timer = { ...timer, muted: !timer.muted };
+    } else if (name === "reason") {
+      const current = report.active?.id === arg.id || report.interruptions.some(item => item.id === arg.id);
+      if (current && reasons.includes(arg.reason)) web = {
+        ...web, interruptionInfo: { ...web.interruptionInfo, [arg.id]: { reason: arg.reason, round: web.interruptionInfo[arg.id]?.round ?? null } },
+      };
+    } else if (name === "note") {
+      report = ReplayReports.edit(report, arg.id, arg.note);
+    } else if (name === "interrupt") {
+      if (report.active) {
+        if (report.active.resume && round && run?.pausedAt != null) [timer, round] = resume(timer, round, now);
+        report = ReplayReports.interrupt(report, report.active.id, now, false);
+      } else {
+        const id = makeId();
+        const running = Boolean(active(run) && run.pausedAt === null);
+        if (running) [timer, round] = pause(timer, round, now);
+        if (round) round = { ...round, interrupted: true };
+        web = { ...web, interruptionInfo: { ...web.interruptionInfo, [id]: { reason: "", round: round?.id ?? null } } };
+        report = ReplayReports.interrupt(report, id, now, running);
+      }
+    } else if (!report.active) {
+      if (name === "toggle") {
+        if (!isCycle(run)) {
+          timer = ReplayClock.act(timer, "toggle", now, random);
+          round = roundOf(makeId(), timer.continuous);
+          web = { ...web, result: null };
+        } else if (run.phase === "waiting") timer = ReplayClock.act(timer, "toggle", now, random);
+        else if (run.pausedAt !== null) [timer, round] = resume(timer, round, now);
+        else [timer, round] = pause(timer, round, now);
+      } else if (name === "accept" || name === "skip-pending" || name === "skip-active") {
+        if (run?.pausedAt === null || name === "skip-active" && run?.microEnds != null) {
+          timer = ReplayClock.act(timer, name, now, random);
+          if (run.pending && !timer.run.pending) round = resolvePoint(round, name === "accept");
+          if (name === "skip-active" && round.pause) round = { ...round, pause: { ...round.pause, microEnds: null } };
+        }
+      } else if (name === "skip-long" || name === "abandon") {
+        const focusDone = run?.phase === "long" || run?.phase === "waiting";
+        const skipped = focusDone && (name === "skip-long" || name === "abandon");
+        if (name === "skip-long" && !skipped) return prepared;
+        if (name === "abandon" && !reasons.includes(arg)) return prepared;
+        if (round) {
+          prepared = settle({ ...prepared, web: { ...web, round } }, now, {
+            focusDone, longDone: false, longSkipped: skipped, abandoned: !focusDone, reason: arg ?? "",
+          });
+          web = prepared.web;
+        }
+        round = null;
+        timer = { ...timer, run: skipped ? { ...run, phase: "done", longEnds: now, pausedAt: null } : null };
+      }
+    }
+    if (timer !== original && now >= report.cursor) report = { ...report, cursor: now };
+    return { ...prepared, timer, report, web: { ...web, round } };
+  }
+
+  return {
+    fields, presets, reasons, energies, qualityLabels, quality, validate, restore, prune, advance, visibility, command, active, isCycle,
+    protection: minutes => Math.min(10, minutes / 2),
+  };
+})();
+
+const ReplayPet = (() => {
+  const maxImageBytes = 2 * 1024 * 1024;
+  const maxVideoBytes = 4 * 1024 * 1024;
+  const dbName = "replay-focus-clock-pet";
+  const storeName = "avatar";
+  const recordKey = "custom";
+
+  function defaultAssets() {
+    if (typeof ReplayPetAssets !== "undefined" && ReplayPetAssets) {
+      return {
+        video: ReplayPetAssets.video || "",
+        image: ReplayPetAssets.image || "",
+        transparent: false,
+        custom: false,
+      };
+    }
+    return {
+      video: "./assets/pet/xiaonai-idle.mp4",
+      image: "./assets/pet/xiaonai-static.jpg",
+      transparent: false,
+      custom: false,
+    };
+  }
+
+  function statusOf(state, now) {
+    const clock = ReplayClock.display(state.timer, now);
+    const broken = Boolean(state.report.active);
+    if (broken) return { mood: "interrupted", bubble: "", breathing: false, label: "打断中", tone: "#8C7D74" };
+    if (clock.phase === "micro" || clock.phase === "long") {
+      return {
+        mood: "rest",
+        bubble: "闭眼放空，别切屏",
+        breathing: true,
+        label: clock.phase === "micro" ? "微休" : "长休",
+        tone: "#53604A",
+      };
+    }
+    if (clock.phase === "focus" && !clock.paused) {
+      const run = state.timer.run;
+      const inGuard = run && (run.focusEnds - now) <= ReplayWebRun.protection(run.settings.focus) * 60000;
+      return {
+        mood: "focus",
+        bubble: "",
+        breathing: true,
+        label: inGuard ? "保护区" : "专注",
+        tone: inGuard ? "#C47D3B" : "#AA352B",
+      };
+    }
+    if (clock.phase === "waiting") {
+      return { mood: "waiting", bubble: "可以开始长休啦", breathing: false, label: "可以长休", tone: "#53604A" };
+    }
+    const result = !state.web.round && state.web.settlements.find(item => item.id === state.web.result);
+    if (result && (result.quality === "Solid" || result.quality === "Encoded")) {
+      return {
+        mood: "celebrate",
+        bubble: result.quality === "Solid" ? "稳稳巩固了一轮，辛苦啦" : "这轮学完啦，记得好好休息",
+        breathing: false,
+        label: "本轮完成",
+        tone: "#AA352B",
+      };
+    }
+    return {
+      mood: clock.paused ? "paused" : "idle",
+      bubble: "",
+      breathing: false,
+      label: clock.paused ? "已暂停" : "准备专注",
+      tone: "#8C7D74",
+    };
+  }
+
+  function detectTransparency(doc, dataUrl) {
+    return new Promise(resolve => {
+      const img = new doc.defaultView.Image();
+      img.onload = () => {
+        try {
+          const canvas = doc.createElement("canvas");
+          const w = Math.min(64, img.naturalWidth || 64);
+          const h = Math.min(64, img.naturalHeight || 64);
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const data = ctx.getImageData(0, 0, w, h).data;
+          for (let i = 3; i < data.length; i += 4) {
+            if (data[i] < 245) { resolve(true); return; }
+          }
+          resolve(false);
+        } catch {
+          resolve(false);
+        }
+      };
+      img.onerror = () => resolve(false);
+      img.src = dataUrl;
+    });
+  }
+
+  function readDataUrl(win, file) {
+    return new Promise((resolve, reject) => {
+      const reader = new win.FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error("无法读取所选文件。"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function parseUpload(doc, file) {
+    if (!file) throw new Error("未选择文件。");
+    const mime = (file.type || "").toLowerCase();
+    const isImage = mime.startsWith("image/");
+    const isVideo = mime === "video/mp4" || mime === "video/webm";
+    if (!isImage && !isVideo) throw new Error("仅支持 PNG、WebP、JPG、GIF 图片或 MP4/WebM 短视频。");
+    const limit = isVideo ? maxVideoBytes : maxImageBytes;
+    if (file.size > limit) {
+      throw new Error(isVideo ? "短视频不能超过 4 MB。" : "图片不能超过 2 MB。");
+    }
+    const dataUrl = await readDataUrl(doc.defaultView, file);
+    const transparent = isVideo ? mime === "video/webm" : await detectTransparency(doc, dataUrl);
+    return {
+      kind: isVideo ? "video" : "image",
+      mime,
+      name: String(file.name || "custom").slice(0, 120),
+      dataUrl,
+      transparent,
+    };
+  }
+
+  function createWebStore(win) {
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        if (!win.indexedDB) { reject(new Error("no-idb")); return; }
+        const req = win.indexedDB.open(dbName, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(storeName)) req.result.createObjectStore(storeName);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    return {
+      async load() {
+        try {
+          const db = await openDb();
+          const value = await new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, "readonly");
+            const req = tx.objectStore(storeName).get(recordKey);
+            req.onsuccess = () => resolve(req.result ?? null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          return value;
+        } catch {
+          return null;
+        }
+      },
+      async save(record) {
+        const db = await openDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readwrite");
+          if (record) tx.objectStore(storeName).put(record, recordKey);
+          else tx.objectStore(storeName).delete(recordKey);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      },
+    };
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function createCanvasSignPip(doc, getState, getMedia, onClose) {
+    const win = doc.defaultView;
+    const width = 440;
+    const height = 520;
+    const canvas = doc.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    const output = doc.createElement("video");
+    output.muted = true;
+    output.playsInline = true;
+    output.autoplay = true;
+    output.className = "pip-video-sink";
+    doc.body.append(output);
+    let sourceVideo = null;
+    let sourceImg = null;
+    let sourceKey = "";
+    let timer = null;
+    let stream = null;
+    let closed = false;
+
+    function syncMedia() {
+      const media = getMedia();
+      const key = `${media.video || ""}|${media.image || ""}|${media.transparent}`;
+      if (key === sourceKey) return;
+      sourceKey = key;
+      if (sourceVideo) { sourceVideo.pause(); sourceVideo.removeAttribute("src"); sourceVideo = null; }
+      sourceImg = null;
+      if (media.image) {
+        const img = new win.Image();
+        img.src = media.image;
+        sourceImg = img;
+      }
+      if (media.video) {
+        const v = doc.createElement("video");
+        v.muted = true;
+        v.loop = true;
+        v.playsInline = true;
+        v.src = media.video;
+        v.play().catch(() => {});
+        sourceVideo = v;
+      }
+    }
+
+    function renderFrame() {
+      if (closed || !ctx) return;
+      syncMedia();
+      const now = Date.now();
+      const state = getState();
+      const clock = ReplayClock.display(state.timer, now);
+      const status = statusOf(state, now);
+      const total = Math.ceil(clock.ms / 1000);
+      const digits = `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+      const media = getMedia();
+
+      ctx.fillStyle = "#F7F3EE";
+      ctx.fillRect(0, 0, width, height);
+
+      // Draw Xiaonai at bottom center
+      const drawable = (sourceVideo && sourceVideo.readyState >= 2 && sourceVideo.videoWidth > 0)
+        ? sourceVideo
+        : (sourceImg && sourceImg.complete && sourceImg.naturalWidth > 0 ? sourceImg : null);
+      if (drawable) {
+        const dw = drawable.videoWidth || drawable.naturalWidth;
+        const dh = drawable.videoHeight || drawable.naturalHeight;
+        const box = 260;
+        const scale = Math.min(box / dw, box / dh);
+        const rw = dw * scale;
+        const rh = dh * scale;
+        const dx = (width - rw) / 2;
+        const dy = height - rh - 10;
+        ctx.save();
+        if (!media.transparent) ctx.globalCompositeOperation = "multiply";
+        ctx.drawImage(drawable, dx, dy, rw, rh);
+        ctx.restore();
+      }
+
+      // Draw wooden/paper signboard held above Xiaonai
+      const bx = 36;
+      const by = 24;
+      const bw = width - 72;
+      const bh = 216;
+      ctx.save();
+      drawRoundedRect(ctx, bx, by, bw, bh, 14);
+      ctx.fillStyle = "#FFFDF9";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#E8DDD4";
+      ctx.stroke();
+
+      // Status dot & label
+      ctx.beginPath();
+      ctx.arc(bx + 26, by + 32, 6, 0, Math.PI * 2);
+      ctx.fillStyle = status.tone;
+      ctx.fill();
+      ctx.fillStyle = "#30221F";
+      ctx.font = '600 20px system-ui, "Microsoft YaHei", sans-serif';
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(status.label, bx + 42, by + 32);
+
+      // Countdown digits
+      ctx.fillStyle = "#30221F";
+      ctx.font = '700 84px "JetBrains Mono", Consolas, monospace';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(digits, width / 2, by + 118);
+
+      // Thin progress bar
+      const px = bx + 26;
+      const py = by + bh - 26;
+      const pw = bw - 52;
+      drawRoundedRect(ctx, px, py, pw, 8, 4);
+      ctx.fillStyle = "#EFE7DF";
+      ctx.fill();
+      const fillW = Math.max(0, Math.min(pw, pw * clock.progress));
+      if (fillW > 0) {
+        drawRoundedRect(ctx, px, py, fillW, 8, 4);
+        ctx.fillStyle = status.tone;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function destroy() {
+      if (closed) return;
+      closed = true;
+      win.clearInterval(timer);
+      if (sourceVideo) { sourceVideo.pause(); sourceVideo.removeAttribute("src"); sourceVideo = null; }
+      if (stream) { for (const track of stream.getTracks()) track.stop(); stream = null; }
+      if (doc.pictureInPictureElement === output) doc.exitPictureInPicture?.().catch(() => {});
+      output.remove();
+      onClose();
+    }
+
+    async function start() {
+      renderFrame();
+      if (typeof canvas.captureStream !== "function" || typeof output.requestPictureInPicture !== "function") {
+        destroy();
+        throw new Error("video-pip-unsupported");
+      }
+      stream = canvas.captureStream(15);
+      output.srcObject = stream;
+      await output.play();
+      timer = win.setInterval(renderFrame, 100);
+      output.addEventListener("leavepictureinpicture", destroy, { once: true });
+      await output.requestPictureInPicture();
+      return { close: destroy, render: renderFrame };
+    }
+
+    return { start, close: destroy };
+  }
+
+  return { defaultAssets, statusOf, parseUpload, createWebStore, createCanvasSignPip, maxImageBytes, maxVideoBytes };
 })();
 
 const ReplayReportPdf = (() => {
@@ -850,259 +1645,6 @@ const ReplayReportPdf = (() => {
   return { generate };
 })();
 
-const ReplayWebRun = (() => {
-  const minute = 60000;
-  const reasons = Object.freeze(["外部打断", "精力耗尽", "任务过大", "走神"]);
-  const energies = Object.freeze(["心流", "正常", "疲惫"]);
-  const qualityLabels = { Solid: "完整巩固", Encoded: "已学习", Interrupted: "中途折断" };
-  const fields = { ...ReplayClock.fields, micro: { ...ReplayClock.fields.micro, min: 0.1, step: 0.1 } };
-  const presets = Object.freeze([
-    { id: "light", label: "轻度冲刺", focus: 45, long: 10, continuous: false },
-    { id: "deep", label: "深度推演", focus: 60, long: 15, continuous: true },
-    { id: "standard", label: "标准重放", focus: 90, long: 20, continuous: false },
-  ].map(preset => ({ ...preset, settings: { focus: preset.focus, long: preset.long, min: 7, max: 15, micro: 20 } })));
-  const duration = run => run.settings.focus * minute;
-  const microCutoff = run => run.focusEnds - Math.min(10 * minute, run.settings.focus * minute / 2) - run.settings.micro * 1000;
-  const active = run => run && (run.phase === "focus" || run.phase === "long");
-  const isCycle = run => run && run.phase !== "done";
-  const isTime = value => Number.isFinite(value) && value >= 0;
-
-  function validate(settings) {
-    const micro = settings?.micro;
-    const microOk = Number.isFinite(micro) && micro >= fields.micro.min && micro <= fields.micro.max
-      && Math.abs(micro * 10 - Math.round(micro * 10)) <= 1e-8;
-    const baseError = ReplayClock.validate({ ...settings, micro: microOk ? Math.max(1, Math.round(micro)) : 1 });
-    if (baseError) return baseError;
-    if (!microOk) return { name: "micro", message: "微休须在 0.1～120 秒之间，请按 0.1 秒填写。" };
-    return null;
-  }
-
-  function restoreTimer(saved) {
-    const config = saved?.settings;
-    const run = saved?.run;
-    const hasConfig = !validate(config);
-    const validRunSettings = !validate(run?.settings);
-    const integral = settings => ({ ...settings, micro: Math.max(1, Math.round(settings.micro)) });
-    const timer = ReplayClock.restore({
-      ...saved,
-      settings: hasConfig ? integral(config) : presets[0].settings,
-      run: validRunSettings ? { ...run, settings: integral(run.settings) } : run,
-      continuous: hasConfig && saved.continuous === true,
-    });
-    if (hasConfig) timer.settings = { ...config };
-    if (timer.run && validRunSettings) timer.run = { ...timer.run, settings: { ...run.settings } };
-    return timer;
-  }
-
-  function roundOf(id, continuous) {
-    return { id, continuous, points: [], confirmed: 0, interrupted: false, disturbances: 0, gap: null, pause: null, legacy: false };
-  }
-
-  function restore(saved, now, makeId, clips) {
-    const timer = restoreTimer(saved?.timer ?? saved);
-    const web = saved?.web;
-    const tasks = ReplayTasks.restore(saved?.tasks);
-    if (Array.isArray(saved?.tasks?.plans)) tasks.plans = saved.tasks.plans;
-    const installed = new Set(clips.map(clip => clip.id));
-    const settlementIds = new Set();
-    const settlements = Array.isArray(web?.settlements) ? web.settlements.filter(item => {
-      if (!item || typeof item.id !== "string" || settlementIds.has(item.id)
-          || !isTime(item.at) || !Object.hasOwn(qualityLabels, item.quality)) return false;
-      settlementIds.add(item.id);
-      return true;
-    }) : [];
-    const tracked = web?.round;
-    const round = isCycle(timer.run)
-      ? tracked && typeof tracked.id === "string" && Array.isArray(tracked.points)
-        ? { ...roundOf(tracked.id, tracked.continuous === true), ...tracked }
-        : { ...roundOf(makeId(), timer.continuous), legacy: true }
-      : null;
-    return {
-      timer, tasks,
-      cue: { selection: installed.has(saved?.cue?.selection) ? saved.cue.selection : "random", last: installed.has(saved?.cue?.last) ? saved.cue.last : null },
-      display: { dial: saved?.display?.dial === true, seconds: saved?.display?.seconds === true },
-      report: ReplayReports.restore(saved?.report, now),
-      web: {
-        round, settlements, result: settlementIds.has(web?.result) ? web.result : null,
-        hiddenSince: isTime(web?.hiddenSince) ? web.hiddenSince : null,
-        interruptionInfo: web?.interruptionInfo && typeof web.interruptionInfo === "object" ? web.interruptionInfo : {},
-        anchor: web?.anchor ?? null,
-        vault: typeof web?.vault === "string" ? web.vault : "",
-      },
-    };
-  }
-
-  function quality({ focusDone, longDone, longSkipped, confirmed, disturbances, interrupted, abandoned }) {
-    if (interrupted || abandoned) return "Interrupted";
-    if (!focusDone) return null;
-    return longDone && !longSkipped && confirmed > 0 && disturbances === 0 ? "Solid" : "Encoded";
-  }
-
-  function settle(state, at, facts) {
-    const round = state.web.round;
-    if (!round || state.web.settlements.some(item => item.id === round.id)) return state;
-    const rating = quality({ ...round, ...facts });
-    if (!rating) return state;
-    const record = {
-      id: round.id, at, quality: rating, energy: "", disturbances: round.disturbances,
-      reason: facts.reason ?? "", interrupted: round.interrupted, abandoned: facts.abandoned === true,
-      confirmed: round.confirmed, focusDone: facts.focusDone === true, longDone: facts.longDone === true,
-      longSkipped: facts.longSkipped === true,
-    };
-    return { ...state, web: { ...state.web, round: null, result: record.id, settlements: [...state.web.settlements, record] } };
-  }
-
-  function longOverlap(before, after, cursor, hiddenSince, now) {
-    if (hiddenSince === null || !before || before.pausedAt !== null) return 0;
-    if (before.phase !== "long" && !(before.phase === "focus" && (after?.phase === "long" || after?.phase === "done"))) return 0;
-    const run = before.phase === "long" ? before : after;
-    const start = before.phase === "long" ? run.longEnds - run.settings.long * minute : before.focusEnds;
-    return Math.max(0, Math.min(now, run.longEnds) - Math.max(start, hiddenSince, cursor));
-  }
-
-  function advance(state, now, random, live, force = false) {
-    const { timer, report, web } = state;
-    const run = timer.run;
-    let round = web.round;
-    if (!run || !round || report.active) return { state, cue: false };
-    const atFocusEnd = run.phase === "focus" && now >= run.focusEnds;
-    const freshDue = run.phase === "focus" && !atFocusEnd && run.pausedAt === null && live
-      && run.next <= now && run.next <= microCutoff(run) && now <= microCutoff(run)
-      && now - run.next <= 1500 && (run.microEnds === null || run.next >= run.microEnds);
-    const candidateMode = round.legacy ? round.continuous : !atFocusEnd || round.continuous;
-    const moved = ReplayClock.advance({ ...timer, continuous: candidateMode }, now, random, live);
-    const next = moved.state.run;
-    const overlap = longOverlap(run, next, report.cursor, web.hiddenSince, now);
-    const gap = round.gap?.since === web.hiddenSince ? round.gap : null;
-    const disturbed = overlap > 0 && !gap?.counted && (gap?.ms ?? 0) + overlap > 15000;
-    const focusCheckpoint = run.phase === "focus" && run.pausedAt === null && now - report.cursor >= 15000;
-    if (next === run && !disturbed && !focusCheckpoint && !force) return { state, cue: false };
-    if (overlap > 0) {
-      round = {
-        ...round, disturbances: round.disturbances + Number(disturbed),
-        gap: { since: web.hiddenSince, ms: (gap?.ms ?? 0) + overlap, counted: disturbed || gap?.counted === true },
-      };
-    }
-    const newPending = !round.legacy && ((next.pending && !run.pending) || (next.pending && freshDue && next.next !== run.next));
-    if (newPending) {
-      if (run.pending) round = resolvePoint(round, false);
-      round = { ...round, points: [...round.points, { at: Math.max(0, duration(next) - (next.focusEnds - now)), status: "pending" }] };
-    } else if (round.legacy && next.pending && !run.pending) {
-      round = { ...round, points: [...round.points, { at: Math.max(0, duration(next) - (next.focusEnds - now)), status: "pending" }] };
-    } else if (round.legacy && next.microEnds !== null && next.microEnds !== run.microEnds) {
-      round = { ...round, points: [...round.points, { at: Math.max(0, duration(next) - (next.focusEnds - now)), status: "triggered" }] };
-    } else if (run.pending && !next.pending) {
-      round = resolvePoint(round);
-    }
-    const advanced = next === run ? timer : { ...timer, run: next };
-    let updated = {
-      ...state, timer: advanced, report: ReplayReports.account(report, timer, advanced, now),
-      web: round === web.round ? web : { ...web, round },
-    };
-    if (next.phase === "done") updated = settle(updated, next.longEnds, { focusDone: true, longDone: true });
-    return { state: updated, cue: moved.cue || newPending && !round.continuous && !timer.muted };
-  }
-
-  function visibility(state, now, hidden, random) {
-    if (!state.web.round && state.web.hiddenSince === null) return state;
-    const updated = advance(state, now, random, false, true).state;
-    const since = hidden && updated.web.round ? (updated.web.hiddenSince ?? now) : null;
-    const round = !hidden && updated.web.round?.gap ? { ...updated.web.round, gap: null } : updated.web.round;
-    return since === updated.web.hiddenSince && round === updated.web.round ? updated : {
-      ...updated, web: { ...updated.web, hiddenSince: since, round },
-    };
-  }
-
-  function targetGaps(run, now) {
-    return Object.fromEntries(["focusEnds", "longEnds", "microEnds", "next"]
-      .map(key => [key, run[key] === null ? null : run[key] - now]));
-  }
-
-  function resolvePoint(round, confirmed = false) {
-    const points = round.points.map(point => point.status === "pending"
-      ? { ...point, status: confirmed ? "confirmed" : "triggered" } : point);
-    return { ...round, points, confirmed: round.confirmed + Number(confirmed) };
-  }
-
-  function pause(timer, round, now) {
-    return [{ ...timer, run: { ...timer.run, pausedAt: now } }, { ...round, pause: targetGaps(timer.run, now) }];
-  }
-
-  function resume(timer, round, now) {
-    const gaps = round.pause ?? targetGaps(timer.run, timer.run.pausedAt);
-    const targets = Object.fromEntries(Object.entries(gaps).map(([key, value]) => [key, value === null ? null : now + value]));
-    return [{ ...timer, run: { ...timer.run, ...targets, pausedAt: null } }, { ...round, pause: null }];
-  }
-
-  function command(state, name, arg, now, random, makeId) {
-    let prepared = advance(state, now, random, false, true).state;
-    let { timer, report, web } = prepared;
-    let round = web.round;
-    const original = timer;
-    const run = timer.run;
-    if (name === "settings") {
-      if (!validate(arg.settings)) timer = { ...timer, settings: arg.settings, continuous: arg.continuous === true };
-    } else if (name === "mute") {
-      timer = { ...timer, muted: !timer.muted };
-    } else if (name === "reason") {
-      const current = report.active?.id === arg.id || report.interruptions.some(item => item.id === arg.id);
-      if (current && reasons.includes(arg.reason)) web = {
-        ...web, interruptionInfo: { ...web.interruptionInfo, [arg.id]: { reason: arg.reason, round: web.interruptionInfo[arg.id]?.round ?? null } },
-      };
-    } else if (name === "note") {
-      report = ReplayReports.edit(report, arg.id, arg.note);
-    } else if (name === "interrupt") {
-      if (report.active) {
-        if (report.active.resume && round && run?.pausedAt != null) [timer, round] = resume(timer, round, now);
-        report = ReplayReports.interrupt(report, report.active.id, now, false);
-      } else {
-        const id = makeId();
-        const running = Boolean(active(run) && run.pausedAt === null);
-        if (running) [timer, round] = pause(timer, round, now);
-        if (round) round = { ...round, interrupted: true };
-        web = { ...web, interruptionInfo: { ...web.interruptionInfo, [id]: { reason: "", round: round?.id ?? null } } };
-        report = ReplayReports.interrupt(report, id, now, running);
-      }
-    } else if (!report.active) {
-      if (name === "toggle") {
-        if (!isCycle(run)) {
-          timer = ReplayClock.act(timer, "toggle", now, random);
-          round = roundOf(makeId(), timer.continuous);
-          web = { ...web, result: null };
-        } else if (run.phase === "waiting") timer = ReplayClock.act(timer, "toggle", now, random);
-        else if (run.pausedAt !== null) [timer, round] = resume(timer, round, now);
-        else [timer, round] = pause(timer, round, now);
-      } else if (name === "accept" || name === "skip-pending" || name === "skip-active") {
-        if (run?.pausedAt === null || name === "skip-active" && run?.microEnds != null) {
-          timer = ReplayClock.act(timer, name, now, random);
-          if (run.pending && !timer.run.pending) round = resolvePoint(round, name === "accept");
-          if (name === "skip-active" && round.pause) round = { ...round, pause: { ...round.pause, microEnds: null } };
-        }
-      } else if (name === "skip-long" || name === "abandon") {
-        const focusDone = run?.phase === "long" || run?.phase === "waiting";
-        const skipped = focusDone && (name === "skip-long" || name === "abandon");
-        if (name === "skip-long" && !skipped) return prepared;
-        if (name === "abandon" && !reasons.includes(arg)) return prepared;
-        if (round) {
-          prepared = settle({ ...prepared, web: { ...web, round } }, now, {
-            focusDone, longDone: false, longSkipped: skipped, abandoned: !focusDone, reason: arg ?? "",
-          });
-          web = prepared.web;
-        }
-        round = null;
-        timer = { ...timer, run: skipped ? { ...run, phase: "done", longEnds: now, pausedAt: null } : null };
-      }
-    }
-    if (timer !== original && now >= report.cursor) report = { ...report, cursor: now };
-    return { ...prepared, timer, report, web: { ...web, round } };
-  }
-
-  return {
-    fields, presets, reasons, energies, qualityLabels, quality, validate, restore, advance, visibility, command, active, isCycle,
-    protection: minutes => Math.min(10, minutes / 2),
-  };
-})();
-
 const ReplayWebReport = (() => {
   const time = ReplayReports.time;
   const dateOf = ReplayReports.localDay;
@@ -1176,6 +1718,7 @@ const ReplayWebReport = (() => {
     ].join("\n");
   }
 
+  const uriLimit = 4000;
   function dailyUri(vault, content) {
     const values = { vault, append: "true", heading: "Focus", spacing: "newline", content };
     return "obsidian://daily?" + Object.entries(values).map(([name, value]) => name + "=" + encodeURIComponent(value)).join("&");
@@ -1183,10 +1726,10 @@ const ReplayWebReport = (() => {
 
   function available(day) { return day.recorded || day.rows.length > 0 || day.rounds.length > 0; }
 
-  return { summary, metrics, remark, roundText, interruptionText, sections, rows, markdown, dailyUri, available };
+  return { summary, metrics, remark, roundText, interruptionText, sections, rows, markdown, dailyUri, uriLimit, available };
 })();
 
-function mountReplayWebReport(root, panel, session, editNote) {
+function mountReplayWebReport(root, panel, session, editNote, { saveInVault, obsidian = false, notify = () => {} } = {}) {
   const doc = root.ownerDocument;
   const win = doc.defaultView;
   const find = selector => panel.querySelector(selector);
@@ -1198,7 +1741,9 @@ function mountReplayWebReport(root, panel, session, editNote) {
   const message = find(".report-message");
   const download = find(".pdf-download");
   const vault = root.querySelector(".vault-dialog");
-  const vaultInput = vault.querySelector("[name=vault]");
+  const vaultInput = vault?.querySelector("[name=vault]");
+  const openVaultButton = find(".open-vault");
+  if (obsidian && openVaultButton) openVaultButton.hidden = true;
   let chosen = "";
   let last;
   let url;
@@ -1284,6 +1829,23 @@ function mountReplayWebReport(root, panel, session, editNote) {
     return null;
   }
 
+  async function copyText(report) {
+    try {
+      if (!win.navigator.clipboard) throw new Error("clipboard");
+      await win.navigator.clipboard.writeText(report);
+      return true;
+    } catch {
+      const text = element("textarea");
+      text.value = report;
+      text.className = "clipboard-buffer";
+      panel.append(text);
+      text.select();
+      const copied = doc.execCommand("copy");
+      text.remove();
+      return Boolean(copied);
+    }
+  }
+
   date.addEventListener("change", () => currentDate(date.value));
   find(".report-today").addEventListener("click", () => currentDate(""));
   find(".export-pdf").addEventListener("click", async event => {
@@ -1294,53 +1856,58 @@ function mountReplayWebReport(root, panel, session, editNote) {
     button.disabled = true;
     say("正在生成 PDF…");
     try {
+      const filename = `重放专注钟日报-${day.date}.pdf`;
       const blob = await ReplayReportPdf.generate(doc, "重放专注钟日报 " + day.date, ReplayWebReport.rows(day, now));
-      if (url) win.URL.revokeObjectURL(url);
-      url = win.URL.createObjectURL(blob);
-      download.href = url;
-      download.download = `重放专注钟日报-${day.date}.pdf`;
-      download.hidden = false;
-      download.click();
-      say("PDF 已生成。");
+      if (saveInVault) {
+        const savedPath = await saveInVault(filename, blob);
+        say("已保存到笔记库 · " + savedPath);
+      } else {
+        if (url) win.URL.revokeObjectURL(url);
+        url = win.URL.createObjectURL(blob);
+        download.href = url;
+        download.download = filename;
+        download.hidden = false;
+        download.click();
+        say("PDF 已生成。");
+      }
     } catch { say("暂时无法生成 PDF。"); }
     finally { button.disabled = false; }
   });
   find(".copy-markdown").addEventListener("click", async () => {
     const info = ready();
     if (!info) return;
-    const report = ReplayWebReport.markdown(...info);
-    try {
-      if (!win.navigator.clipboard) throw new Error("clipboard");
-      await win.navigator.clipboard.writeText(report);
-      say("已复制 Markdown。");
-    } catch {
-      const text = element("textarea");
-      text.value = report;
-      text.className = "clipboard-buffer";
-      panel.append(text);
-      text.select();
-      const copied = doc.execCommand("copy");
-      text.remove();
-      say(copied ? "已复制 Markdown。" : "浏览器拒绝剪贴板权限。");
-    }
+    const copied = await copyText(ReplayWebReport.markdown(...info));
+    say(copied ? "已复制 Markdown。" : "浏览器拒绝剪贴板权限。");
   });
-  find(".open-vault").addEventListener("click", () => {
+  openVaultButton?.addEventListener("click", () => {
     const info = ready();
-    if (!info) return;
+    if (!info || !vault) return;
     vaultInput.value = session.get().web.vault;
     vault.querySelector(".vault-help").textContent = `将 ${info[0].date} 的日报追加到 Obsidian 今日日记的 Focus 小节。`;
     vault.showModal();
   });
-  vault.querySelector(".close-vault").addEventListener("click", () => vault.close());
-  vault.querySelector("form").addEventListener("submit", event => {
+  vault?.querySelector(".close-vault").addEventListener("click", () => vault.close());
+  vault?.querySelector("form").addEventListener("submit", async event => {
     event.preventDefault();
     const name = vaultInput.value.trim();
     if (!name) { vaultInput.focus(); return; }
     const info = ready();
     if (!info) return;
     session.setVault(name);
+    const md = ReplayWebReport.markdown(...info);
+    const uri = ReplayWebReport.dailyUri(name, md);
+    if (uri.length > ReplayWebReport.uriLimit) {
+      const copied = await copyText(md);
+      vault.close();
+      const notice = copied
+        ? "日报内容过长（URI 超过 4000 字符），已自动复制 Markdown，请直接粘贴到 Obsidian 今日日记。"
+        : "日报内容过长（URI 超过 4000 字符），请使用「复制 Markdown」手动粘贴到 Obsidian。";
+      say(notice);
+      notify(notice);
+      return;
+    }
     const link = element("a");
-    link.href = ReplayWebReport.dailyUri(name, ReplayWebReport.markdown(...info));
+    link.href = uri;
     vault.append(link);
     link.click();
     link.remove();
@@ -1351,26 +1918,323 @@ function mountReplayWebReport(root, panel, session, editNote) {
   return render;
 }
 
-function mountReplayWeb(root, session) {
+function createReplayWebSession(win, { saved, save, loadFailed = false, petStore = null, pruneDays = 180 } = {}) {
+  const makeId = () => win.crypto?.randomUUID?.() ?? Date.now() + "-" + Math.random().toString(36).slice(2);
+  const clips = ReplayAudio.allClips();
+  const audio = ReplayAudio.create(win);
+  const listeners = new Set();
+  const toastListeners = new Set();
+  let failed = loadFailed;
+  let state = ReplayWebRun.prune(ReplayWebRun.restore(saved, Date.now(), makeId, clips), Date.now(), pruneDays);
+  let sound = "";
+  let request = 0;
+  let customPet = null;
+  let fastTimer = null;
+  let slowTimer = null;
+  let tickMode = "idle";
+  let disposed = false;
+  let floatVisibleCheck = () => false;
+  let dialExactCheck = () => false;
+
+  function emitToast(message) {
+    if (!message) return;
+    for (const listener of toastListeners) listener(message);
+  }
+
+  function publish(now = Date.now()) {
+    syncTimers();
+    for (const listener of listeners) listener(state, now, failed, sound);
+  }
+
+  function set(next, persist = true) {
+    if (next === state) return;
+    state = next;
+    if (!persist) return;
+    try {
+      const pruned = ReplayWebRun.prune(state, Date.now(), pruneDays);
+      state = pruned;
+      const res = save(pruned);
+      if (res?.then) Promise.resolve(res).then(() => { failed = false; }, () => { failed = true; publish(); });
+      else failed = false;
+    } catch {
+      failed = true;
+    }
+  }
+
+  const allowed = () => !disposed && !state.timer.muted && !state.report.active && !(state.web.round?.continuous ?? state.timer.continuous);
+  function unlock() {
+    if (allowed()) audio.unlock();
+  }
+
+  function muteReason() {
+    if (state.report.active) return "打断期间已静音";
+    if (state.timer.muted) return "当前已静音，请先取消静音再试听";
+    if (state.web.round?.continuous ?? state.timer.continuous) return "连续模式下不播放提示音";
+    return "";
+  }
+
+  async function play(preview) {
+    if (!allowed()) {
+      if (preview) {
+        const reason = muteReason();
+        sound = reason;
+        emitToast(reason);
+        publish();
+      }
+      return;
+    }
+    const clip = ReplayAudio.choose(state.cue, Math.random);
+    const pending = ++request;
+    if (await audio.play(clip, preview, allowed)) {
+      if (pending !== request || !allowed()) return;
+      set({ ...state, cue: { ...state.cue, last: clip.id } });
+      sound = `${preview ? "试听" : "刚播放"} · ${clip.label}`;
+    } else if (preview && pending === request) {
+      sound = "暂时无法播放提示音。";
+      emitToast(sound);
+    }
+    publish();
+  }
+
+  function tick(live) {
+    if (disposed) return;
+    const now = Date.now();
+    const outcome = ReplayWebRun.advance(state, now, Math.random, live);
+    set(outcome.state);
+    if (outcome.cue) play(false);
+    publish(now);
+  }
+
+  function syncTimers() {
+    if (disposed) return;
+    const run = state.timer.run;
+    const fast = Boolean((ReplayWebRun.active(run) && run.pausedAt === null && !state.report.active) || dialExactCheck());
+    const slow = Boolean(!fast && state.report.active);
+    const desired = fast ? "fast" : slow ? "slow" : "idle";
+    if (desired === tickMode) return;
+    win.clearInterval(fastTimer);
+    win.clearInterval(slowTimer);
+    fastTimer = null;
+    slowTimer = null;
+    tickMode = desired;
+    if (desired === "fast") {
+      fastTimer = win.setInterval(() => tick(!win.document.hidden || floatVisibleCheck()), 200);
+    } else if (desired === "slow") {
+      slowTimer = win.setInterval(() => publish(Date.now()), 1000);
+    }
+  }
+
+  function visibility(hidden) {
+    if (disposed) return;
+    const now = Date.now();
+    set(ReplayWebRun.visibility(state, now, hidden, Math.random));
+    publish(now);
+  }
+
+  function getPetMedia() {
+    const base = ReplayPet.defaultAssets();
+    if (!customPet) return { ...base, name: "小🥛" };
+    return {
+      video: customPet.kind === "video" ? customPet.dataUrl : "",
+      image: customPet.kind === "image" ? customPet.dataUrl : base.image,
+      transparent: customPet.transparent === true,
+      custom: true,
+      name: customPet.name || "自定义形象",
+    };
+  }
+
+  if (petStore?.load) {
+    Promise.resolve(petStore.load()).then(loaded => {
+      if (disposed || !loaded?.dataUrl) return;
+      customPet = loaded;
+      publish();
+    }).catch(() => {});
+  }
+
+  const session = {
+    clips, unlock, get: () => state,
+    tickMode: () => tickMode,
+    setRuntimeChecks({ floatVisible, dialExact }) {
+      if (floatVisible) floatVisibleCheck = floatVisible;
+      if (dialExact) dialExactCheck = dialExact;
+      syncTimers();
+    },
+    notify: emitToast,
+    onToast(listener) {
+      toastListeners.add(listener);
+      return () => toastListeners.delete(listener);
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      listener(state, Date.now(), failed, sound);
+      syncTimers();
+      return () => listeners.delete(listener);
+    },
+    command(action, value) {
+      const now = Date.now();
+      set(ReplayWebRun.command(state, action, value, now, Math.random, makeId));
+      if (!allowed()) { request++; audio.stop(); }
+      else if (action === "toggle" || action === "interrupt" || action === "mute") unlock();
+      publish(now);
+    },
+    tasks(action, values) {
+      const now = Date.now();
+      const next = ReplayTasks.change(state.tasks, action, values, now, makeId);
+      if (next !== state.tasks) {
+        const report = ReplayReports.taskEvent(state.report, state.tasks, next, action, values.id, now);
+        set({ ...state, tasks: next, report });
+      }
+      publish(now);
+    },
+    pin(id) {
+      const date = ReplayReports.localDay(Date.now());
+      const current = state.web.anchor;
+      const anchor = current?.date === date && current.id === id ? null : { id, date };
+      set({ ...state, web: { ...state.web, anchor } });
+      publish();
+    },
+    display(field, value) {
+      if (field === "floatStyle") {
+        const style = value === "sign" ? "sign" : "classic";
+        if (state.display.floatStyle === style) return;
+        set({ ...state, display: { ...state.display, floatStyle: style } });
+        publish();
+        return;
+      }
+      if (field !== "dial" && field !== "seconds") return;
+      set({ ...state, display: { ...state.display, [field]: typeof value === "boolean" ? value : !state.display[field] } });
+      publish();
+    },
+    layout(action, payload) {
+      let next = state.layout;
+      if (action === "preset") next = ReplayLayout.applyPreset(payload);
+      else if (action === "add") next = ReplayLayout.addModule(next, payload.id, payload.size);
+      else if (action === "remove") next = ReplayLayout.removeModule(next, payload);
+      else if (action === "resize") next = ReplayLayout.resizeModule(next, payload.id, payload.size);
+      else if (action === "move") next = ReplayLayout.moveModule(next, payload.from, payload.to);
+      else if (action === "step") next = ReplayLayout.stepModule(next, payload.id, payload.delta);
+      if (next !== state.layout) {
+        set({ ...state, layout: next });
+        publish();
+      }
+    },
+    energy(id, energy) {
+      if (!ReplayWebRun.energies.includes(energy)) return;
+      const settlements = state.web.settlements.map(item => item.id === id ? { ...item, energy } : item);
+      set({ ...state, web: { ...state.web, settlements } });
+      publish();
+    },
+    dismissResult() {
+      set({ ...state, web: { ...state.web, result: null } });
+      publish();
+    },
+    setVault(vault) {
+      set({ ...state, web: { ...state.web, vault: vault.trim() } });
+      publish();
+    },
+    setCue(selection) {
+      if (selection !== "random" && !clips.some(clip => clip.id === selection)) return;
+      audio.stop();
+      request++;
+      sound = "";
+      set({ ...state, cue: { ...state.cue, selection } });
+      publish();
+    },
+    getPetMedia,
+    async setCustomPet(record) {
+      if (petStore?.save) await petStore.save(record);
+      customPet = record;
+      emitToast("已替换为自定义桌宠形象。");
+      publish();
+    },
+    async resetCustomPet() {
+      if (petStore?.save) await petStore.save(null);
+      customPet = null;
+      emitToast("已恢复默认小🥛形象。");
+      publish();
+    },
+    reloadExternal(parsed) {
+      if (disposed) return;
+      state = ReplayWebRun.prune(ReplayWebRun.restore(parsed, Date.now(), makeId, clips), Date.now(), pruneDays);
+      publish();
+    },
+    preview: () => play(true),
+    visibility,
+    tick,
+    dispose() {
+      disposed = true;
+      win.clearInterval(fastTimer);
+      win.clearInterval(slowTimer);
+      listeners.clear();
+      toastListeners.clear();
+      audio.close();
+    },
+  };
+
+  return session;
+}
+
+function mountReplayWeb(root, session, { obsidian = false, saveInVault = null, styles = "" } = {}) {
   const doc = root.ownerDocument;
   const win = doc.defaultView;
   const templates = doc.createElement("template");
   templates.innerHTML = ReplayWebTemplates;
   const stages = new Set();
-  let pip;
-  let inline;
+  const signFloats = new Set();
+  const cleanups = [];
+  let pip = null;
+  let videoPip = null;
+  let inline = null;
   let opening = false;
   let floatActive = false;
-  let tab = "today";
-  const clone = (id, element) => element.append(element.ownerDocument.importNode(templates.content.querySelector("#" + id).content, true));
-  const text = (node, value) => { if (node.textContent !== value) node.textContent = value; };
+  let editingLayout = false;
+  let dragSource = "";
+  let toastTimer = null;
+  let lastLayoutKey = "";
+  let lastPetKey = "";
+  let dialExactUntil = 0;
 
-  function button(owner, label, callback) {
+  const clone = (id, element) => element.append(element.ownerDocument.importNode(templates.content.querySelector("#" + id).content, true));
+  const text = (node, value) => { if (node && node.textContent !== value) node.textContent = value; };
+  const prefersReducedMotion = () => Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+
+  function button(owner, label, callback, className = "") {
     const item = owner.createElement("button");
     item.type = "button";
     item.textContent = label;
+    if (className) item.className = className;
     item.addEventListener("click", callback);
     return item;
+  }
+
+  function syncPetElement(container, media) {
+    if (!container) return;
+    const video = container.querySelector(".pet-video");
+    const img = container.querySelector(".pet-image");
+    container.dataset.blend = media.transparent ? "normal" : "multiply";
+    const reduced = prefersReducedMotion();
+    const useVideo = Boolean(media.video) && !reduced;
+    const fallbackToImage = () => {
+      video.hidden = true;
+      video.pause();
+      img.hidden = false;
+      if (media.image && img.getAttribute("src") !== media.image) img.src = media.image;
+    };
+    img.alt = media.name || "小🥛";
+    if (media.image && img.getAttribute("src") !== media.image) img.src = media.image;
+    if (useVideo) {
+      if (video.dataset.src !== media.video) {
+        video.dataset.src = media.video;
+        video.src = media.video;
+        video.onerror = fallbackToImage;
+      }
+      video.hidden = false;
+      img.hidden = true;
+      const playPromise = video.play?.();
+      if (playPromise?.catch) playPromise.catch(() => {});
+    } else {
+      fallbackToImage();
+    }
   }
 
   function bindHold(element, complete) {
@@ -1379,14 +2243,15 @@ function mountReplayWeb(root, session) {
     let input;
     let suppressClick = false;
     function clearSuppress() { suppressClick = false; }
-    owner.addEventListener("pointerdown", clearSuppress, true);
-    owner.addEventListener("keydown", clearSuppress, true);
-    owner.addEventListener("click", event => {
+    const onClickCapture = event => {
       if (!suppressClick) return;
       suppressClick = false;
       event.preventDefault();
       event.stopPropagation();
-    }, true);
+    };
+    owner.addEventListener("pointerdown", clearSuppress, true);
+    owner.addEventListener("keydown", clearSuppress, true);
+    owner.addEventListener("click", onClickCapture, true);
     function cancel() {
       win.clearTimeout(timer);
       timer = null;
@@ -1394,7 +2259,7 @@ function mountReplayWeb(root, session) {
       element.classList.remove("holding");
     }
     function hold(source) {
-      if (input !== null && input !== undefined || element.disabled) return;
+      if ((input !== null && input !== undefined) || element.disabled) return;
       input = source;
       element.classList.add("holding");
       timer = win.setTimeout(() => {
@@ -1411,26 +2276,29 @@ function mountReplayWeb(root, session) {
       element.setPointerCapture?.(event.pointerId);
       hold(event.pointerId);
     });
-    for (const event of ["pointerup", "pointercancel", "lostpointercapture", "blur"]) element.addEventListener(event, cancel);
+    for (const ev of ["pointerup", "pointercancel", "lostpointercapture", "blur"]) element.addEventListener(ev, cancel);
     element.addEventListener("keydown", event => {
       if (event.key !== " " && event.key !== "Enter") return;
       event.preventDefault();
       event.stopPropagation();
       if (!event.repeat) hold(event.key);
     });
-    element.addEventListener("keyup", event => {
-      if (event.key === input) cancel();
-    });
+    element.addEventListener("keyup", event => { if (event.key === input) cancel(); });
     element.addEventListener("contextmenu", event => event.preventDefault());
-    element.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-    });
-    return cancel;
+    element.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); });
+    return {
+      cancel,
+      dispose() {
+        cancel();
+        owner.removeEventListener("pointerdown", clearSuppress, true);
+        owner.removeEventListener("keydown", clearSuppress, true);
+        owner.removeEventListener("click", onClickCapture, true);
+      },
+    };
   }
 
   function shortcuts(owner) {
-    owner.addEventListener("keydown", event => {
+    const handler = event => {
       if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.isComposing) return;
       const target = event.target;
       if (target?.closest?.(".accept-micro") && event.key === "Enter" && event.repeat) {
@@ -1448,12 +2316,58 @@ function mountReplayWeb(root, session) {
         event.preventDefault();
         session.command("accept");
       }
-    });
+    };
+    owner.addEventListener("keydown", handler);
+    return () => owner.removeEventListener("keydown", handler);
+  }
+
+  function mountSignFloat(container, close) {
+    clone("web-sign-float-template", container);
+    const find = selector => container.querySelector(selector);
+    const dot = find(".sign-dot");
+    const phaseLabel = find(".sign-phase");
+    const digitsEl = find(".sign-digits");
+    const fillEl = find(".sign-progress-fill");
+    const toggleBtn = find(".sign-toggle");
+    const acceptBtn = find(".sign-accept");
+    const closeBtn = find(".sign-close");
+    const petStage = find(".sign-pet-stage");
+    let mediaKey = "";
+
+    toggleBtn.addEventListener("click", () => session.command("toggle"));
+    acceptBtn.addEventListener("click", () => session.command("accept"));
+    closeBtn.addEventListener("click", close);
+
+    function renderSign(state, now) {
+      const clock = ReplayClock.display(state.timer, now);
+      const status = ReplayPet.statusOf(state, now);
+      const total = Math.ceil(clock.ms / 1000);
+      const digits = `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+      dot.style.background = status.tone;
+      text(phaseLabel, status.label);
+      text(digitsEl, digits);
+      fillEl.style.width = `${Math.round(Math.max(0, Math.min(1, clock.progress)) * 100)}%`;
+      fillEl.style.background = status.tone;
+      const starting = clock.phase === "idle" || clock.phase === "done";
+      text(toggleBtn, starting ? "开始" : clock.phase === "waiting" ? "长休" : clock.paused ? "继续" : "暂停");
+      toggleBtn.hidden = Boolean(state.report.active);
+      acceptBtn.hidden = !(state.timer.run?.pending && !state.report.active && !clock.paused);
+      const media = session.getPetMedia();
+      const key = `${media.video}|${media.image}|${media.transparent}|${prefersReducedMotion()}`;
+      if (key !== mediaKey) {
+        mediaKey = key;
+        syncPetElement(petStage, media);
+      }
+    }
+
+    const controller = { render: renderSign };
+    signFloats.add(controller);
+    return controller;
   }
 
   function mountStage(container, compact = false, close = () => {}) {
     clone("web-stage-template", container);
-    clone("web-dialogs-template", container);
+    if (!compact || !container.querySelector(".settings-dialog")) clone("web-dialogs-template", container);
     const owner = container.ownerDocument;
     const find = selector => container.querySelector(selector);
     const stage = find(".clock-stage");
@@ -1491,6 +2405,9 @@ function mountReplayWeb(root, session) {
     const schemeButtons = new Map();
     const previewCue = find(".preview-cue");
     const cueStatus = find(".cue-status");
+    const petUpload = find(".pet-upload-input");
+    const petReset = find(".pet-reset-btn");
+    const petUploadStatus = find(".pet-upload-status");
     const note = find(".note-dialog");
     const noteForm = note.querySelector("form");
     const noteInput = noteForm.elements.namedItem("note");
@@ -1544,16 +2461,43 @@ function mountReplayWeb(root, session) {
     }
     byName("continuous").addEventListener("change", renderPreset);
     for (const field of ["dial", "seconds"]) byName(field).addEventListener("change", () => session.display(field));
+    for (const radio of form.querySelectorAll('input[name="floatStyle"]')) {
+      radio.addEventListener("change", () => { if (radio.checked) session.display("floatStyle", radio.value); });
+    }
     byName("cue").addEventListener("change", () => session.setCue(byName("cue").value));
     previewCue.addEventListener("click", session.preview);
+    petUpload.addEventListener("change", async () => {
+      const file = petUpload.files?.[0];
+      petUpload.value = "";
+      if (!file) return;
+      try {
+        const record = await ReplayPet.parseUpload(owner, file);
+        await session.setCustomPet(record);
+        text(petUploadStatus, `当前：${record.name}`);
+      } catch (err) {
+        const msg = err?.message || "上传形象失败。";
+        text(petUploadStatus, msg);
+        session.notify(msg);
+      }
+    });
+    petReset.addEventListener("click", async () => {
+      await session.resetCustomPet();
+      text(petUploadStatus, "当前：默认小🥛");
+    });
+
     function openSettings(event) {
       const current = session.get();
-      trigger = event.currentTarget;
+      trigger = event?.currentTarget ?? null;
       for (const [name, value] of Object.entries(current.timer.settings)) byName(name).value = value;
       byName("continuous").checked = current.timer.continuous;
       byName("cue").value = current.cue.selection;
       byName("dial").checked = current.display.dial;
       byName("seconds").checked = current.display.seconds;
+      for (const radio of form.querySelectorAll('input[name="floatStyle"]')) {
+        radio.checked = radio.value === current.display.floatStyle;
+      }
+      const media = session.getPetMedia();
+      text(petUploadStatus, media.custom ? `当前：${media.name}` : "当前：默认小🥛");
       custom.open = false;
       settingsError.hidden = true;
       renderPreset();
@@ -1613,7 +2557,7 @@ function mountReplayWeb(root, session) {
     note.addEventListener("close", () => { if (describing?.openedBy?.isConnected) describing.openedBy.focus(); });
     find(".close-note").addEventListener("click", () => note.close());
     find(".close-abandon").addEventListener("click", () => abandonment.close());
-    const cancelHold = bindHold(reset, () => {
+    const holdBinding = bindHold(reset, () => {
       if (!find("dialog[open]")) abandonment.showModal();
     });
     toggle.addEventListener("click", () => session.command("toggle"));
@@ -1628,7 +2572,9 @@ function mountReplayWeb(root, session) {
     dial.addEventListener("click", () => {
       const now = Date.now();
       exactUntil = exactUntil > now ? 0 : now + 5000;
+      dialExactUntil = Math.max(dialExactUntil, exactUntil);
       renderClock(session.get(), now);
+      session.setRuntimeChecks({ dialExact: () => dialExactUntil > Date.now() });
     });
     full.hidden = compact;
     small.hidden = !compact;
@@ -1710,7 +2656,7 @@ function mountReplayWeb(root, session) {
       text(interrupt, broken ? "回来继续" : "打断");
       interrupt.hidden = starting && !broken;
       reset.hidden = starting || broken || clock.phase === "long" || clock.phase === "waiting";
-      if (reset.hidden) cancelHold();
+      if (reset.hidden) holdBinding.cancel();
       breakDetails.hidden = !broken;
       breakStatus.hidden = !broken;
       if (broken) {
@@ -1727,11 +2673,10 @@ function mountReplayWeb(root, session) {
       muted.setAttribute("aria-pressed", String(timer.muted));
       muted.setAttribute("aria-label", timer.muted ? "取消静音" : "静音");
       muted.title = timer.muted ? "取消静音" : "静音";
-      previewCue.disabled = timer.muted || broken || continuous;
-      text(cueStatus, continuous ? "连续模式已静音" : timer.muted ? "已静音" : sound);
+      text(cueStatus, broken ? "打断期间已静音" : continuous ? "连续模式已静音" : timer.muted ? "已静音" : sound);
       find(".clock-storage").hidden = !failed;
       full.setAttribute("aria-pressed", String(floatActive));
-      text(full, opening ? "正在打开…" : floatActive ? "收起悬浮" : "悬浮");
+      text(full, opening ? "正在打开…" : floatActive ? "收起悬浮" : display.floatStyle === "sign" ? "举牌悬浮" : "悬浮");
       full.disabled = opening;
       const result = web.settlements.find(item => item.id === web.result);
       settlement.hidden = !result || Boolean(round);
@@ -1742,124 +2687,364 @@ function mountReplayWeb(root, session) {
         for (const [option, item] of energyButtons) item.setAttribute("aria-pressed", String(option === result.energy));
       }
       lastResult = result;
-      if (!compact) doc.title = starting ? "重放专注钟" : `${digits} · ${name} · 重放专注钟`;
+      if (!compact && !obsidian) doc.title = starting ? "重放专注钟" : `${digits} · ${name} · 重放专注钟`;
     }
 
-    const controller = { render: renderClock, editNote, cancelHold };
+    const controller = { render: renderClock, editNote, openSettings, cancelHold: holdBinding.cancel, dispose: holdBinding.dispose };
     stages.add(controller);
     return controller;
   }
 
   function hideInline() {
     if (!inline) return;
-    inline.controller.cancelHold();
-    stages.delete(inline.controller);
+    inline.dispose();
     inline.element.remove();
     inline = null;
-    floatActive = Boolean(pip);
+    floatActive = Boolean(pip || videoPip);
     render(session.get(), Date.now());
     root.querySelector(".float-open")?.focus();
   }
 
-  function showInline() {
+  function showInline(style) {
     const element = doc.createElement("aside");
     element.className = "web-inline compact-view";
-    element.setAttribute("aria-label", "页内浮窗");
+    element.setAttribute("aria-label", style === "sign" ? "小🥛举牌浮窗" : "页内浮窗");
     doc.body.append(element);
-    inline = { element, controller: mountStage(element, true, hideInline) };
+    let controller;
+    if (style === "sign") {
+      controller = mountSignFloat(element, hideInline);
+      inline = { element, dispose: () => signFloats.delete(controller) };
+    } else {
+      controller = mountStage(element, true, hideInline);
+      inline = { element, dispose: () => { controller.dispose(); stages.delete(controller); } };
+    }
     floatActive = true;
   }
 
   async function toggleFloat() {
     if (opening) return;
     if (pip) { pip.close(); return; }
+    if (videoPip) { videoPip.close(); return; }
     if (inline) { hideInline(); return; }
+    const style = session.get().display.floatStyle;
     const mobile = win.navigator.userAgentData?.mobile || /Android|iPhone|iPad/.test(win.navigator.userAgent);
-    if (!win.documentPictureInPicture || mobile) {
-      showInline();
+    if (obsidian || mobile) {
+      showInline(style);
       render(session.get(), Date.now());
       return;
     }
-    let dialogWindow;
-    opening = true;
-    try {
-      dialogWindow = await win.documentPictureInPicture.requestWindow({ width: 395, height: 420 });
-      if (dialogWindow.closed) throw new Error("closed");
-      const target = dialogWindow.document;
-      target.title = "重放专注钟";
-      target.documentElement.lang = "zh-CN";
-      const css = target.createElement("style");
-      css.textContent = doc.querySelector("#theme").textContent;
-      target.head.append(css);
-      target.body.className = "web-pop compact-view";
-      const controller = mountStage(target.body, true, () => dialogWindow.close());
-      shortcuts(target);
-      pip = dialogWindow;
-      floatActive = true;
-      dialogWindow.addEventListener("pagehide", () => {
-        stages.delete(controller);
-        controller.cancelHold();
-        pip = null;
-        floatActive = Boolean(inline);
-        render(session.get(), Date.now());
-      }, { once: true });
-    } catch {
-      dialogWindow?.close();
-      showInline();
-    } finally {
-      opening = false;
+    const themeText = styles || doc.querySelector("#theme")?.textContent || "";
+    if (win.documentPictureInPicture) {
+      let dialogWindow;
+      opening = true;
       render(session.get(), Date.now());
+      try {
+        dialogWindow = await win.documentPictureInPicture.requestWindow(style === "sign" ? { width: 340, height: 390 } : { width: 395, height: 420 });
+        if (dialogWindow.closed) throw new Error("closed");
+        const target = dialogWindow.document;
+        target.title = style === "sign" ? "小🥛举牌时钟" : "重放专注钟";
+        target.documentElement.lang = "zh-CN";
+        const css = target.createElement("style");
+        css.textContent = themeText;
+        target.head.append(css);
+        target.body.className = "web-pop compact-view";
+        let teardown;
+        if (style === "sign") {
+          const controller = mountSignFloat(target.body, () => dialogWindow.close());
+          teardown = () => signFloats.delete(controller);
+        } else {
+          const controller = mountStage(target.body, true, () => dialogWindow.close());
+          const unbindKeys = shortcuts(target);
+          teardown = () => { unbindKeys(); controller.dispose(); stages.delete(controller); };
+        }
+        pip = dialogWindow;
+        floatActive = true;
+        dialogWindow.addEventListener("pagehide", () => {
+          teardown();
+          pip = null;
+          floatActive = Boolean(inline || videoPip);
+          render(session.get(), Date.now());
+        }, { once: true });
+        return;
+      } catch {
+        dialogWindow?.close();
+      } finally {
+        opening = false;
+        render(session.get(), Date.now());
+      }
+    }
+    // Track 2 fallback: Canvas -> captureStream() -> standard Video PiP
+    if (style === "sign" && typeof doc.createElement("canvas").captureStream === "function"
+        && typeof doc.createElement("video").requestPictureInPicture === "function") {
+      opening = true;
+      render(session.get(), Date.now());
+      try {
+        const runner = ReplayPet.createCanvasSignPip(doc, session.get, session.getPetMedia, () => {
+          videoPip = null;
+          floatActive = Boolean(inline || pip);
+          render(session.get(), Date.now());
+        });
+        videoPip = await runner.start();
+        floatActive = true;
+        return;
+      } catch {
+        videoPip = null;
+      } finally {
+        opening = false;
+        render(session.get(), Date.now());
+      }
+    }
+    showInline(style);
+    render(session.get(), Date.now());
+  }
+
+  // Mount workbench shell and all 5 reusable module bodies
+  clone("web-workbench-template", root);
+  const shell = root.querySelector(".workbench-shell");
+  const pluginTopbar = shell.querySelector(".plugin-topbar");
+  const layoutToolbar = shell.querySelector(".layout-toolbar");
+  const layoutPresetsEl = shell.querySelector(".layout-presets");
+  const layoutAddList = shell.querySelector(".layout-add-list");
+  const layoutAddArea = shell.querySelector(".layout-add-area");
+  const grid = shell.querySelector(".module-grid");
+  const toastBar = shell.querySelector(".toast-bar");
+
+  if (obsidian) pluginTopbar.hidden = false;
+
+  function showToast(message) {
+    win.clearTimeout(toastTimer);
+    text(toastBar, message);
+    toastBar.hidden = false;
+    toastTimer = win.setTimeout(() => { toastBar.hidden = true; }, 3400);
+  }
+  cleanups.push(session.onToast(showToast));
+
+  // Create reusable module card wrappers (one per module id)
+  const moduleCards = new Map();
+  function createModuleCard(id) {
+    const def = ReplayLayout.byId[id];
+    const holder = doc.createElement("div");
+    clone("module-frame-template", holder);
+    const card = holder.firstElementChild;
+    card.dataset.module = id;
+    text(card.querySelector(".module-name"), def.label);
+    const removeBtn = card.querySelector(".module-remove");
+    if (def.required) removeBtn.hidden = true;
+    else removeBtn.addEventListener("click", () => session.layout("remove", id));
+    card.querySelector(".module-up").addEventListener("click", () => session.layout("step", { id, delta: -1 }));
+    card.querySelector(".module-down").addEventListener("click", () => session.layout("step", { id, delta: 1 }));
+    for (const btn of card.querySelectorAll(".size-btn")) {
+      btn.addEventListener("click", () => session.layout("resize", { id, size: btn.dataset.size }));
+    }
+    const dragHandle = card.querySelector(".module-drag");
+    dragHandle.addEventListener("dragstart", event => {
+      if (!editingLayout) { event.preventDefault(); return; }
+      dragSource = id;
+      card.dataset.dragging = "true";
+      event.dataTransfer?.setData("text/plain", id);
+    });
+    dragHandle.addEventListener("dragend", () => {
+      dragSource = "";
+      for (const el of moduleCards.values()) {
+        delete el.dataset.dragging;
+        delete el.dataset.dragOver;
+      }
+    });
+    card.addEventListener("dragover", event => {
+      if (!editingLayout || !dragSource || dragSource === id) return;
+      event.preventDefault();
+      card.dataset.dragOver = "true";
+    });
+    card.addEventListener("dragleave", () => { delete card.dataset.dragOver; });
+    card.addEventListener("drop", event => {
+      if (!editingLayout) return;
+      event.preventDefault();
+      const from = dragSource || event.dataTransfer?.getData("text/plain");
+      delete card.dataset.dragOver;
+      if (from && from !== id) session.layout("move", { from, to: id });
+    });
+    moduleCards.set(id, card);
+    return card;
+  }
+
+  const clockCard = createModuleCard("clock");
+  const primary = mountStage(clockCard.querySelector(".module-body"));
+
+  const tasksCard = createModuleCard("today-tasks");
+  clone("module-tasks-template", tasksCard.querySelector(".module-body"));
+  const taskView = mountReplayWebTasks(tasksCard.querySelector(".today-panel"), session);
+
+  const reportCard = createModuleCard("daily-report");
+  clone("module-report-template", reportCard.querySelector(".module-body"));
+  const reportView = mountReplayWebReport(clockCard, reportCard.querySelector(".report-panel"), session, primary.editNote, {
+    saveInVault, obsidian, notify: showToast,
+  });
+
+  const interruptionsCard = createModuleCard("interruptions");
+  clone("module-interruptions-template", interruptionsCard.querySelector(".module-body"));
+  const interruptionsView = mountReplayWebInterruptions(interruptionsCard.querySelector(".interruptions-panel"), session, primary.editNote);
+
+  const petCard = createModuleCard("desk-pet");
+  clone("module-pet-template", petCard.querySelector(".module-body"));
+  petCard.querySelector(".pet-settings-link").addEventListener("click", event => primary.openSettings(event));
+  const petPanel = petCard.querySelector(".pet-panel");
+  const petBubble = petCard.querySelector(".pet-bubble");
+  const petMediaBox = petCard.querySelector(".pet-media");
+
+  // Layout edit toolbar controls
+  const presetButtons = new Map();
+  for (const preset of ReplayLayout.presets) {
+    const btn = button(doc, preset.label, () => session.layout("preset", preset.id));
+    btn.dataset.preset = preset.id;
+    presetButtons.set(preset.id, btn);
+    layoutPresetsEl.append(btn);
+  }
+  const editToggles = [...(obsidian ? [pluginTopbar.querySelector(".layout-edit-toggle")] : doc.querySelectorAll(".layout-edit-toggle"))];
+  function setEditing(value) {
+    editingLayout = Boolean(value);
+    for (const btn of editToggles) btn.setAttribute("aria-pressed", String(editingLayout));
+    layoutToolbar.hidden = !editingLayout;
+    shell.dataset.editing = String(editingLayout);
+    for (const card of moduleCards.values()) {
+      card.querySelector(".module-edit-bar").hidden = !editingLayout;
+    }
+  }
+  for (const btn of editToggles) btn.addEventListener("click", () => setEditing(!editingLayout));
+  layoutToolbar.querySelector(".layout-done").addEventListener("click", () => setEditing(false));
+
+  function syncLayout(state) {
+    const items = state.layout.items;
+    const key = items.map(item => `${item.id}:${item.size}`).join(",");
+    if (key !== lastLayoutKey) {
+      lastLayoutKey = key;
+      const ordered = items.map(item => {
+        const card = moduleCards.get(item.id);
+        card.dataset.size = item.size;
+        for (const btn of card.querySelectorAll(".size-btn")) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.size === item.size));
+        }
+        return card;
+      });
+      grid.replaceChildren(...ordered);
+      const currentPreset = ReplayLayout.activePreset(state.layout);
+      for (const [id, btn] of presetButtons) btn.setAttribute("aria-pressed", String(id === currentPreset));
+      const missing = ReplayLayout.missing(state.layout);
+      layoutAddArea.hidden = missing.length === 0;
+      layoutAddList.replaceChildren(...missing.map(def => button(doc, `+ ${def.label}`, () => session.layout("add", { id: def.id }))));
+    }
+    const count = items.length;
+    items.forEach((item, index) => {
+      const card = moduleCards.get(item.id);
+      card.querySelector(".module-up").disabled = index === 0;
+      card.querySelector(".module-down").disabled = index === count - 1;
+    });
+  }
+
+  function renderPet(state, now) {
+    const status = ReplayPet.statusOf(state, now);
+    petPanel.dataset.mood = status.mood;
+    petPanel.dataset.breathing = String(status.breathing);
+    petBubble.hidden = !status.bubble;
+    if (status.bubble) text(petBubble, status.bubble);
+    const media = session.getPetMedia();
+    const key = `${media.video}|${media.image}|${media.transparent}|${prefersReducedMotion()}`;
+    if (key !== lastPetKey) {
+      lastPetKey = key;
+      syncPetElement(petMediaBox, media);
     }
   }
 
-  const primary = mountStage(root);
-  clone("web-panel-template", root);
-  const panel = root.querySelector(".work-panel");
-  const todayPanel = root.querySelector(".today-panel");
-  const reportPanel = root.querySelector(".report-panel");
-  const tabs = [...panel.querySelectorAll("[role=tab]")];
-  const taskView = mountReplayWebTasks(todayPanel, session);
-  const reportView = mountReplayWebReport(root, reportPanel, session, primary.editNote);
-  function selectTab(index) {
-    tab = index === 0 ? "today" : "report";
-    tabs.forEach((item, i) => {
-      item.setAttribute("aria-selected", String(i === index));
-      item.tabIndex = i === index ? 0 : -1;
-    });
-    todayPanel.hidden = tab !== "today";
-    reportPanel.hidden = tab !== "report";
-    render(session.get(), Date.now());
-  }
-  tabs.forEach((item, index) => {
-    item.addEventListener("click", () => selectTab(index));
-    item.addEventListener("keydown", event => {
-      const next = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[event.key];
-      if (next === undefined) return;
-      event.preventDefault();
-      selectTab(next);
-      tabs[next].focus();
-    });
-  });
-
   function render(state, now, failed, sound) {
-    const hidden = Boolean(ReplayWebRun.active(state.timer.run) && state.timer.run.pausedAt === null && !state.report.active);
-    if (hidden && !panel.hidden && panel.contains(doc.activeElement)) root.querySelector(".clock-toggle").focus();
-    panel.hidden = hidden;
-    panel.inert = hidden;
-    root.dataset.running = String(hidden);
+    syncLayout(state);
+    const running = Boolean(ReplayWebRun.active(state.timer.run) && state.timer.run.pausedAt === null && !state.report.active);
+    if (running && editingLayout) setEditing(false);
+    shell.dataset.running = String(running);
+    shell.dataset.tickMode = session.tickMode();
+    for (const item of state.layout.items) {
+      const card = moduleCards.get(item.id);
+      const hideCard = running && item.id !== "clock" && item.id !== "desk-pet";
+      if (hideCard && !card.hidden && card.contains(doc.activeElement)) clockCard.querySelector(".clock-toggle")?.focus();
+      card.hidden = hideCard;
+      card.inert = hideCard;
+    }
     for (const controller of stages) controller.render(state, now, failed, sound);
-    if (!hidden && tab === "today") taskView(state, now);
-    if (!hidden && tab === "report") reportView(state, now);
+    for (const controller of signFloats) controller.render(state, now);
+    if (!tasksCard.hidden && tasksCard.isConnected) taskView(state, now);
+    if (!reportCard.hidden && reportCard.isConnected) reportView(state, now);
+    if (!interruptionsCard.hidden && interruptionsCard.isConnected) interruptionsView(state, now);
+    if (!petCard.hidden && petCard.isConnected) renderPet(state, now);
   }
 
-  const principle = doc.querySelector(".principle-dialog");
-  const principleOpen = doc.querySelector(".principle-open");
-  principleOpen.addEventListener("click", () => principle.showModal());
-  principle.querySelector("button").addEventListener("click", () => principle.close());
-  principle.addEventListener("close", () => principleOpen.focus());
-  shortcuts(doc);
-  session.subscribe(render);
-  return { floatVisible: () => Boolean(pip && !pip.closed && !pip.document.hidden) };
+  if (!obsidian) {
+    const principle = doc.querySelector(".principle-dialog");
+    const principleOpen = doc.querySelector(".principle-open");
+    if (principle && principleOpen) {
+      const onOpen = () => principle.showModal();
+      const onCloseBtn = () => principle.close();
+      const onClosed = () => principleOpen.focus();
+      principleOpen.addEventListener("click", onOpen);
+      principle.querySelector("button").addEventListener("click", onCloseBtn);
+      principle.addEventListener("close", onClosed);
+      cleanups.push(() => {
+        principleOpen.removeEventListener("click", onOpen);
+        principle.querySelector("button").removeEventListener("click", onCloseBtn);
+        principle.removeEventListener("close", onClosed);
+      });
+    }
+  }
+
+  cleanups.push(shortcuts(doc));
+  session.setRuntimeChecks({
+    floatVisible: () => Boolean((pip && !pip.closed && !pip.document.hidden) || videoPip),
+    dialExact: () => dialExactUntil > Date.now(),
+  });
+  cleanups.push(session.subscribe(render));
+
+  return {
+    floatVisible: () => Boolean((pip && !pip.closed && !pip.document.hidden) || videoPip),
+    dispose() {
+      win.clearTimeout(toastTimer);
+      pip?.close();
+      videoPip?.close();
+      if (inline) hideInline();
+      primary.dispose();
+      stages.delete(primary);
+      for (const fn of cleanups) fn();
+      root.replaceChildren();
+    },
+  };
+}
+
+function mountReplayWebInterruptions(panel, session, editNote) {
+  const doc = panel.ownerDocument;
+  const list = panel.querySelector(".interrupt-module-list");
+  const empty = panel.querySelector(".interrupt-empty");
+  const count = panel.querySelector(".interrupt-count");
+  let last;
+
+  return function render(state, now) {
+    const today = ReplayReports.localDay(now);
+    const second = Math.floor(now / 1000);
+    if (last?.state === state && last.today === today && (!state.report.active || last.second === second)) return;
+    const day = ReplayWebReport.summary(state, today, now);
+    const items = day.interruptions;
+    count.textContent = items.length ? `${items.length} 次` : "";
+    empty.hidden = items.length > 0;
+    list.replaceChildren(...items.map(row => {
+      const item = doc.createElement("div");
+      item.className = "interrupt-row";
+      item.dataset.id = row.id;
+      const span = doc.createElement("span");
+      span.textContent = ReplayWebReport.interruptionText(row, today, now);
+      const edit = doc.createElement("button");
+      edit.type = "button";
+      edit.textContent = "编辑";
+      edit.addEventListener("click", () => editNote(row.id, edit));
+      item.append(span, edit);
+      return item;
+    }));
+    last = { state, today, second };
+  };
 }
 
 function mountReplayWebTasks(panel, session) {
@@ -1923,11 +3108,11 @@ function mountReplayWebTasks(panel, session) {
           render(session.get(), Date.now());
           list.querySelector(".task-edit input")?.focus();
         }], ["删除", () => session.tasks("task-delete", { id: row.id, day: showing })]]) {
-          const button = owner.createElement("button");
-          button.type = "button";
-          button.textContent = label;
-          button.addEventListener("click", action);
-          controls.append(button);
+          const btn = owner.createElement("button");
+          btn.type = "button";
+          btn.textContent = label;
+          btn.addEventListener("click", action);
+          controls.append(btn);
         }
       } else if (current) {
         const editor = owner.createElement("form");
@@ -1972,127 +3157,40 @@ function mountReplayWebTasks(panel, session) {
 
 (() => {
   const key = "replay-focus-clock.v2";
-  const makeId = () => window.crypto?.randomUUID?.() ?? Date.now() + "-" + Math.random().toString(36).slice(2);
-  const clips = [{ id: "original", label: "原版短音" }, ...ReplayAudio.clips()];
-  const audio = ReplayAudio.create(window);
-  const listeners = new Set();
-  let stored;
-  let failed = false;
-  try { stored = JSON.parse(localStorage.getItem(key) ?? localStorage.getItem("replay-focus-clock.v1")); }
-  catch { failed = true; }
-  let state = ReplayWebRun.restore(stored, Date.now(), makeId, clips);
-  let sound = "";
-  let request = 0;
-
-  function publish(now = Date.now()) {
-    for (const listener of listeners) listener(state, now, failed, sound);
+  const legacyKey = "replay-focus-clock.v1";
+  let stored = null;
+  let loadFailed = false;
+  let raw = null;
+  try {
+    raw = localStorage.getItem(key) ?? localStorage.getItem(legacyKey);
+    if (raw !== null) stored = JSON.parse(raw);
+  } catch {
+    loadFailed = true;
+    try {
+      if (raw !== null) localStorage.setItem(`${key}.corrupted.${Date.now()}`, raw);
+    } catch { /* 无法写入损坏备份时继续重置。 */ }
+    stored = null;
   }
 
-  function set(next) {
-    if (next === state) return;
-    state = next;
-    try { localStorage.setItem(key, JSON.stringify(state)); failed = false; }
-    catch { failed = true; }
-  }
+  const session = createReplayWebSession(window, {
+    saved: stored,
+    loadFailed,
+    petStore: ReplayPet.createWebStore(window),
+    save: state => localStorage.setItem(key, JSON.stringify(state)),
+  });
 
-  const allowed = () => !state.timer.muted && !state.report.active && !(state.web.round?.continuous ?? state.timer.continuous);
-  function unlock() {
-    if (allowed()) audio.unlock();
-  }
+  mountReplayWeb(document.querySelector("#main-view"), session, {
+    styles: document.querySelector("#theme")?.textContent ?? "",
+  });
 
-  async function play(preview) {
-    if (!allowed()) return;
-    const pool = clips.filter(clip => clip.id !== state.cue.last);
-    const clip = state.cue.selection === "random"
-      ? pool[Math.floor(Math.random() * pool.length)] : clips.find(item => item.id === state.cue.selection);
-    const pending = ++request;
-    if (await audio.play(clip, preview, allowed)) {
-      if (pending !== request || !allowed()) return;
-      set({ ...state, cue: { ...state.cue, last: clip.id } });
-      sound = `${preview ? "试听" : "刚播放"} · ${clip.label}`;
-    } else if (preview && pending === request) sound = "暂时无法播放提示音。";
-    publish();
-  }
-
-  function tick(live) {
-    const now = Date.now();
-    const outcome = ReplayWebRun.advance(state, now, Math.random, live);
-    set(outcome.state);
-    if (outcome.cue) play(false);
-    publish(now);
-  }
-
-  function visibility(hidden) {
-    const now = Date.now();
-    set(ReplayWebRun.visibility(state, now, hidden, Math.random));
-    publish(now);
-  }
-
-  const session = {
-    clips, unlock, get: () => state,
-    subscribe(listener) {
-      listeners.add(listener);
-      listener(state, Date.now(), failed, sound);
-      return () => listeners.delete(listener);
-    },
-    command(action, value) {
-      const now = Date.now();
-      set(ReplayWebRun.command(state, action, value, now, Math.random, makeId));
-      if (!allowed()) { request++; audio.stop(); }
-      else if (action === "toggle" || action === "interrupt" || action === "mute") unlock();
-      publish(now);
-    },
-    tasks(action, values) {
-      const now = Date.now();
-      const next = ReplayTasks.change(state.tasks, action, values, now, makeId);
-      if (next !== state.tasks) {
-        const report = ReplayReports.taskEvent(state.report, state.tasks, next, action, values.id, now);
-        set({ ...state, tasks: next, report });
-      }
-      publish(now);
-    },
-    pin(id) {
-      const date = ReplayReports.localDay(Date.now());
-      const current = state.web.anchor;
-      const anchor = current?.date === date && current.id === id ? null : { id, date };
-      set({ ...state, web: { ...state.web, anchor } });
-      publish();
-    },
-    display(field) {
-      set({ ...state, display: { ...state.display, [field]: !state.display[field] } });
-      publish();
-    },
-    energy(id, energy) {
-      if (!ReplayWebRun.energies.includes(energy)) return;
-      const settlements = state.web.settlements.map(item => item.id === id ? { ...item, energy } : item);
-      set({ ...state, web: { ...state.web, settlements } });
-      publish();
-    },
-    dismissResult() {
-      set({ ...state, web: { ...state.web, result: null } });
-      publish();
-    },
-    setVault(vault) {
-      set({ ...state, web: { ...state.web, vault: vault.trim() } });
-      publish();
-    },
-    setCue(selection) {
-      if (selection !== "random" && !clips.some(clip => clip.id === selection)) return;
-      audio.stop();
-      request++;
-      sound = "";
-      set({ ...state, cue: { ...state.cue, selection } });
-      publish();
-    },
-    preview: () => play(true),
-  };
-
-  const app = mountReplayWeb(document.querySelector("#main-view"), session);
-  document.addEventListener("visibilitychange", () => visibility(document.hidden));
-  window.addEventListener("pagehide", () => visibility(true));
-  window.addEventListener("pageshow", () => visibility(document.hidden));
-  visibility(document.hidden);
-  window.setInterval(() => tick(!document.hidden || app.floatVisible()), 200);
+  document.addEventListener("visibilitychange", () => session.visibility(document.hidden));
+  window.addEventListener("pagehide", () => session.visibility(true));
+  window.addEventListener("pageshow", () => session.visibility(document.hidden));
+  window.addEventListener("storage", event => {
+    if (event.key !== key || !event.newValue) return;
+    try { session.reloadExternal(JSON.parse(event.newValue)); } catch { /* 忽略损坏跨页数据。 */ }
+  });
+  session.visibility(document.hidden);
 })();
   </script>
 </body>

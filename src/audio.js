@@ -2,18 +2,22 @@ const ReplayAudio = (() => {
   const original = "original";
   const randomKey = "random";
 
+  const originalClip = Object.freeze({ id: original, label: "原版短音" });
+  const allClips = () => [originalClip, ...ReplayClips];
+  const isKnown = id => id === original || ReplayClips.some(clip => clip.id === id);
+
   function restore(saved) {
     const selection = saved?.selection;
     return {
-      selection: selection === original || ReplayClips.some(clip => clip.id === selection) ? selection : randomKey,
-      last: ReplayClips.some(clip => clip.id === saved?.last) ? saved.last : null,
+      selection: isKnown(selection) ? selection : randomKey,
+      last: isKnown(saved?.last) ? saved.last : null,
     };
   }
 
   function choose(state, random) {
-    if (state.selection === original) return { id: original, label: "原版短音" };
-    if (state.selection !== randomKey) return ReplayClips.find(clip => clip.id === state.selection);
-    const pool = ReplayClips.filter(clip => clip.id !== state.last);
+    if (state.selection === original) return originalClip;
+    if (state.selection !== randomKey) return ReplayClips.find(clip => clip.id === state.selection) ?? originalClip;
+    const pool = allClips().filter(clip => clip.id !== state.last);
     return pool[Math.floor(random() * pool.length)];
   }
 
@@ -56,7 +60,7 @@ const ReplayAudio = (() => {
     async function play(clip, preview, allowed) {
       stop();
       const request = generation;
-      if (preview && !await unlock()) return false;
+      if (!await unlock()) return false;
       if (context?.state !== "running" || request !== generation || !allowed()) return false;
       const gain = context.createGain();
       const now = context.currentTime;
@@ -102,5 +106,5 @@ const ReplayAudio = (() => {
     return { unlock, play, stop, close };
   }
 
-  return { restore, choose, create, clips: () => ReplayClips };
+  return { restore, choose, create, clips: () => ReplayClips, allClips };
 })();

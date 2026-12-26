@@ -71,6 +71,7 @@ const ReplayWebReport = (() => {
     ].join("\n");
   }
 
+  const uriLimit = 4000;
   function dailyUri(vault, content) {
     const values = { vault, append: "true", heading: "Focus", spacing: "newline", content };
     return "obsidian://daily?" + Object.entries(values).map(([name, value]) => name + "=" + encodeURIComponent(value)).join("&");
@@ -78,10 +79,10 @@ const ReplayWebReport = (() => {
 
   function available(day) { return day.recorded || day.rows.length > 0 || day.rounds.length > 0; }
 
-  return { summary, metrics, remark, roundText, interruptionText, sections, rows, markdown, dailyUri, available };
+  return { summary, metrics, remark, roundText, interruptionText, sections, rows, markdown, dailyUri, uriLimit, available };
 })();
 
-function mountReplayWebReport(root, panel, session, editNote) {
+function mountReplayWebReport(root, panel, session, editNote, { saveInVault, obsidian = false, notify = () => {} } = {}) {
   const doc = root.ownerDocument;
   const win = doc.defaultView;
   const find = selector => panel.querySelector(selector);
@@ -93,7 +94,9 @@ function mountReplayWebReport(root, panel, session, editNote) {
   const message = find(".report-message");
   const download = find(".pdf-download");
   const vault = root.querySelector(".vault-dialog");
-  const vaultInput = vault.querySelector("[name=vault]");
+  const vaultInput = vault?.querySelector("[name=vault]");
+  const openVaultButton = find(".open-vault");
+  if (obsidian && openVaultButton) openVaultButton.hidden = true;
   let chosen = "";
   let last;
   let url;
@@ -179,6 +182,23 @@ function mountReplayWebReport(root, panel, session, editNote) {
     return null;
   }
 
+  async function copyText(report) {
+    try {
+      if (!win.navigator.clipboard) throw new Error("clipboard");
+      await win.navigator.clipboard.writeText(report);
+      return true;
+    } catch {
+      const text = element("textarea");
+      text.value = report;
+      text.className = "clipboard-buffer";
+      panel.append(text);
+      text.select();
+      const copied = doc.execCommand("copy");
+      text.remove();
+      return Boolean(copied);
+    }
+  }
+
   date.addEventListener("change", () => currentDate(date.value));
   find(".report-today").addEventListener("click", () => currentDate(""));
   find(".export-pdf").addEventListener("click", async event => {
@@ -189,53 +209,58 @@ function mountReplayWebReport(root, panel, session, editNote) {
     button.disabled = true;
     say("正在生成 PDF…");
     try {
+      const filename = `重放专注钟日报-${day.date}.pdf`;
       const blob = await ReplayReportPdf.generate(doc, "重放专注钟日报 " + day.date, ReplayWebReport.rows(day, now));
-      if (url) win.URL.revokeObjectURL(url);
-      url = win.URL.createObjectURL(blob);
-      download.href = url;
-      download.download = `重放专注钟日报-${day.date}.pdf`;
-      download.hidden = false;
-      download.click();
-      say("PDF 已生成。");
+      if (saveInVault) {
+        const savedPath = await saveInVault(filename, blob);
+        say("已保存到笔记库 · " + savedPath);
+      } else {
+        if (url) win.URL.revokeObjectURL(url);
+        url = win.URL.createObjectURL(blob);
+        download.href = url;
+        download.download = filename;
+        download.hidden = false;
+        download.click();
+        say("PDF 已生成。");
+      }
     } catch { say("暂时无法生成 PDF。"); }
     finally { button.disabled = false; }
   });
   find(".copy-markdown").addEventListener("click", async () => {
     const info = ready();
     if (!info) return;
-    const report = ReplayWebReport.markdown(...info);
-    try {
-      if (!win.navigator.clipboard) throw new Error("clipboard");
-      await win.navigator.clipboard.writeText(report);
-      say("已复制 Markdown。");
-    } catch {
-      const text = element("textarea");
-      text.value = report;
-      text.className = "clipboard-buffer";
-      panel.append(text);
-      text.select();
-      const copied = doc.execCommand("copy");
-      text.remove();
-      say(copied ? "已复制 Markdown。" : "浏览器拒绝剪贴板权限。");
-    }
+    const copied = await copyText(ReplayWebReport.markdown(...info));
+    say(copied ? "已复制 Markdown。" : "浏览器拒绝剪贴板权限。");
   });
-  find(".open-vault").addEventListener("click", () => {
+  openVaultButton?.addEventListener("click", () => {
     const info = ready();
-    if (!info) return;
+    if (!info || !vault) return;
     vaultInput.value = session.get().web.vault;
     vault.querySelector(".vault-help").textContent = `将 ${info[0].date} 的日报追加到 Obsidian 今日日记的 Focus 小节。`;
     vault.showModal();
   });
-  vault.querySelector(".close-vault").addEventListener("click", () => vault.close());
-  vault.querySelector("form").addEventListener("submit", event => {
+  vault?.querySelector(".close-vault").addEventListener("click", () => vault.close());
+  vault?.querySelector("form").addEventListener("submit", async event => {
     event.preventDefault();
     const name = vaultInput.value.trim();
     if (!name) { vaultInput.focus(); return; }
     const info = ready();
     if (!info) return;
     session.setVault(name);
+    const md = ReplayWebReport.markdown(...info);
+    const uri = ReplayWebReport.dailyUri(name, md);
+    if (uri.length > ReplayWebReport.uriLimit) {
+      const copied = await copyText(md);
+      vault.close();
+      const notice = copied
+        ? "日报内容过长（URI 超过 4000 字符），已自动复制 Markdown，请直接粘贴到 Obsidian 今日日记。"
+        : "日报内容过长（URI 超过 4000 字符），请使用「复制 Markdown」手动粘贴到 Obsidian。";
+      say(notice);
+      notify(notice);
+      return;
+    }
     const link = element("a");
-    link.href = ReplayWebReport.dailyUri(name, ReplayWebReport.markdown(...info));
+    link.href = uri;
     vault.append(link);
     link.click();
     link.remove();

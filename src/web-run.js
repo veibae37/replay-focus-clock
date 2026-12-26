@@ -3,7 +3,7 @@ const ReplayWebRun = (() => {
   const reasons = Object.freeze(["外部打断", "精力耗尽", "任务过大", "走神"]);
   const energies = Object.freeze(["心流", "正常", "疲惫"]);
   const qualityLabels = { Solid: "完整巩固", Encoded: "已学习", Interrupted: "中途折断" };
-  const fields = { ...ReplayClock.fields, micro: { ...ReplayClock.fields.micro, min: 0.1, step: 0.1 } };
+  const fields = ReplayClock.fields;
   const presets = Object.freeze([
     { id: "light", label: "轻度冲刺", focus: 45, long: 10, continuous: false },
     { id: "deep", label: "深度推演", focus: 60, long: 15, continuous: true },
@@ -14,32 +14,15 @@ const ReplayWebRun = (() => {
   const active = run => run && (run.phase === "focus" || run.phase === "long");
   const isCycle = run => run && run.phase !== "done";
   const isTime = value => Number.isFinite(value) && value >= 0;
-
-  function validate(settings) {
-    const micro = settings?.micro;
-    const microOk = Number.isFinite(micro) && micro >= fields.micro.min && micro <= fields.micro.max
-      && Math.abs(micro * 10 - Math.round(micro * 10)) <= 1e-8;
-    const baseError = ReplayClock.validate({ ...settings, micro: microOk ? Math.max(1, Math.round(micro)) : 1 });
-    if (baseError) return baseError;
-    if (!microOk) return { name: "micro", message: "微休须在 0.1～120 秒之间，请按 0.1 秒填写。" };
-    return null;
-  }
+  const validate = settings => ReplayClock.validate(settings);
 
   function restoreTimer(saved) {
-    const config = saved?.settings;
-    const run = saved?.run;
-    const hasConfig = !validate(config);
-    const validRunSettings = !validate(run?.settings);
-    const integral = settings => ({ ...settings, micro: Math.max(1, Math.round(settings.micro)) });
-    const timer = ReplayClock.restore({
+    const hasConfig = !validate(saved?.settings);
+    return ReplayClock.restore({
       ...saved,
-      settings: hasConfig ? integral(config) : presets[0].settings,
-      run: validRunSettings ? { ...run, settings: integral(run.settings) } : run,
+      settings: hasConfig ? { ...saved.settings } : presets[0].settings,
       continuous: hasConfig && saved.continuous === true,
     });
-    if (hasConfig) timer.settings = { ...config };
-    if (timer.run && validRunSettings) timer.run = { ...timer.run, settings: { ...run.settings } };
-    return timer;
   }
 
   function roundOf(id, continuous) {
@@ -65,10 +48,12 @@ const ReplayWebRun = (() => {
         ? { ...roundOf(tracked.id, tracked.continuous === true), ...tracked }
         : { ...roundOf(makeId(), timer.continuous), legacy: true }
       : null;
+    const layout = typeof ReplayLayout !== "undefined" ? ReplayLayout.restore(saved?.layout) : { items: [{ id: "clock", size: "M" }] };
+    const floatStyle = saved?.display?.floatStyle === "sign" ? "sign" : "classic";
     return {
-      timer, tasks,
+      timer, tasks, layout,
       cue: { selection: installed.has(saved?.cue?.selection) ? saved.cue.selection : "random", last: installed.has(saved?.cue?.last) ? saved.cue.last : null },
-      display: { dial: saved?.display?.dial === true, seconds: saved?.display?.seconds === true },
+      display: { dial: saved?.display?.dial === true, seconds: saved?.display?.seconds === true, floatStyle },
       report: ReplayReports.restore(saved?.report, now),
       web: {
         round, settlements, result: settlementIds.has(web?.result) ? web.result : null,
@@ -77,6 +62,24 @@ const ReplayWebRun = (() => {
         anchor: web?.anchor ?? null,
         vault: typeof web?.vault === "string" ? web.vault : "",
       },
+    };
+  }
+
+  function prune(state, now, keepDays = 180) {
+    const cutoff = now - keepDays * 24 * 60 * 60000;
+    const cutoffDay = ReplayReports.localDay(cutoff);
+    const days = Object.fromEntries(Object.entries(state.tasks.days).filter(([day]) => day >= cutoffDay));
+    const reportDays = Object.fromEntries(Object.entries(state.report.days).filter(([day]) => day >= cutoffDay));
+    const interruptions = state.report.interruptions.filter(item => (item.end ?? item.start) >= cutoff);
+    const keptIds = new Set(interruptions.map(item => item.id));
+    if (state.report.active) keptIds.add(state.report.active.id);
+    const settlements = state.web.settlements.filter(item => item.at >= cutoff || item.id === state.web.result);
+    const interruptionInfo = Object.fromEntries(Object.entries(state.web.interruptionInfo).filter(([id]) => keptIds.has(id)));
+    return {
+      ...state,
+      tasks: { ...state.tasks, days },
+      report: { ...state.report, days: reportDays, interruptions },
+      web: { ...state.web, settlements, interruptionInfo },
     };
   }
 
@@ -178,7 +181,8 @@ const ReplayWebRun = (() => {
 
   function resume(timer, round, now) {
     const gaps = round.pause ?? targetGaps(timer.run, timer.run.pausedAt);
-    const targets = Object.fromEntries(Object.entries(gaps).map(([key, value]) => [key, value === null ? null : now + value]));
+    const base = Math.max(now, timer.run.pausedAt ?? now);
+    const targets = Object.fromEntries(Object.entries(gaps).map(([key, value]) => [key, value === null ? null : base + value]));
     return [{ ...timer, run: { ...timer.run, ...targets, pausedAt: null } }, { ...round, pause: null }];
   }
 
@@ -246,7 +250,7 @@ const ReplayWebRun = (() => {
   }
 
   return {
-    fields, presets, reasons, energies, qualityLabels, quality, validate, restore, advance, visibility, command, active, isCycle,
+    fields, presets, reasons, energies, qualityLabels, quality, validate, restore, prune, advance, visibility, command, active, isCycle,
     protection: minutes => Math.min(10, minutes / 2),
   };
 })();

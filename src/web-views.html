@@ -1,3 +1,44 @@
+<template id="web-workbench-template">
+  <div class="workbench-shell">
+    <div class="plugin-topbar" hidden>
+      <div class="brand"><span class="brand-icon" aria-hidden="true"></span><span class="plugin-title">VBfocusclock</span></div>
+      <div class="plugin-nav">
+        <button type="button" class="layout-edit-toggle" aria-pressed="false">自定义布局</button>
+      </div>
+    </div>
+    <section class="layout-toolbar" aria-label="布局编辑" hidden>
+      <div class="layout-presets" role="group" aria-label="布局预设"></div>
+      <div class="layout-add-area">
+        <span class="layout-add-label">添加模块</span>
+        <div class="layout-add-list"></div>
+      </div>
+      <button type="button" class="layout-done">完成布局</button>
+    </section>
+    <div class="module-grid"></div>
+    <div class="toast-bar" role="status" aria-live="polite" hidden></div>
+  </div>
+</template>
+
+<template id="module-frame-template">
+  <article class="module-card">
+    <header class="module-edit-bar" hidden>
+      <button type="button" class="module-drag" draggable="true" aria-label="拖拽排序">⋮⋮</button>
+      <span class="module-name"></span>
+      <div class="module-edit-controls">
+        <button type="button" class="module-up" aria-label="前移模块">↑</button>
+        <button type="button" class="module-down" aria-label="后移模块">↓</button>
+        <div class="size-group" role="group" aria-label="模块尺寸">
+          <button type="button" class="size-btn" data-size="S">S</button>
+          <button type="button" class="size-btn" data-size="M">M</button>
+          <button type="button" class="size-btn" data-size="L">L</button>
+        </div>
+        <button type="button" class="module-remove" aria-label="移除模块">×</button>
+      </div>
+    </header>
+    <div class="module-body"></div>
+  </article>
+</template>
+
 <template id="web-stage-template">
   <section class="clock-stage" aria-label="专注计时">
     <div class="stage-top">
@@ -5,7 +46,13 @@
       <div class="stage-tools">
         <button type="button" class="float-open" aria-pressed="false">悬浮</button>
         <button type="button" class="float-close" hidden>收起</button>
-        <button type="button" class="mute-toggle" aria-label="静音" aria-pressed="false"><span aria-hidden="true"></span></button>
+        <button type="button" class="mute-toggle" aria-label="静音" aria-pressed="false">
+          <svg class="icon-sound" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path d="M3 7.5h3.5L11 3.8v12.4L6.5 12.5H3z" fill="currentColor"></path>
+            <path class="icon-wave" d="M13.5 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+            <path class="icon-slash" d="M13.2 7l4.2 6M17.4 7l-4.2 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+          </svg>
+        </button>
         <button type="button" class="settings-open">设置</button>
       </div>
     </div>
@@ -34,7 +81,10 @@
       <button type="button" class="break-note">填写事项</button>
     </div>
     <p class="break-status" hidden></p>
-    <div class="stage-footer"><button type="button" class="mode-toggle" aria-pressed="false">连续模式</button><span class="stage-config"></span></div>
+    <div class="stage-footer">
+      <button type="button" class="mode-toggle" aria-pressed="false">连续模式</button>
+      <span class="stage-config"></span>
+    </div>
     <div class="settlement" hidden>
       <p class="settlement-label">重放纯净度</p><span class="stamp"></span>
       <div class="settlement-energy"><span>本轮精力</span><div class="energy-options"></div><button type="button" class="skip-energy">略过</button></div>
@@ -42,6 +92,93 @@
     <p class="clock-storage" role="status" hidden>本机暂时无法保存计时记录。</p>
   </section>
 </template>
+
+<template id="web-sign-float-template">
+  <section class="sign-float" aria-label="小🥛举牌时钟">
+    <div class="sign-board">
+      <div class="sign-head">
+        <span class="sign-status"><span class="sign-dot" aria-hidden="true"></span><span class="sign-phase"></span></span>
+        <div class="sign-hover-actions">
+          <button type="button" class="sign-toggle">暂停</button>
+          <button type="button" class="sign-accept" hidden>确认微休</button>
+          <button type="button" class="sign-close" aria-label="关闭悬浮">收起</button>
+        </div>
+      </div>
+      <div class="sign-digits" role="timer"></div>
+      <div class="sign-progress"><div class="sign-progress-fill"></div></div>
+    </div>
+    <div class="sign-pet-stage" data-blend="multiply">
+      <video class="pet-video" autoplay loop muted playsinline></video>
+      <img class="pet-image" alt="小🥛" hidden>
+    </div>
+  </section>
+</template>
+
+<template id="module-tasks-template">
+  <section class="today-panel module-section" aria-label="今日任务">
+    <div class="module-head">
+      <h2>今日任务</h2>
+      <div class="task-history"><select aria-label="查看历史任务"></select></div>
+    </div>
+    <form class="task-add">
+      <input name="text" aria-label="新任务" maxlength="180" placeholder="写下今天要做的事" required>
+      <button type="submit" aria-label="添加任务">＋</button>
+    </form>
+    <ul class="task-items"></ul>
+    <p class="task-empty">今天还没有任务。</p>
+  </section>
+</template>
+
+<template id="module-report-template">
+  <section class="report-panel module-section" aria-label="学习日报">
+    <div class="module-head">
+      <h2>学习日报</h2>
+      <div class="report-date-row">
+        <input type="date" class="report-date" aria-label="学习日期"><button type="button" class="report-today">今天</button>
+      </div>
+    </div>
+    <p class="report-feedback"></p>
+    <dl class="report-metrics"></dl>
+    <div class="report-rounds"></div>
+    <details class="report-details"><summary>学习与任务明细</summary><div></div></details>
+    <div class="report-interruptions"></div>
+    <div class="report-exports">
+      <button type="button" class="export-pdf">导出 PDF</button>
+      <button type="button" class="copy-markdown">复制 Markdown</button>
+      <button type="button" class="open-vault">写入 Obsidian</button>
+      <a class="pdf-download" hidden>下载 PDF</a>
+    </div>
+    <p class="report-message" role="status" hidden></p>
+  </section>
+</template>
+
+<template id="module-interruptions-template">
+  <section class="interruptions-panel module-section" aria-label="打断记录">
+    <div class="module-head">
+      <h2>打断记录</h2>
+      <span class="interrupt-count"></span>
+    </div>
+    <div class="interrupt-module-list"></div>
+    <p class="interrupt-empty">今日暂无打断记录。</p>
+  </section>
+</template>
+
+<template id="module-pet-template">
+  <section class="pet-panel module-section" aria-label="桌宠伴侣">
+    <div class="module-head">
+      <h2>小🥛</h2>
+      <button type="button" class="pet-settings-link">更换形象</button>
+    </div>
+    <div class="pet-stage">
+      <p class="pet-bubble" role="status" hidden></p>
+      <div class="pet-media" data-blend="multiply">
+        <video class="pet-video" autoplay loop muted playsinline></video>
+        <img class="pet-image" alt="小🥛" hidden>
+      </div>
+    </div>
+  </section>
+</template>
+
 <template id="web-dialogs-template">
   <dialog class="settings-dialog" aria-label="计时设置">
     <form novalidate>
@@ -63,9 +200,22 @@
         <label><input type="checkbox" name="dial"> 指针</label>
         <label><input type="checkbox" name="seconds"> 秒针</label>
       </div>
+      <div class="settings-float-style">
+        <span>悬浮样式</span>
+        <label><input type="radio" name="floatStyle" value="classic"> 经典极简</label>
+        <label><input type="radio" name="floatStyle" value="sign"> 小🥛举牌</label>
+      </div>
       <div class="settings-sound">
         <label>提示音 <select name="cue"></select></label><button type="button" class="preview-cue">试听</button>
         <span class="cue-status" role="status"></span>
+      </div>
+      <div class="settings-pet">
+        <span class="settings-pet-title">桌宠形象</span>
+        <div class="settings-pet-controls">
+          <label class="pet-upload-label">上传图片/短视频<input type="file" class="pet-upload-input sr-only" accept="image/*,video/mp4,video/webm"></label>
+          <button type="button" class="pet-reset-btn">恢复默认小🥛</button>
+        </div>
+        <span class="pet-upload-status" role="status"></span>
       </div>
       <p class="settings-error" role="alert" hidden></p>
       <div class="dialog-actions"><button type="submit">保存</button></div>
@@ -83,40 +233,6 @@
       <div class="dialog-actions"><button type="submit">保存</button></div>
     </form>
   </dialog>
-</template>
-<template id="web-panel-template">
-  <aside class="work-panel">
-    <div class="panel-tabs" role="tablist" aria-label="任务与学习日报">
-      <button type="button" id="today-tab" role="tab" aria-controls="today-panel" aria-selected="true">今日任务</button>
-      <button type="button" id="report-tab" role="tab" aria-controls="report-panel" aria-selected="false" tabindex="-1">学习日报</button>
-    </div>
-    <section class="today-panel" id="today-panel" role="tabpanel" aria-labelledby="today-tab">
-      <form class="task-add">
-        <input name="text" aria-label="新任务" maxlength="180" placeholder="写下今天要做的事" required>
-        <button type="submit" aria-label="添加任务">＋</button>
-      </form>
-      <div class="task-history"><select aria-label="查看历史任务"></select></div>
-      <ul class="task-items"></ul>
-      <p class="task-empty">今天还没有任务。</p>
-    </section>
-    <section class="report-panel" id="report-panel" role="tabpanel" aria-labelledby="report-tab" hidden>
-      <div class="report-date-row">
-        <input type="date" class="report-date" aria-label="学习日期"><button type="button" class="report-today">今天</button>
-      </div>
-      <p class="report-feedback"></p>
-      <dl class="report-metrics"></dl>
-      <div class="report-rounds"></div>
-      <details class="report-details"><summary>学习与任务明细</summary><div></div></details>
-      <div class="report-interruptions"></div>
-      <div class="report-exports">
-        <button type="button" class="export-pdf">导出 PDF</button>
-        <button type="button" class="copy-markdown">复制 Markdown</button>
-        <button type="button" class="open-vault">写入 Obsidian</button>
-        <a class="pdf-download" hidden>下载 PDF</a>
-      </div>
-      <p class="report-message" role="status" hidden></p>
-    </section>
-  </aside>
   <dialog class="vault-dialog" aria-label="写入 Obsidian 的今日日记">
     <form>
       <div class="dialog-head"><h2>写入今日日记</h2><button type="button" class="close-vault">取消</button></div>

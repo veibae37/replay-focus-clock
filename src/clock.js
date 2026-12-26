@@ -7,7 +7,7 @@ const ReplayClock = (() => {
     long: { label: "长休", min: 0.1, max: 120, step: 0.1, unit: "分钟" },
     min: { label: "随机间隔下界", min: 0.1, max: 120, step: 0.1, unit: "分钟" },
     max: { label: "随机间隔上界", min: 0.1, max: 120, step: 0.1, unit: "分钟" },
-    micro: { label: "微休", min: 1, max: 120, step: 1, unit: "秒" },
+    micro: { label: "微休", min: 0.1, max: 120, step: 0.1, unit: "秒" },
   };
 
   function validate(settings) {
@@ -111,7 +111,7 @@ const ReplayClock = (() => {
         }
         if (run.phase === "waiting") return { ...state, run: startLong(run, now) };
         if (run.pausedAt === null) return { ...state, run: { ...run, pausedAt: now } };
-        const delay = now - run.pausedAt;
+        const delay = Math.max(0, now - run.pausedAt);
         return { ...state, run: {
           ...run, pausedAt: null, focusEnds: run.focusEnds + delay, next: run.next + delay,
           microEnds: run.microEnds === null ? null : run.microEnds + delay,

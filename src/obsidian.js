@@ -1,5 +1,21 @@
-const { ItemView, Plugin, requestUrl } = require("obsidian");
+const { ItemView, Plugin, normalizePath } = require("obsidian");
 const replayViewType = "replay-focus-clock";
+
+function sanitizeReportFilename(filename) {
+  const cleaned = String(filename ?? "")
+    .replace(/[<>:"/\\|?*\x00-\x1f]+/g, "-")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^\.+|\.+$/g, "");
+  return cleaned || "report";
+}
+
+function splitFilename(filename) {
+  const safe = sanitizeReportFilename(filename);
+  const dot = safe.lastIndexOf(".");
+  if (dot > 0 && dot < safe.length - 1) return [safe.slice(0, dot), safe.slice(dot)];
+  return [safe, ""];
+}
 
 class ReplayFocusView extends ItemView {
   constructor(leaf, plugin) {
@@ -8,7 +24,7 @@ class ReplayFocusView extends ItemView {
   }
 
   getViewType() { return replayViewType; }
-  getDisplayText() { return "重放专注钟"; }
+  getDisplayText() { return "VBfocusclock"; }
   getIcon() { return "timer"; }
 
   async onOpen() {
@@ -16,40 +32,60 @@ class ReplayFocusView extends ItemView {
     root.className = "replay-surface replay-plugin";
     this.contentEl.classList.add("replay-obsidian-content");
     this.contentEl.replaceChildren(root);
-    this.unmountReplay = mountReplayView(root, this.plugin.session, {
-      documents: this.plugin.documents,
-      saveReport: (filename, blob) => this.plugin.saveReport(filename, blob),
+    this.mounted = mountReplayWeb(root, this.plugin.session, {
+      obsidian: true,
+      saveInVault: (filename, blob) => this.plugin.saveReport(filename, blob),
     });
   }
 
   async onClose() {
-    this.unmountReplay?.();
-    this.unmountReplay = null;
+    this.mounted?.dispose();
+    this.mounted = null;
   }
 }
 
 module.exports = class ReplayFocusClockPlugin extends Plugin {
   async onload() {
-    let saved;
+    let saved = null;
     let loadFailed = false;
     try {
       saved = await this.loadData();
     } catch {
       loadFailed = true;
     }
-    let writes = Promise.resolve();
-    this.session = createReplaySession(window, saved, data => {
-      writes = writes.catch(() => {}).then(() => this.saveData(data));
-      return writes;
-    }, loadFailed);
-    const directory = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
-    this.documents = {
-      attachments: vaultAttachments(this.app.vault.adapter, directory),
-      fetchUrl: address => ReplayNetwork.obsidian(address, requestUrl),
+    const directory = normalizePath(this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`);
+    const petFile = normalizePath(`${directory}/custom-pet.json`);
+    const adapter = this.app.vault.adapter;
+    const petStore = {
+      async load() {
+        try {
+          if (await adapter.exists(petFile)) return JSON.parse(await adapter.read(petFile));
+        } catch { /* 回退到默认小🥛。 */ }
+        return null;
+      },
+      async save(record) {
+        if (!record) {
+          if (await adapter.exists(petFile)) await adapter.remove(petFile);
+          return;
+        }
+        await adapter.write(petFile, JSON.stringify(record));
+      },
     };
+    let writes = Promise.resolve();
+    this.session = createReplayWebSession(window, {
+      saved,
+      loadFailed,
+      petStore,
+      save: data => {
+        writes = writes.catch(() => {}).then(() => this.saveData(data));
+        return writes;
+      },
+    });
+    this.onVisibility = () => this.session.visibility(document.hidden);
+    document.addEventListener("visibilitychange", this.onVisibility);
     this.registerView(replayViewType, leaf => new ReplayFocusView(leaf, this));
-    this.addRibbonIcon("timer", "打开重放专注钟", () => this.openClock());
-    this.addCommand({ id: "open-clock", name: "打开专注钟", callback: () => this.openClock() });
+    this.addRibbonIcon("timer", "Open VBfocusclock", () => this.openClock());
+    this.addCommand({ id: "open-clock", name: "Open VBfocusclock", callback: () => this.openClock() });
   }
 
   async openClock() {
@@ -64,18 +100,19 @@ module.exports = class ReplayFocusClockPlugin extends Plugin {
 
   async saveReport(filename, blob) {
     const vault = this.app.vault;
-    const folder = "重放专注钟日报";
+    const folder = normalizePath("VBfocusclock Reports");
     if (!vault.getAbstractFileByPath(folder)) await vault.createFolder(folder);
-    let path = folder + "/" + filename;
+    const [stem, ext] = splitFilename(filename);
+    let path = normalizePath(`${folder}/${stem}${ext}`);
     for (let index = 2; vault.getAbstractFileByPath(path); index++) {
-      path = folder + "/" + filename.replace(/\.pdf$/, `-${index}.pdf`);
+      path = normalizePath(`${folder}/${stem}-${index}${ext}`);
     }
     await vault.createBinary(path, await blob.arrayBuffer());
     return path;
   }
 
   onunload() {
+    document.removeEventListener("visibilitychange", this.onVisibility);
     this.session?.dispose();
-    this.app.workspace.detachLeavesOfType(replayViewType);
   }
 };

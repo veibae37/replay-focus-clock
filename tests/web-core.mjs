@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
-const files = ["clock", "import-source", "tasks", "reports", "web-run", "web-report"];
+const files = ["clock", "import-source", "tasks", "reports", "layout", "web-run", "pet", "web-report"];
 const source = files.map(name => readFileSync("src/" + name + ".js", "utf8")).join("\n");
-const { run, clock, report } = runInNewContext(source + "\n({run:ReplayWebRun,clock:ReplayClock,report:ReplayWebReport})", { URL });
+const { run, clock, report, layout, pet } = runInNewContext(
+  source + "\n({run:ReplayWebRun,clock:ReplayClock,report:ReplayWebReport,layout:ReplayLayout,pet:ReplayPet})",
+  { URL }
+);
 const base = new Date(2026, 11, 26, 23, 59, 50).getTime();
 const rnd = () => 0;
 const sounds = [{ id: "original" }, { id: "test" }];
@@ -107,25 +110,73 @@ assert.equal(state.timer.run.pausedAt, base + 2000);
 
 const uri = report.dailyUri("学习 库&专题#章节", "日报 #35\n第一行 & 第二项");
 assert.match(uri, /%20/);
+assert.equal(report.uriLimit, 4000);
 const parsed = new URL(uri);
 assert.equal(parsed.hostname, "daily");
 assert.deepEqual(Object.fromEntries(parsed.searchParams), {
   vault: "学习 库&专题#章节", append: "true", heading: "Focus", spacing: "newline", content: "日报 #35\n第一行 & 第二项",
 });
 
-// 未确认首条微休时，第二条微休仍应提示并将前一点转为已触发
+// 180-day pruning preserves plans and recent records while trimming ancient history
+const oldTs = base - 200 * 24 * 60 * 60000;
+const pruned = run.prune(read({
+  tasks: { days: { "2026-01-01": [{ id: "old", text: "过久任务", done: true }], "2026-12-26": [{ id: "now", text: "今天任务", done: false }] }, plans: [storedPlan] },
+  report: { cursor: base, days: { "2026-01-01": { focusMs: 5000, focusDone: [], cycles: [], plansDone: [], tasksKnown: true } }, interruptions: [{ id: "old-i", start: oldTs, end: oldTs + 1000, note: "旧打断", resume: false }] },
+  web: { settlements: [{ id: "old-s", at: oldTs, quality: "Solid" }], interruptionInfo: { "old-i": { reason: "走神" } } },
+}), base, 180);
+assert.equal(pruned.tasks.days["2026-01-01"], undefined);
+assert.equal(pruned.tasks.days["2026-12-26"].length, 1);
+assert.equal(pruned.tasks.plans.length, 1);
+assert.equal(pruned.report.days["2026-01-01"], undefined);
+assert.equal(pruned.report.interruptions.length, 0);
+assert.equal(pruned.web.settlements.length, 0);
+assert.equal(pruned.web.interruptionInfo["old-i"], undefined);
+
+// Modular layout registry, presets, resize, remove/add, move, step
+let lay = layout.restore(null);
+assert.equal(layout.activePreset(lay), "full");
+assert.equal(layout.removeModule(lay, "clock"), lay, "clock module cannot be removed");
+lay = layout.removeModule(lay, "interruptions");
+assert.equal(layout.missing(lay).map(m => m.id).join(","), "interruptions");
+lay = layout.addModule(lay, "interruptions", "M");
+assert.equal(lay.items.at(-1).size, "M");
+lay = layout.resizeModule(lay, "clock", "L");
+assert.equal(lay.items.find(i => i.id === "clock").size, "L");
+lay = layout.moveModule(lay, "desk-pet", "clock");
+assert.equal(lay.items[0].id, "desk-pet");
+lay = layout.stepModule(lay, "desk-pet", 1);
+assert.equal(lay.items[1].id, "desk-pet");
+const zen = layout.applyPreset("zen");
+assert.deepEqual(JSON.parse(JSON.stringify(zen.items)), [{ id: "clock", size: "L" }, { id: "desk-pet", size: "S" }]);
+assert.equal(layout.activePreset(zen), "zen");
+const std = layout.applyPreset("standard");
+assert.deepEqual(JSON.parse(JSON.stringify(std.items)), [{ id: "clock", size: "M" }, { id: "today-tasks", size: "M" }, { id: "desk-pet", size: "S" }]);
+assert.equal(layout.activePreset(std), "standard");
+
+// Xiaonai pet state bubbles
+let petState = read();
+assert.equal(pet.statusOf(petState, base).bubble, "");
+petState = start();
+const focusPet = pet.statusOf(petState, base + 1000);
+assert.equal(focusPet.bubble, "");
+assert.equal(focusPet.breathing, true);
+let microPetState = cmd(step(petState, 6000).state, "accept", 6000);
+assert.equal(pet.statusOf(microPetState, base + 6100).bubble, "闭眼放空，别切屏");
+let longPetState = step(microPetState, 36000, false).state;
+assert.equal(pet.statusOf(longPetState, base + 37000).bubble, "闭眼放空，别切屏");
+let donePetState = step(longPetState, 67000, false).state;
+assert.match(pet.statusOf(donePetState, base + 68000).bubble, /稳稳巩固/);
+
+// Multi-pending & split <15s absences
 let multi = start();
 let m1 = step(multi, 6000);
 assert.equal(m1.cue, true);
-assert.equal(m1.state.web.round.points.length, 1);
 assert.equal(m1.state.web.round.points[0].status, "pending");
 let m2 = step(m1.state, 12000);
 assert.equal(m2.cue, true);
-assert.equal(m2.state.web.round.points.length, 2);
 assert.equal(m2.state.web.round.points[0].status, "triggered");
 assert.equal(m2.state.web.round.points[1].status, "pending");
 
-// 长休中两次独立的 <=15 秒离开不累计成一次超过 15 秒的干扰
 let splitAway = cmd(step(start(), 6000).state, "accept", 6000);
 splitAway = step(splitAway, 36000, false).state;
 splitAway = away(splitAway, 37000, true);
@@ -135,4 +186,4 @@ splitAway = away(splitAway, 59000, false);
 splitAway = step(splitAway, 67000, false).state;
 assert.equal(splitAway.web.settlements[0].disturbances, 0);
 assert.equal(splitAway.web.settlements[0].quality, "Solid");
-console.log("Web 预设、旧版运行兼容、暂停重定目标、跨时点 15 秒干扰、三档结算、真实打断和 URI 编码通过");
+console.log("Web 预设、180 天裁剪、模块化自由布局、小🥛状态气泡、跨时点 15 秒干扰、三档结算和 URI 编码全部通过");

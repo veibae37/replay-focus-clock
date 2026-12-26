@@ -42,17 +42,20 @@ const ReplayReports = (() => {
     };
     const old = previous.run;
     const next = advanced.run;
+    const sleeping = now - cursor > minute;
     if (old && !report.active && old.pausedAt === null) {
       if (old.phase === "focus") {
-        const end = Math.min(old.focusEnds, now);
-        let start = Math.max(cursor, old.microEnds ?? cursor);
-        while (start < end) {
-          const date = new Date(start);
-          const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
-          const stop = Math.min(end, midnight);
-          if (stop <= start) break;
-          update(localDay(start), day => ({ ...day, focusMs: day.focusMs + stop - start }));
-          start = stop;
+        if (!sleeping) {
+          const end = Math.min(old.focusEnds, now);
+          let start = Math.max(cursor, old.microEnds ?? cursor);
+          while (start < end) {
+            const date = new Date(start);
+            const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
+            const stop = Math.min(end, midnight);
+            if (stop <= start) break;
+            update(localDay(start), day => ({ ...day, focusMs: day.focusMs + stop - start }));
+            start = stop;
+          }
         }
         if (next?.phase !== "focus" && old.focusEnds >= cursor && old.focusEnds <= now) {
           update(localDay(old.focusEnds), day => ({ ...day, focusDone: [...day.focusDone, old.focusEnds] }));

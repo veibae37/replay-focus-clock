@@ -79,6 +79,10 @@ class Handler(BaseHTTPRequestHandler):
             mime, content = "text/html; charset=utf-8", (BUILD / "index.html").read_bytes()
         elif path == "/clock/assets/audio.js":
             mime, content = "text/javascript", (BUILD / "assets/audio.js").read_bytes()
+        elif path == "/clock/assets/pet/xiaonai-idle.mp4":
+            mime, content = "video/mp4", (BUILD / "assets/pet/xiaonai-idle.mp4").read_bytes()
+        elif path == "/clock/assets/pet/xiaonai-static.jpg":
+            mime, content = "image/jpeg", (BUILD / "assets/pet/xiaonai-static.jpg").read_bytes()
         elif path in ("/article", "/blocked"):
             mime = "text/html; charset=utf-8"
             content = '<html><title>导入测试网页</title><script>0</script><main><h1>合成公开文章</h1><p>可阅读的测试正文。</p><img src="https://example.org/should-not-load"></main></html>'.encode()

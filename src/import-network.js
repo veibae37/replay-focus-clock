@@ -44,12 +44,26 @@ const ReplayNetwork = (() => {
   }
 
   async function obsidian(address, requestUrl) {
+    const limit = ReplaySource.maxFile;
+    let timer;
     let response;
-    try { response = await requestUrl({ url: address, method: "GET", throw: false }); }
-    catch { throw error("无法访问来源，可打开来源或导入文件。"); }
+    try {
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(error("读取来源超时，可打开来源或导入文件。")), 12000);
+      });
+      response = await Promise.race([requestUrl({ url: address, method: "GET", throw: false }), timeout]);
+    } catch (cause) {
+      if (cause instanceof ReplayDocuments.ImportError) throw cause;
+      throw error("无法访问来源，可打开来源或导入文件。");
+    } finally {
+      clearTimeout(timer);
+    }
     status(response);
-    if (response.arrayBuffer.byteLength > ReplaySource.maxFile) throw error("来源文件超过 20 MB，已保留链接。");
     const headers = Object.fromEntries(Object.entries(response.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
+    const declared = Number(headers["content-length"]);
+    if ((Number.isFinite(declared) && declared > limit) || response.arrayBuffer.byteLength > limit) {
+      throw error("来源文件超过 20 MB，已保留链接。");
+    }
     return { bytes: response.arrayBuffer, mime: headers["content-type"] ?? "", disposition: headers["content-disposition"] ?? "" };
   }
 

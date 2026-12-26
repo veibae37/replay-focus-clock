@@ -2,38 +2,33 @@
 
 [中文说明 (README_zh.md)](README_zh.md)
 
-A focus timer built around random micro-breaks, wakeful-rest long breaks, interruption logging, and daily study reports. Available both as an **Obsidian plugin** (`VBfocusclock`, plugin ID `replay-focus-clock`) and as a standalone **Web app** at [https://veibaequant.cn/clock](https://veibaequant.cn/clock).
+A modular focus workbench built around random micro-breaks, wakeful-rest long breaks, a desk pet companion (**Xiaonai / 小🥛**), interruption logging, and daily study reports. Available both as an **Obsidian plugin** (`VBfocusclock`, plugin ID `replay-focus-clock`) and as a standalone **Web app** at [https://veibaequant.cn/clock](https://veibaequant.cn/clock).
 
 ## Overview
 
-VBfocusclock combines focused work sessions, brief micro-breaks, structured rest periods, task tracking, and daily review in a single calm workspace:
+VBfocusclock unifies focused work sessions, customizable modular cards, Xiaonai companionship, structured rest, and daily review across both Web and Obsidian:
 
-- **Obsidian Plugin (`VBfocusclock`)**: Runs natively inside Obsidian with digital and analog clock views, random micro-breaks, explicit interruption logging, daily PDF reports saved directly into your vault, and long-term plans with offline DOCX, PDF, Markdown, and public URL document import/preview.
-- **Web App ([veibaequant.cn/clock](https://veibaequant.cn/clock))**: Streamlined browser experience featuring 45m / 60m / 90m presets, single-task focus anchoring, a distraction-free running layout, Replay Purity session stamps, energy self-ratings, and export to PDF, Markdown, or Obsidian Daily Notes via `obsidian://daily`.
+- **Obsidian Plugin (`VBfocusclock` 0.6.0)**: Lightweight offline bundle (`main.js` ~600 KB, well under Obsidian Sync's 5 MB limit) running natively inside Obsidian with modular free layouts persisted to `data.json`, 45/60/90m presets, digital/analog clock views, offline Xiaonai companion, interruption logs, and daily PDF reports saved directly to your vault (`VBfocusclock Reports/`).
+- **Web App ([veibaequant.cn/clock](https://veibaequant.cn/clock))**: Browser workspace with modular free layouts, dual-track floating windows (Document Picture-in-Picture and Canvas-to-Video PiP fallback), single-task focus anchoring, Replay Purity session stamps, energy self-ratings, and export to PDF, Markdown, or Obsidian Daily Notes via `obsidian://daily`.
 
 ## Features
 
-- **Session Presets & Fine-Grained Customization (Web)**:
-  - **Light Sprint (`45m` / `10m` long break)** — default for first-time Web users, continuous mode off.
-  - **Deep Reasoning (`60m` / `15m` long break)** — continuous mode on to respect natural task boundaries.
-  - **Standard Replay (`90m` / `20m` long break)** — classic 90/20 cycle, continuous mode off.
-  - All presets use `20s` micro-breaks at `7–15m` random intervals, with an expandable **Advanced Custom** panel supporting `0.1`-step inputs and next-round application.
-- **Random Micro-Breaks & Wakeful-Rest Long Breaks**:
-  - Timestamp-based countdown (`targetTimestamp - Date.now()`) survives tab switches, reloads, and sleep without duplicate settlements or catch-up chimes.
-  - Micro-break prompts use a lightweight confirmation button (or `Enter`) leading into a low-stimulation rest screen; long breaks enter a calm eyes-closed / distant-gaze state and track continuous away-time exceeding 15 seconds as a rest disturbance.
-- **Digital & Analog Clock Views + Floating Window**:
-  - Switch between clean tabular-numeral digital display and an analog dial with an optional thin red second hand.
-  - Desktop Chrome supports Document Picture-in-Picture floating windows synchronized with the main timer, falling back to an in-page floating panel elsewhere.
-- **Replay Purity Stamps, Interruptions & Energy Self-Rating**:
-  - No mid-session scores or pop-ups. After each session, the settlement card and daily report display a **Replay Purity** stamp (`Solid`, `Encoded`, or `Interrupted`) plus an optional one-click energy rating (`Flow`, `Normal`, `Tired`).
-  - Resetting/abandoning a session requires a 2.5-second hold (mouse, touch, or keyboard) and a reason selection; explicit **Interrupt → Resume** pauses and restores exact elapsed time with quick reasons and notes.
-- **Single-Task Focus & Daily Reports**:
-  - Pin one task from Today's Tasks as the focus anchor above the clock; while running, the task/report sidebar hides cleanly and returns on pause or completion.
-  - Daily reports track net focus time, completed focus blocks, full cycles, tasks, rest disturbances, and interruptions, with local **PDF export**, **Copy Markdown**, and **Write to Obsidian** (`obsidian://daily?vault=...&append=true&heading=Focus&spacing=newline&content=...`).
-- **Obsidian Plugin Extras**:
-  - Includes offline local parsing and preview for `.docx`, `.pdf`, and `.md` files (plus public HTTP/HTTPS links via Obsidian's `requestUrl`), task extraction from documents, and direct PDF report saving into the vault's report folder.
-- **21 Built-in Sound Cues**:
-  - 20 CC0 Kenney interface sounds plus the original 740 Hz sine tone (21 cues total), selectable individually or in non-repeating random mode.
+- **Personalized Modular Layout (Web & Obsidian)**:
+  - Permanent **Clock** module plus 4 freely removable/re-addable modules: **Today's Tasks**, **Daily Report**, **Interruptions**, and **Desk Pet (Xiaonai)**.
+  - Toggle **Customize Layout** (`自定义布局`) to switch each module between `S` / `M` / `L` widths, reorder by drag-and-drop or keyboard arrows (`↑` / `↓`), add back removed modules, or apply 3 one-click presets: **Minimal Zen**, **Standard Two-Column**, and **Full Review**.
+  - During active focus sessions, non-essential modules fold away cleanly into Zen mode and restore automatically on pause or completion.
+- **Xiaonai Desk Pet & Sign-Holding Floating Clock**:
+  - Loops `xiaonai-idle.mp4` muted with automatic fallback to `xiaonai-static.jpg` (respecting `prefers-reduced-motion`) and calm paper speech bubbles aligned with timer phases (hidden during focus with subtle breathing, *"闭眼放空，别切屏"* during micro/long rest, brief encouragement on completion).
+  - Supports uploading custom local images or short videos with automatic alpha transparency detection (preserves alpha without darkening; blends white-background defaults seamlessly into the warm paper surface) plus one-click reset.
+  - Choose between **Classic Minimal** and **Xiaonai Sign-Holding** floating clock styles: Document Picture-in-Picture with hover Pause/Accept controls when supported, automatically falling back to real-time Canvas `captureStream()` standard Video PiP and mobile in-page floating panels.
+- **Session Presets, Precision Timing & Reliability**:
+  - Built-in presets: **Light Sprint (`45m` / `10m`)** default, **Deep Reasoning (`60m` / `15m`, continuous mode on)**, and **Standard Replay (`90m` / `20m`)**, plus collapsible `0.1`-step custom inputs.
+  - Timestamp countdown (`targetTimestamp - Date.now()`) with clock-rollback guard, >60s system sleep exclusion from net focus time, idle/paused tick throttling, 180-day storage pruning, corruption backup, and multi-tab sync.
+- **Replay Purity Stamps, Interruptions & Daily Reports**:
+  - Post-session **Replay Purity** stamp (`Solid`, `Encoded`, or `Interrupted`), optional energy rating (`Flow` / `Normal` / `Tired`), 2.5-second hold reset with reason selection, and explicit **Interrupt → Resume**.
+  - Export daily reports as local **PDF** (downloaded on Web; saved into `VBfocusclock Reports/` in Obsidian), **Copy Markdown**, or **Write to Obsidian** (`obsidian://daily`, with automatic Markdown copy fallback if the encoded URI exceeds 4,000 characters).
+- **Unified 21 Built-in Sound Cues**:
+  - 20 CC0 Kenney interface sounds plus the original 740 Hz sine tone (21 total across Web and Obsidian), with non-repeating random selection, automatic `AudioContext.resume()`, and clear toast feedback when previewing while muted or in continuous mode.
 
 ## Installation
 
@@ -45,13 +40,13 @@ VBfocusclock combines focused work sessions, brief micro-breaks, structured rest
 
 ### Option 2: Manual Installation in Obsidian (GitHub Releases)
 
-1. Download `main.js`, `manifest.json`, and `styles.css` (or unzip `replay-focus-clock-<version>.zip`) from the [latest GitHub Release](https://github.com/veibae37/replay-focus-clock/releases/latest).
+1. Download `main.js`, `manifest.json`, and `styles.css` (or unzip `replay-focus-clock-0.6.0.zip`) from the [latest GitHub Release](https://github.com/veibae37/replay-focus-clock/releases/latest).
 2. Copy `main.js`, `manifest.json`, and `styles.css` into your vault at:
    ```text
    <YourVault>/.obsidian/plugins/replay-focus-clock/
    ```
-   *(All audio cues and document-preview dependencies are bundled in `main.js`.)*
-3. In Obsidian, go to **Settings → Community plugins**, reload the installed plugin list (or restart Obsidian), and enable **VBfocusclock**.
+   *(All 21 audio cues and Xiaonai assets are bundled offline inside `main.js`, totaling ~600 KB.)*
+3. In Obsidian, go to **Settings → Community plugins**, reload installed plugins, and enable **VBfocusclock**.
 
 ### Option 3: Web App
 
@@ -59,27 +54,16 @@ VBfocusclock combines focused work sessions, brief micro-breaks, structured rest
 
 ## Basic Usage
 
-1. **Open the Timer**:
-   - **Obsidian**: Run **Open Focus Clock** (`打开专注钟`) from the Command Palette or click the timer icon in the left ribbon.
-   - **Web**: Open [https://veibaequant.cn/clock](https://veibaequant.cn/clock) and click **Settings** (or the countdown digits) to pick a preset (`45m`, `60m`, or `90m`), customize intervals, switch between digital/analog views, or preview the 21 sound cues.
-2. **Pin a Task & Start Focusing**:
-   - Add tasks in **Today's Tasks** (press `Enter`) and click a task title on Web to pin it above the clock.
-   - Click **Start Focus** (or press `Space` outside inputs/dialogs on Web) to begin. On Web, the sidebar hides automatically while running and reappears when paused or finished.
-3. **Handle Micro-Breaks & Long Breaks**:
-   - When a micro-break cue arrives on Web, click **Start Micro-Break** or press `Enter` to enter the low-stimulation short break.
-   - When the focus block ends, rest during the calm long-break screen (eyes closed or looking away from the screen). Avoid switching tabs for more than 15 continuous seconds during long rest if you want an undisturbed (`Solid`) session.
-4. **Log Interruptions & Resume**:
-   - If you must step away, click **Interrupt** (`打断`) to freeze the timer and mute cues; choose a quick reason or add a note, then click **Resume** (`回来继续`) when back.
-   - To abandon an active Web session, hold the reset button for 2.5 seconds and pick a reason.
-5. **Review & Export Daily Reports**:
-   - Open the **Daily Report** tab to inspect net focus duration, completed blocks, full cycles, Replay Purity stamps, tasks, and interruptions by date.
-   - Export a local **PDF** (downloaded in Web, or saved directly to your vault in Obsidian), **Copy Markdown**, or click **Write to Obsidian** on Web to append the dated report to today's Daily Note via `obsidian://daily`.
-
-## Scope & Platform Notes
-
-- **Foreground Timing**: Both the Web app and Obsidian plugin rely on foreground execution. After device sleep or background throttling, timers reconcile from timestamps without firing catch-up chimes.
-- **Local Storage**: Web data is stored in browser `localStorage` (preserving existing legacy plans and IndexedDB attachments without destructive migration); Obsidian plugin data is stored inside the vault's plugin directory.
-- **Obsidian URI Compatibility**: Web's **Write to Obsidian** action only fires on explicit user confirmation and uses `obsidian://daily?vault=...&append=true&heading=Focus&spacing=newline&content=...` per the [Obsidian URI specification](https://obsidian.md/help/uri). Support for `heading` and `spacing` depends on the installed Obsidian client version (for example, Obsidian 1.8.9 appends cleanly to the end of today's daily note).
+1. **Open the Workbench**:
+   - **Obsidian**: Run **Open VBfocusclock** from the Command Palette or click the timer icon in the left ribbon.
+   - **Web**: Visit [https://veibaequant.cn/clock](https://veibaequant.cn/clock) and click **Customize Layout** (`自定义布局`) to pick a layout preset or arrange modules freely.
+2. **Configure Presets, Audio & Floating Style**:
+   - Click **Settings** (`设置`) or the countdown digits to pick `45m` / `60m` / `90m`, switch between digital and analog dial (with optional red second hand), pick **Classic** or **Xiaonai Sign-Holding** floating mode, preview the 21 cues, or upload a custom desk pet avatar.
+3. **Focus, Micro-Breaks & Rest**:
+   - Add tasks in **Today's Tasks** and click a task title to pin it above the clock, then press **Start Focus** (or `Space`).
+   - Confirm micro-breaks via the button or `Enter`, rest during the low-stimulation micro/long break screens, and use **Interrupt → Resume** whenever you step away.
+4. **Review & Export Daily Reports**:
+   - Inspect net focus time, Replay Purity stamps, tasks, rest disturbances, and interruptions in **Daily Report** and **Interruptions**, then export **PDF**, **Copy Markdown**, or **Write to Obsidian**.
 
 ## Research Basis
 
@@ -93,14 +77,14 @@ Evidence supporting brief **wakeful rest** for memory consolidation is relativel
 - Dianita, O., Kitayama, K., Ueda, K., Ishii, H., Shimoda, H., & Obayashi, F. (2024). [Systematic micro-breaks affect concentration during cognitive comparison tasks: quantitative and qualitative measurements](https://doi.org/10.1007/s43674-024-00074-6) (fixed-schedule micro-break reference; see [docs/guide.md](docs/guide.md)).
 - Kenney [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/); see [docs/audio-licenses.md](docs/audio-licenses.md).
 
-## Documentation & Build
+## Documentation & Pure-Node Build
 
 - Chinese README: [README_zh.md](README_zh.md)
 - Detailed Usage Guide (Chinese): [docs/guide.md](docs/guide.md)
 - Verification & Build Hashes: [docs/verification.md](docs/verification.md)
-- Web Deployment: Copy [dist/web/clock/](dist/web/clock/) to your site's `clock/` path (runtime loads only `/clock/` and `/clock/assets/audio.js`).
-- Reproducible Build: Requires Node.js 22+ and Python 3.10+. Run `npm ci && npm run build` to rebuild `index.html`, `dist/web/clock/`, `dist/obsidian/`, and the release ZIP.
+- Web Deployment: Copy [dist/web/clock/](dist/web/clock/) to your site's `clock/` path (static assets: `/clock/index.html`, `/clock/assets/audio.js`, `/clock/assets/pet/xiaonai-idle.mp4`, `/clock/assets/pet/xiaonai-static.jpg`).
+- Reproducible Pure-Node Build: Requires **Node.js 22+** only (zero Python or external npm build dependencies). Run `npm run build` to rebuild `index.html`, `dist/web/clock/`, `dist/obsidian/`, and `dist/replay-focus-clock-0.6.0.zip`.
 
 ## License
 
-Original source code is licensed under the [MIT License](LICENSE). Bundled audio cues and document-preview dependencies retain their respective licenses: [Audio Licenses](docs/audio-licenses.md) · [Document Dependency Licenses](docs/document-licenses.md).
+Original source code is licensed under the [MIT License](LICENSE). Bundled audio cues retain their CC0 1.0 license: [Audio Licenses](docs/audio-licenses.md).
