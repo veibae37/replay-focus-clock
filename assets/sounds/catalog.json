@@ -1,0 +1,22 @@
+[
+  {"pack":"interface","name":"back_001","label":"轻点回弹"},
+  {"pack":"interface","name":"back_002","label":"低声回弹"},
+  {"pack":"interface","name":"bong_001","label":"柔和闷咚"},
+  {"pack":"interface","name":"click_001","label":"清脆轻击"},
+  {"pack":"interface","name":"close_001","label":"合扣"},
+  {"pack":"interface","name":"drop_001","label":"轻落"},
+  {"pack":"interface","name":"glass_002","label":"细玻璃响"},
+  {"pack":"interface","name":"glass_005","label":"轻碰杯沿"},
+  {"pack":"interface","name":"pluck_001","label":"轻拨"},
+  {"pack":"interface","name":"select_007","label":"短触"},
+  {"pack":"interface","name":"tick_004","label":"轻嗒"},
+  {"pack":"interface","name":"toggle_004","label":"软开关"},
+  {"pack":"ui","name":"click1","label":"浅按键"},
+  {"pack":"ui","name":"click3","label":"圆润按键"},
+  {"pack":"ui","name":"click5","label":"微脆按键"},
+  {"pack":"ui","name":"mouseclick1","label":"鼠标轻按"},
+  {"pack":"ui","name":"mouserelease1","label":"鼠标松键"},
+  {"pack":"ui","name":"rollover2","label":"轻扫"},
+  {"pack":"ui","name":"switch12","label":"低声拨钮"},
+  {"pack":"ui","name":"switch13","label":"短拨钮"}
+]

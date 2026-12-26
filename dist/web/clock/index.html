@@ -1,0 +1,1186 @@
+<!doctype html>
+<!-- 由 python tools/build.py 生成。 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3ee">
+  <link rel="icon" href="data:,">
+  <title>重放专注钟</title>
+  <style id="theme">
+.replay-surface {
+  color-scheme: light;
+  --paper: #f7f3ee;
+  --card: #fffdf9;
+  --ink: #30221f;
+  --muted: #6d5b54;
+  --line: #e8ddd4;
+  --red: #aa352b;
+  --red-dark: #8c271f;
+  --tint: #f9e9e3;
+  --phase: var(--red);
+  --phase-tint: var(--tint);
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+.replay-surface *, .replay-surface *::before, .replay-surface *::after { box-sizing: border-box; }
+.replay-page { margin: 0; min-width: 0; min-height: 100vh; }
+.replay-surface [hidden] { display: none !important; }
+.replay-surface button, .replay-surface input { font: inherit; }
+.replay-surface button {
+  cursor: pointer;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--card);
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.replay-surface button:hover { background: #f4ece5; }
+.replay-surface button:disabled { opacity: .48; cursor: default; }
+.replay-surface :focus-visible { outline: 3px solid #b34d40; outline-offset: 3px; }
+.replay-surface a { color: var(--red-dark); }
+.replay-surface .site-header {
+  max-width: 1136px;
+  margin: auto;
+  padding: 26px clamp(16px, 5vw, 52px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.replay-surface .brand { display: flex; align-items: center; gap: 11px; }
+.replay-surface .brand h1 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: .055em; }
+.replay-surface .brand-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 11px;
+  background: var(--red);
+  color: white;
+}
+.replay-surface .brand-icon::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.replay-surface .brand-icon::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 5px;
+  height: 6px;
+  border-left: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translate(2px, -2px);
+}
+.replay-surface .workspace {
+  width: min(580px, calc(100% - 32px));
+  margin: clamp(16px, 6vh, 74px) auto 42px;
+}
+.replay-surface .clock-card {
+  overflow: hidden;
+  padding: clamp(18px, 5vw, 34px);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 14px 40px #4a2d1a0c;
+}
+.replay-surface .clock-card[data-phase="micro"], .replay-surface .clock-card[data-phase="long"], .replay-surface .clock-card[data-phase="waiting"] {
+  --phase: #32665a;
+  --phase-tint: #e9f0ea;
+}
+.replay-surface .card-header, .replay-surface .mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.replay-surface .phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--phase);
+  background: var(--phase-tint);
+}
+.replay-surface .phase::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50%; }
+.replay-surface .float-button { color: var(--muted); }
+.replay-surface .float-button::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 10px;
+  margin-right: 7px;
+  vertical-align: 0;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  box-shadow: inset -4px -3px currentColor;
+}
+.replay-surface .timer-area { margin: clamp(24px, 6vw, 46px) 0 24px; text-align: center; }
+.replay-surface .timer {
+  border: 0;
+  padding: 2px 12px 8px;
+  background: transparent;
+  font-size: clamp(64px, 16vw, 128px);
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.05em;
+  line-height: 1.05;
+}
+.replay-surface .timer:hover { background: var(--phase-tint); }
+.replay-surface .edit-hint { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.replay-surface .progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  background: var(--phase-tint);
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.replay-surface .progress::-webkit-progress-bar { background: var(--phase-tint); }
+.replay-surface .progress::-webkit-progress-value { background: var(--phase); border-radius: 10px; }
+.replay-surface .progress::-moz-progress-bar { background: var(--phase); border-radius: 10px; }
+.replay-surface .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+.replay-surface .actions button { min-height: 48px; }
+.replay-surface .primary { color: #fff; background: var(--red); border-color: var(--red); }
+.replay-surface .primary:hover { color: #fff; background: var(--red-dark); border-color: var(--red-dark); }
+.replay-surface .actions .primary { min-width: 128px; }
+.replay-surface .pending {
+  margin-top: 18px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #ecf2ed;
+  border-radius: 12px;
+  color: #295748;
+}
+.replay-surface .pending span { margin-right: auto; font-size: 14px; font-weight: 700; }
+.replay-surface .mode-row { margin-top: 16px; padding: 15px 17px; background: #fbf8f3; border: 1px solid var(--line); border-radius: 14px; }
+.replay-surface .mode-row strong { font-size: 14px; }
+.replay-surface .mode-row p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.replay-surface .switch { position: relative; width: 54px; height: 44px; flex: none; padding: 0; border: 0; background: transparent; }
+.replay-surface .switch:hover { background: var(--tint); }
+.replay-surface .switch::before, .replay-surface .switch::after { content: ""; position: absolute; border-radius: 20px; }
+.replay-surface .switch::before { inset: 11px 7px; background: #807069; }
+.replay-surface .switch::after { inset: 14px auto auto 10px; width: 16px; height: 16px; background: white; }
+.replay-surface .switch[aria-checked="true"]::before { background: var(--red); }
+.replay-surface .switch[aria-checked="true"]::after { left: 28px; }
+.replay-surface .details { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.replay-surface .storage-note { margin-top: 12px; }
+.replay-surface .float {
+  position: fixed;
+  z-index: 1;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(376px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 14px 45px #4a2d1a34;
+}
+.replay-surface.pip { background: var(--card); }
+.replay-surface .float-header { padding: 10px 14px; background: var(--paper); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.replay-surface .float-header strong { font-size: 13px; }
+.replay-surface .float-header button { min-height: 36px; padding: 0 10px; }
+.replay-surface .float-tools { display: flex; gap: 5px; }
+.replay-surface.compact .clock-card, .replay-surface .compact .clock-card { padding: 14px 16px; box-shadow: none; border: 0; border-radius: 0; }
+.replay-surface.compact .timer-area, .replay-surface .compact .timer-area { margin: 10px 0 14px; }
+.replay-surface.compact .timer, .replay-surface .compact .timer { font-size: clamp(56px, 22vw, 84px); }
+.replay-surface.compact .edit-hint, .replay-surface .compact .edit-hint { margin-top: 4px; }
+.replay-surface.compact .details, .replay-surface .compact .details { padding: 0 14px 12px; margin: 0; }
+.replay-surface.compact .mode-row, .replay-surface .compact .mode-row { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 4px 16px; }
+.replay-surface.compact .mode-row p, .replay-surface .compact .mode-row p { display: none; }
+.replay-surface.compact .actions, .replay-surface .compact .actions { margin-top: 14px; }
+.replay-surface.compact .actions button, .replay-surface .compact .actions button, .replay-surface.compact .pending button, .replay-surface .compact .pending button { min-height: 40px; padding: 0 10px; }
+.replay-surface.compact .actions .primary, .replay-surface .compact .actions .primary { min-width: 0; }
+.replay-surface dialog {
+  width: min(450px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: clamp(14px, 5vw, 25px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  background: var(--card);
+}
+.replay-surface dialog::backdrop { background: #2e201b72; }
+.replay-surface dialog h2 { margin: 0; font-size: 21px; }
+.replay-surface .dialog-note { margin: 6px 0 16px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.replay-surface .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.replay-surface .form-grid label { display: grid; gap: 5px; font-size: 13px; font-weight: 650; }
+.replay-surface .form-grid input { min-width: 0; width: 100%; padding: 8px 10px; border: 1px solid #cbb9ad; border-radius: 8px; color: var(--ink); background: white; font-size: 16px; }
+.replay-surface .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.replay-surface .error { margin: 10px 0 0; font-size: 13px; color: var(--red-dark); }
+@media (max-width: 380px) {
+  .replay-surface .site-header { padding: 18px 16px; }
+  .replay-surface .brand h1 { font-size: 16px; }
+  .replay-surface .card-header button { padding: 0 10px; }
+  .replay-surface .workspace { margin-top: 12px; }
+  .replay-surface .actions { gap: 6px; }
+}
+
+.replay-surface .sound-panel { margin: 15px auto 0; }
+.replay-surface .sound-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; }
+.replay-surface .sound-row label { display: flex; gap: 7px; align-items: center; font-size: 13px; font-weight: 650; }
+.replay-surface .sound-row button { padding: 0 12px; }
+.replay-surface .cue-select, .replay-surface .task-date, .replay-surface .work-form input, .replay-surface .work-edit input { min-height: 42px; min-width: 0; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--card); font: inherit; padding: 7px 9px; }
+.replay-surface .cue-select, .replay-surface .task-date { font-size: 14px; }
+.replay-surface .cue-select { width: 122px; }
+.replay-surface .cue-status { margin: 7px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
+.replay-surface .work-card { margin-top: 16px; padding: clamp(13px, 3vw, 21px); border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.replay-surface .work-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.replay-surface .work-head h2 { margin: 0; font-size: 17px; }
+.replay-surface .work-form { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.replay-surface .work-form input, .replay-surface .work-edit input { font-size: 16px; }
+.replay-surface .work-form input[type="text"] { flex: 1 1 155px; }
+.replay-surface .work-form input[type="date"] { width: 128px; }
+.replay-surface .work-form button { flex: none; }
+.replay-surface .due-label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+.replay-surface .work-list { display: grid; padding: 0; margin: 0; list-style: none; }
+.replay-surface .work-item { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 4px 10px; border-top: 1px solid var(--line); padding: 6px 0; margin-top: 8px; }
+.replay-surface .item-label { display: flex; align-items: center; min-height: 37px; min-width: 0; flex: 1 1 120px; gap: 9px; padding: 0 3px; }
+.replay-surface .item-label input { flex: none; accent-color: var(--red); width: 17px; height: 17px; margin: 0; }
+.replay-surface .item-content { display: grid; min-width: 0; gap: 3px; }
+.replay-surface .item-title { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 14px; }
+.replay-surface .is-done .item-title { color: var(--muted); text-decoration: line-through; }
+.replay-surface .item-due { font-size: 12px; color: var(--muted); }
+.replay-surface .task-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-inline-start: auto; }
+.replay-surface .task-actions button { min-height: 34px; padding: 0 8px; font-size: 12px; }
+.replay-surface .work-empty { margin: 11px 0 0; color: var(--muted); font-size: 13px; }
+.replay-surface .work-edit h2 { margin-bottom: 14px; }
+.replay-surface .work-edit label { display: grid; margin: 8px 0 0; gap: 4px; font-size: 13px; }
+.replay-surface .sr-only { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+.replay-obsidian-content { padding: 0 !important; }
+.replay-plugin { background: var(--paper); color: var(--ink); padding: 16px 12px; min-height: 100%; margin-inline: auto; max-width: 600px; container-type: inline-size; }
+.replay-plugin .clock-card { padding: 16px; }
+.replay-plugin .timer-area { margin: 14px 0; }
+.replay-plugin button { height: auto; box-shadow: none; }
+.replay-plugin button.timer { background: transparent; font-size: min(60px, 17vw); font-size: clamp(34px, 17cqi, 76px); }
+.replay-plugin button.timer:hover { background: var(--phase-tint); }
+.replay-plugin button.switch { height: 44px; }
+.replay-plugin .work-card { padding: 12px; }
+@media (pointer: coarse) {
+  .replay-surface .task-actions button { min-height: 44px; }
+  .replay-surface .item-label { min-height: 44px; }
+}
+  </style>
+</head>
+<body class="replay-page replay-surface">
+  <header class="site-header">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"></span><h1>重放专注钟</h1></div>
+  </header>
+  <main class="workspace" id="main-view"></main>
+  <noscript>请在浏览器中启用 JavaScript 以使用计时。</noscript>
+  <script src="./assets/audio.js"></script>
+  <script>
+const ReplayTemplates = "<template id=\"clock-template\">\n  <section class=\"clock-card\" aria-label=\"专注计时器\">\n    <div class=\"card-header\">\n      <span class=\"phase\" role=\"status\"></span>\n      <button class=\"float-button\" type=\"button\" aria-expanded=\"false\">悬浮</button>\n    </div>\n    <div class=\"timer-area\">\n      <button class=\"timer\" type=\"button\" aria-label=\"编辑计时设置\" aria-haspopup=\"dialog\"><span role=\"timer\"></span></button>\n      <p class=\"edit-hint\">点击倒计时调整设置</p>\n    </div>\n    <progress class=\"progress\" max=\"1\" value=\"0\" aria-label=\"当前阶段进度\"></progress>\n    <div class=\"actions\">\n      <button class=\"primary toggle\" type=\"button\">开始专注</button>\n      <button class=\"reset\" type=\"button\">重置</button>\n      <button class=\"skip-active\" type=\"button\" hidden>跳过微休</button>\n    </div>\n    <div class=\"pending\" hidden>\n      <span role=\"status\">可以微休了</span>\n      <button class=\"accept\" type=\"button\">开始微休</button>\n      <button class=\"skip-pending\" type=\"button\">跳过</button>\n    </div>\n  </section>\n  <section class=\"mode-row\" aria-label=\"计时模式\">\n    <div>\n      <strong>连续模式</strong>\n      <p>随机提醒只做标记，微休和长休由你确认开始。</p>\n    </div>\n    <button class=\"switch\" type=\"button\" role=\"switch\" aria-label=\"连续模式\" aria-checked=\"false\"></button>\n  </section>\n  <p class=\"details summary\"></p>\n  <p class=\"details storage-note\" role=\"status\" hidden>暂时未能保存数据。</p>\n</template>\n<template id=\"sound-template\">\n  <section class=\"sound-panel\" aria-label=\"提示音\">\n    <div class=\"sound-row\">\n      <label>提示音 <select class=\"cue-select\"></select></label>\n      <button class=\"preview-cue\" type=\"button\">试听</button>\n      <button class=\"mute-cue\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\">静音</button>\n    </div>\n    <p class=\"cue-status\" role=\"status\" hidden></p>\n  </section>\n</template>\n<template id=\"float-header-template\">\n  <div class=\"float-header\">\n    <strong class=\"float-label\"></strong>\n    <div class=\"float-tools\">\n      <button class=\"float-sound\" type=\"button\" aria-label=\"静音\" aria-pressed=\"false\"></button>\n      <button class=\"collapse\" type=\"button\">收起</button>\n    </div>\n  </div>\n</template>\n<template id=\"settings-template\">\n  <dialog aria-label=\"计时设置\">\n    <form novalidate>\n      <h2>计时设置</h2>\n      <p class=\"dialog-note\">学习段包含微休，最后 10 分钟保留给专注。短学习段会缩短保护时间。计时中保存的设置从下一轮生效。</p>\n      <div class=\"form-grid\">\n        <label>学习段（分钟）<input type=\"number\" name=\"focus\" required autofocus></label>\n        <label>长休（分钟）<input type=\"number\" name=\"long\" required></label>\n        <label>随机间隔下界（分钟）<input type=\"number\" name=\"min\" required></label>\n        <label>随机间隔上界（分钟）<input type=\"number\" name=\"max\" required></label>\n        <label>微休（秒）<input type=\"number\" name=\"micro\" required></label>\n      </div>\n      <p class=\"error\" role=\"alert\" hidden></p>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n<template id=\"tasks-template\">\n  <section class=\"work-card\" aria-label=\"今日任务\">\n    <div class=\"work-head\">\n      <h2>今日任务</h2>\n      <select class=\"task-date\" aria-label=\"查看近 7 天\"></select>\n    </div>\n    <form class=\"new-task work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新任务\" placeholder=\"写下要做的事\" maxlength=\"180\" required>\n      <button class=\"primary\" type=\"submit\">添加任务</button>\n    </form>\n    <ul class=\"task-list work-list\"></ul>\n    <p class=\"task-empty work-empty\">今天还没有任务。</p>\n    <p class=\"task-status sr-only\" role=\"status\"></p>\n  </section>\n  <section class=\"work-card\" aria-label=\"长期计划\">\n    <div class=\"work-head\"><h2>长期计划</h2></div>\n    <form class=\"new-plan work-form\">\n      <input type=\"text\" name=\"text\" aria-label=\"新计划\" placeholder=\"写下长期计划\" maxlength=\"180\" required>\n      <label class=\"due-label\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <button class=\"primary\" type=\"submit\">添加计划</button>\n    </form>\n    <ul class=\"plan-list work-list\"></ul>\n    <p class=\"plan-empty work-empty\">还没有长期计划。</p>\n  </section>\n  <dialog class=\"work-edit\" aria-label=\"编辑\">\n    <form class=\"work-edit-form\">\n      <h2></h2>\n      <label>内容 <input type=\"text\" name=\"text\" maxlength=\"180\" required autofocus></label>\n      <label class=\"edit-due\">目标日期（可选） <input type=\"date\" name=\"due\"></label>\n      <div class=\"dialog-actions\">\n        <button class=\"cancel\" type=\"button\">取消</button>\n        <button class=\"primary\" type=\"submit\">保存</button>\n      </div>\n    </form>\n  </dialog>\n</template>\n";
+// 独立计时逻辑。时间戳和随机数由调用方传入，不依赖 DOM、音频或存储。
+const ReplayClock = (() => {
+  const minute = 60000;
+  const defaults = Object.freeze({ focus: 90, long: 20, min: 7, max: 15, micro: 20 });
+  const fields = {
+    focus: { label: "学习段", min: 0.1, max: 240, step: 0.1, unit: "分钟" },
+    long: { label: "长休", min: 0.1, max: 120, step: 0.1, unit: "分钟" },
+    min: { label: "随机间隔下界", min: 0.1, max: 120, step: 0.1, unit: "分钟" },
+    max: { label: "随机间隔上界", min: 0.1, max: 120, step: 0.1, unit: "分钟" },
+    micro: { label: "微休", min: 1, max: 120, step: 1, unit: "秒" },
+  };
+
+  function validate(settings) {
+    for (const [name, field] of Object.entries(fields)) {
+      const value = settings?.[name];
+      if (!Number.isFinite(value) || value < field.min || value > field.max) {
+        return { name, message: `${field.label}须在 ${field.min}～${field.max} ${field.unit}之间。` };
+      }
+      if (Math.abs(value / field.step - Math.round(value / field.step)) > 1e-8) {
+        return { name, message: `${field.label}请按 ${field.step} ${field.unit}填写。` };
+      }
+    }
+    if (settings.min > settings.max) return { name: "max", message: "随机间隔上界须大于或等于下界。" };
+    return null;
+  }
+
+  function initial() {
+    return { settings: { ...defaults }, continuous: false, muted: false, run: null };
+  }
+
+  function restore(saved) {
+    const state = initial();
+    if (!saved || typeof saved !== "object") return state;
+    if (!validate(saved.settings)) state.settings = saved.settings;
+    state.continuous = saved.continuous === true;
+    state.muted = saved.muted === true;
+    const run = saved.run;
+    if (run && !validate(run.settings) && ["focus", "waiting", "long", "done"].includes(run.phase)
+      && Number.isFinite(run.focusEnds) && Number.isFinite(run.next)
+      && [run.pausedAt, run.microEnds, run.longEnds].every(value => value === null || Number.isFinite(value))
+      && (run.phase !== "long" || Number.isFinite(run.longEnds)) && typeof run.pending === "boolean") {
+      state.run = run;
+    }
+    return state;
+  }
+
+  function interval(settings, random) {
+    return Math.round((settings.min + (settings.max - settings.min) * random()) * minute);
+  }
+
+  function microCutoff(run) {
+    const protection = Math.min(10 * minute, run.settings.focus * minute / 2);
+    return run.focusEnds - protection - run.settings.micro * 1000;
+  }
+
+  function startLong(run, now) {
+    return { ...run, phase: "long", longEnds: now + run.settings.long * minute, microEnds: null, pending: false };
+  }
+
+  function advance(state, now, random, live) {
+    let run = state.run;
+    let cue = false;
+    if (!run || run.pausedAt !== null) return { state, cue };
+    if (run.phase === "focus" && now >= run.focusEnds) {
+      run = state.continuous
+        ? { ...run, phase: "waiting", pending: false, microEnds: null }
+        : startLong(run, run.focusEnds);
+    }
+    if (run.phase === "long" && now >= run.longEnds) run = { ...run, phase: "done" };
+    if (run.phase === "focus") {
+      const cutoff = microCutoff(run);
+      if (run.pending && now > cutoff) run = { ...run, pending: false };
+      const microEnds = run.microEnds;
+      if (microEnds !== null && now >= microEnds) run = { ...run, microEnds: null };
+      if (run.next <= now && run.next <= cutoff) {
+        run = { ...run };
+        while (run.next <= now && run.next <= cutoff) {
+          const due = run.next;
+          run.next += interval(run.settings, random);
+          // 页面错过提醒时继续推进候选时间，避免补响。
+          if (!live || now - due > 1500 || now > cutoff || (microEnds !== null && due < microEnds)) continue;
+          if (state.continuous) {
+            run.pending = true;
+          } else {
+            run.microEnds = now + run.settings.micro * 1000;
+            cue = !state.muted;
+          }
+        }
+      }
+    }
+    return { state: run === state.run ? state : { ...state, run }, cue };
+  }
+
+  function act(state, action, now, random, settings) {
+    const run = state.run;
+    switch (action) {
+      case "save":
+        return validate(settings) ? state : { ...state, settings: { ...settings } };
+      case "mute":
+        return { ...state, muted: !state.muted };
+      case "continuous":
+        return { ...state, continuous: !state.continuous, run: run?.pending ? { ...run, pending: false } : run };
+      case "reset":
+        return { ...state, run: null };
+      case "toggle":
+        if (!run || run.phase === "done") {
+          return { ...state, run: {
+            settings: state.settings, phase: "focus", focusEnds: now + state.settings.focus * minute,
+            next: now + interval(state.settings, random), pausedAt: null, microEnds: null, longEnds: null, pending: false,
+          } };
+        }
+        if (run.phase === "waiting") return { ...state, run: startLong(run, now) };
+        if (run.pausedAt === null) return { ...state, run: { ...run, pausedAt: now } };
+        const delay = now - run.pausedAt;
+        return { ...state, run: {
+          ...run, pausedAt: null, focusEnds: run.focusEnds + delay, next: run.next + delay,
+          microEnds: run.microEnds === null ? null : run.microEnds + delay,
+          longEnds: run.longEnds === null ? null : run.longEnds + delay,
+        } };
+      case "accept":
+        if (run?.pending && run.pausedAt === null && now <= microCutoff(run)) {
+          return { ...state, run: { ...run, pending: false, microEnds: now + run.settings.micro * 1000 } };
+        }
+        return state;
+      case "skip-pending":
+        return run?.pending ? { ...state, run: { ...run, pending: false } } : state;
+      case "skip-active":
+        return run?.microEnds != null ? { ...state, run: { ...run, microEnds: null } } : state;
+      default:
+        return state;
+    }
+  }
+
+  function display(state, now) {
+    const run = state.run;
+    if (!run) return { phase: "idle", ms: state.settings.focus * minute, progress: 0, paused: false };
+    const current = run.pausedAt ?? now;
+    const phase = run.microEnds !== null ? "micro" : run.phase;
+    const segments = {
+      focus: [run.focusEnds, run.settings.focus * minute],
+      micro: [run.microEnds, run.settings.micro * 1000],
+      long: [run.longEnds, run.settings.long * minute],
+      waiting: [current, 1],
+      done: [current, 1],
+    };
+    const [ends, duration] = segments[phase];
+    const ms = Math.max(0, ends - current);
+    return { phase, ms, progress: Math.max(0, 1 - ms / duration), paused: run.pausedAt !== null };
+  }
+
+  return { fields, validate, restore, advance, act, display };
+})();
+
+const ReplayTasks = (() => {
+  const textLimit = 180;
+  const dateKey = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, "0")).join("-");
+
+  function recent(now) {
+    const local = new Date(now);
+    return Array.from({ length: 7 }, (_, offset) => {
+      const day = new Date(local.getFullYear(), local.getMonth(), local.getDate() - offset, 12);
+      return dateKey(day);
+    });
+  }
+
+  function dateValue(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
+    const day = new Date(value + "T12:00:00");
+    return Number.isFinite(day.getTime()) && dateKey(day) === value ? value : "";
+  }
+
+  function title(value) {
+    return typeof value === "string" ? value.trim().slice(0, textLimit) : "";
+  }
+
+  function restore(saved) {
+    const readRows = (rows, plan) => {
+      if (!Array.isArray(rows)) return [];
+      const used = new Set();
+      return rows.flatMap(row => {
+        const text = title(row?.text);
+        if (!text || typeof row.id !== "string" || !row.id || used.has(row.id)) return [];
+        used.add(row.id);
+        return [{ id: row.id, text, done: row.done === true, ...(plan ? { due: dateValue(row.due) } : {}) }];
+      });
+    };
+    const days = Object.fromEntries(Object.entries(saved?.days ?? {}).flatMap(([key, rows]) =>
+      dateValue(key) ? [[key, readRows(rows, false)]] : []));
+    return { days, plans: readRows(saved?.plans, true) };
+  }
+
+  function change(state, action, payload, now, makeId) {
+    const day = dateKey(new Date(now));
+    const isPlan = action.startsWith("plan-");
+    const rows = isPlan ? state.plans : state.days[day] ?? [];
+    const { id, text, due } = payload;
+    let updated;
+    if (action === "task-from-plan") {
+      const plan = state.plans.find(row => row.id === id);
+      if (!plan) return state;
+      updated = [...rows, { id: makeId(), text: plan.text, done: false }];
+    } else if (action.endsWith("-add")) {
+      if (!title(text)) return state;
+      updated = [...rows, { id: makeId(), text: title(text), done: false, ...(isPlan ? { due: dateValue(due) } : {}) }];
+    } else {
+      if (!isPlan && payload.day !== day) return state;
+      const existing = rows.find(row => row.id === id);
+      if (!existing) return state;
+      if (action === "task-delete") updated = rows.filter(row => row.id !== id);
+      if (action.endsWith("-toggle")) updated = rows.map(row => row === existing ? { ...row, done: !row.done } : row);
+      if (action.endsWith("-edit") && title(text)) {
+        updated = rows.map(row => row === existing ? { ...row, text: title(text), ...(isPlan ? { due: dateValue(due) } : {}) } : row);
+      }
+    }
+    if (!updated) return state;
+    return isPlan ? { ...state, plans: updated } : { ...state, days: { ...state.days, [day]: updated } };
+  }
+
+  return { recent, restore, change, textLimit };
+})();
+
+const ReplayAudio = (() => {
+  const original = "original";
+  const randomKey = "random";
+
+  function restore(saved) {
+    const selection = saved?.selection;
+    return {
+      selection: selection === original || ReplayClips.some(clip => clip.id === selection) ? selection : randomKey,
+      last: ReplayClips.some(clip => clip.id === saved?.last) ? saved.last : null,
+    };
+  }
+
+  function choose(state, random) {
+    if (state.selection === original) return { id: original, label: "原版短音" };
+    if (state.selection !== randomKey) return ReplayClips.find(clip => clip.id === state.selection);
+    const pool = ReplayClips.filter(clip => clip.id !== state.last);
+    return pool[Math.floor(random() * pool.length)];
+  }
+
+  function create(win) {
+    const AudioContext = win.AudioContext ?? win.webkitAudioContext;
+    const buffers = new Map();
+    let context;
+    let playing;
+    let generation = 0;
+
+    function unlock() {
+      if (!AudioContext) return Promise.resolve(false);
+      try {
+        context ??= new AudioContext();
+        if (context.state === "running") return Promise.resolve(true);
+        return context.resume().then(() => context.state === "running", () => false);
+      } catch {
+        return Promise.resolve(false);
+      }
+    }
+
+    function stop() {
+      generation++;
+      if (playing) {
+        try { playing.stop(); } catch { /* 已播放完毕。 */ }
+        playing = null;
+      }
+    }
+
+    function decode(clip) {
+      if (!buffers.has(clip.id)) {
+        const bytes = Uint8Array.from(win.atob(clip.wav), character => character.charCodeAt(0));
+        const pending = new Promise((resolve, reject) => context.decodeAudioData(bytes.buffer, resolve, reject));
+        buffers.set(clip.id, pending);
+        pending.catch(() => buffers.delete(clip.id));
+      }
+      return buffers.get(clip.id);
+    }
+
+    async function play(clip, preview, allowed) {
+      stop();
+      const request = generation;
+      if (preview && !await unlock()) return false;
+      if (context?.state !== "running" || request !== generation || !allowed()) return false;
+      const gain = context.createGain();
+      const now = context.currentTime;
+      try {
+        if (clip.id === original) {
+          const tone = context.createOscillator();
+          tone.type = "sine";
+          tone.frequency.setValueAtTime(740, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.17, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          tone.connect(gain).connect(context.destination);
+          playing = tone;
+          tone.start(now);
+          tone.stop(now + 0.17);
+        } else {
+          const buffer = await decode(clip);
+          if (request !== generation || context.state !== "running" || !allowed()) return false;
+          const source = context.createBufferSource();
+          source.buffer = buffer;
+          gain.gain.value = 0.55;
+          source.connect(gain).connect(context.destination);
+          playing = source;
+          source.start();
+        }
+        const source = playing;
+        source.onended = () => {
+          source.disconnect();
+          gain.disconnect();
+          if (playing === source) playing = null;
+        };
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function close() {
+      stop();
+      context?.close().catch(() => {});
+    }
+
+    return { unlock, play, stop, close };
+  }
+
+  return { restore, choose, create, clips: () => ReplayClips };
+})();
+
+function createReplaySession(win, saved, save, loadFailed = false) {
+  const audio = ReplayAudio.create(win);
+  const listeners = new Set();
+  let state = {
+    timer: ReplayClock.restore(saved?.timer ?? saved),
+    tasks: ReplayTasks.restore(saved?.tasks),
+    cue: ReplayAudio.restore(saved?.cue),
+  };
+  let failed = loadFailed;
+  let soundStatus = "";
+  let audioRequest = 0;
+  let saveVersion = 0;
+  let idSuffix = 0;
+  let disposed = false;
+
+  function notify(now = Date.now()) {
+    for (const view of listeners) view.render(state, now, failed, soundStatus);
+  }
+
+  function commit(next) {
+    if (next === state) return;
+    state = next;
+    const version = ++saveVersion;
+    const setFailed = value => {
+      if (version === saveVersion && failed !== value) {
+        failed = value;
+        notify();
+      }
+    };
+    try {
+      const result = save(next);
+      if (result?.then) result.then(() => setFailed(false), () => setFailed(true));
+      else setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  function canPlay() {
+    return !disposed && !state.timer.continuous && !state.timer.muted;
+  }
+
+  function unlock() {
+    if (canPlay()) audio.unlock();
+  }
+
+  async function play(preview) {
+    if (!canPlay()) return;
+    const request = ++audioRequest;
+    const clip = ReplayAudio.choose(state.cue, Math.random);
+    const played = await audio.play(clip, preview, canPlay);
+    if (!canPlay() || request !== audioRequest) return;
+    if (played) {
+      const cue = ReplayAudio.restore({ ...state.cue, last: clip.id });
+      if (cue.last !== state.cue.last) commit({ ...state, cue });
+      soundStatus = (preview ? "试听 · " : "刚播放 · ") + clip.label;
+      notify();
+    } else if (preview) {
+      soundStatus = "暂时无法试听，请检查音频设置。";
+      notify();
+    }
+  }
+
+  function tick(live = [...listeners].some(view => view.visible())) {
+    const now = Date.now();
+    const result = ReplayClock.advance(state.timer, now, Math.random, live);
+    if (result.state !== state.timer) commit({ ...state, timer: result.state });
+    if (result.cue) play(false);
+    notify(now);
+  }
+
+  function timer(action, settings) {
+    const now = Date.now();
+    const result = action === "reset" ? { state: state.timer, cue: false } : ReplayClock.advance(state.timer, now, Math.random, true);
+    const next = ReplayClock.act(result.state, action, now, Math.random, settings);
+    if (next !== state.timer) commit({ ...state, timer: next });
+    if (!canPlay()) audio.stop();
+    if (action === "toggle" || action === "mute" || action === "continuous") unlock();
+    if (result.cue && next.run?.pausedAt === null && next.run.microEnds !== null) play(false);
+    notify(now);
+  }
+
+  function select(selection) {
+    const cue = ReplayAudio.restore({ ...state.cue, selection });
+    if (cue.selection === state.cue.selection) return;
+    audioRequest++;
+    audio.stop();
+    soundStatus = "";
+    commit({ ...state, cue });
+    notify();
+  }
+
+  function tasks(action, payload) {
+    const now = Date.now();
+    const makeId = () => win.crypto?.randomUUID?.() ?? `${now}-${Math.random().toString(36).slice(2)}-${++idSuffix}`;
+    const next = ReplayTasks.change(state.tasks, action, payload, now, makeId);
+    if (next === state.tasks) {
+      notify(now);
+      return false;
+    }
+    commit({ ...state, tasks: next });
+    notify(now);
+    return true;
+  }
+
+  function subscribe(view) {
+    listeners.add(view);
+    notify();
+    return () => listeners.delete(view);
+  }
+
+  const onReturn = () => tick(false);
+  const interval = win.setInterval(tick, 200);
+  win.document.addEventListener("visibilitychange", onReturn);
+  win.addEventListener("pageshow", onReturn);
+  tick(false);
+
+  function dispose() {
+    disposed = true;
+    win.clearInterval(interval);
+    win.document.removeEventListener("visibilitychange", onReturn);
+    win.removeEventListener("pageshow", onReturn);
+    listeners.clear();
+    audio.close();
+  }
+
+  return { timer, tasks, select, preview: () => play(true), unlock, subscribe, dispose, getState: () => state };
+}
+
+function mountReplayTasks(root, session, clone) {
+  clone("tasks-template", root);
+  const doc = root.ownerDocument;
+  const find = selector => root.querySelector(selector);
+  const dates = find(".task-date");
+  const newTask = find(".new-task");
+  const newPlan = find(".new-plan");
+  const taskList = find(".task-list");
+  const planList = find(".plan-list");
+  const taskEmpty = find(".task-empty");
+  const planEmpty = find(".plan-empty");
+  const taskStatus = find(".task-status");
+  const edit = find(".work-edit");
+  const editor = edit.querySelector("form");
+  let selected = null;
+  let day;
+  let current;
+  let shown;
+  let shownDay;
+  let editing;
+  let editTrigger;
+
+  function el(tag, text, className) {
+    const node = doc.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function control(label, handler) {
+    const button = el("button", label);
+    button.type = "button";
+    button.addEventListener("click", handler);
+    return button;
+  }
+
+  function openEditor(row, plan, trigger) {
+    editing = { id: row.id, day, plan };
+    editTrigger = trigger;
+    const label = plan ? "编辑计划" : "编辑任务";
+    edit.setAttribute("aria-label", label);
+    editor.querySelector("h2").textContent = label;
+    editor.elements.namedItem("text").value = row.text;
+    editor.elements.namedItem("due").value = row.due ?? "";
+    editor.querySelector(".edit-due").hidden = !plan;
+    edit.showModal();
+  }
+
+  function renderRow(row, plan, rowDay, editable) {
+    const kind = plan ? "plan" : "task";
+    const item = el("li", null, "work-item");
+    item.dataset.id = row.id;
+    item.classList.toggle("is-done", row.done);
+    const label = el("label", null, "item-label");
+    const check = el("input");
+    check.type = "checkbox";
+    check.checked = row.done;
+    check.disabled = !editable;
+    const content = el("span", null, "item-content");
+    content.append(el("span", row.text, "item-title"));
+    if (row.due) {
+      const time = el("time", row.due, "item-due");
+      time.dateTime = row.due;
+      content.append(time);
+    }
+    label.append(check, content);
+    item.append(label);
+    check.addEventListener("change", () => {
+      if (session.tasks(`${kind}-toggle`, { id: row.id, day: rowDay })) {
+        const updated = [...(plan ? planList : taskList).children]
+          .find(child => child.dataset.id === row.id);
+        updated?.querySelector("input")?.focus();
+      }
+    });
+    if (editable) {
+      const actions = el("div", null, "task-actions");
+      actions.append(control("编辑", event => openEditor(row, plan, event.currentTarget)));
+      if (plan) {
+        actions.append(control("加到今日", () => {
+          selected = null;
+          if (session.tasks("task-from-plan", { id: row.id })) taskStatus.textContent = "已添加到今日任务";
+        }));
+      } else {
+        actions.append(control("删除", () => {
+          if (session.tasks("task-delete", { id: row.id, day: rowDay })) newTask.elements.namedItem("text").focus();
+        }));
+      }
+      item.append(actions);
+    }
+    return item;
+  }
+
+  function render(tasks, now) {
+    const days = ReplayTasks.recent(now);
+    const today = days[0];
+    if (today !== day) {
+      day = today;
+      const options = days.map((date, index) => {
+        const option = el("option", index === 0 ? `今天 · ${date.slice(5)}` : date);
+        option.value = date;
+        return option;
+      });
+      dates.replaceChildren(...options);
+      dates.value = days.includes(selected) ? selected : today;
+      if (dates.value === today) selected = null;
+      if (edit.open && !editing?.plan && editing?.day !== today) edit.close();
+    }
+    current = tasks;
+    const viewing = selected ?? today;
+    if (tasks === shown && viewing === shownDay) return;
+    const previous = shown;
+    shown = tasks;
+    shownDay = viewing;
+    dates.value = viewing;
+    const isToday = viewing === today;
+    const tasksForDay = tasks.days[viewing] ?? [];
+    newTask.hidden = !isToday;
+    taskList.replaceChildren(...tasksForDay.map(row => renderRow(row, false, viewing, isToday)));
+    taskEmpty.hidden = tasksForDay.length > 0;
+    taskEmpty.textContent = isToday ? "今天还没有任务。" : "这天没有任务。";
+    if (tasks.plans !== previous?.plans) {
+      planList.replaceChildren(...tasks.plans.map(row => renderRow(row, true, null, true)));
+      planEmpty.hidden = tasks.plans.length > 0;
+    }
+  }
+
+  dates.addEventListener("change", () => {
+    selected = dates.value === day ? null : dates.value;
+    render(current, Date.now());
+  });
+  for (const [form, kind] of [[newTask, "task"], [newPlan, "plan"]]) {
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const text = form.elements.namedItem("text");
+      const due = form.elements.namedItem("due");
+      if (session.tasks(`${kind}-add`, { text: text.value, due: due?.value })) {
+        form.reset();
+        text.focus();
+      }
+    });
+  }
+  editor.querySelector(".cancel").addEventListener("click", () => edit.close());
+  edit.addEventListener("close", () => {
+    editTrigger?.focus();
+    editTrigger = null;
+    editing = null;
+  });
+  editor.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!editing) return;
+    const updated = session.tasks(editing.plan ? "plan-edit" : "task-edit", {
+      ...editing, text: editor.elements.namedItem("text").value, due: editor.elements.namedItem("due").value,
+    });
+    if (updated) {
+      const list = editing.plan ? planList : taskList;
+      editTrigger = [...list.children].find(child => child.dataset.id === editing.id)?.querySelector(".task-actions button");
+      edit.close();
+    }
+  });
+
+  return render;
+}
+
+function mountReplayView(root, session, { web = false, styles = "" } = {}) {
+  const doc = root.ownerDocument;
+  const win = doc.defaultView;
+  const views = new Set();
+  const labels = { idle: "准备专注", focus: "学习段", micro: "微休", waiting: "可以开始长休", long: "长休", done: "本轮完成" };
+  const templates = doc.createElement("template");
+  templates.innerHTML = ReplayTemplates;
+  root.classList.add("replay-surface");
+  let inline;
+  let pip;
+  let opening = false;
+  let disposed = false;
+  let lastFrame;
+
+  function clone(id, target) {
+    const template = templates.content.querySelector(`#${id}`);
+    target.append(target.ownerDocument.importNode(template.content, true));
+  }
+
+  function text(node, value) {
+    if (node.textContent !== value) node.textContent = value;
+  }
+
+  function muteLabel(button, muted) {
+    button.setAttribute("aria-pressed", String(muted));
+    text(button, muted ? "已静音" : "静音");
+  }
+
+  function mountClock(target, compact = false) {
+    clone("clock-template", target);
+    clone("settings-template", target);
+    const find = selector => target.querySelector(selector);
+    const view = {
+      compact, card: find(".clock-card"), label: find(".phase"), digits: find(".timer span"),
+      progress: find(".progress"), toggle: find(".toggle"), mode: find(".switch"),
+      pending: find(".pending"), accept: find(".accept"), skipActive: find(".skip-active"),
+      summary: find(".summary"), storage: find(".storage-note"), float: find(".float-button"), sound: find(".float-sound"),
+    };
+    views.add(view);
+    view.float.hidden = compact || !web;
+    if (web && !compact) view.float.addEventListener("click", toggleFloat);
+    view.sound?.addEventListener("click", () => session.timer("mute"));
+    for (const action of ["toggle", "reset", "skip-active", "accept", "skip-pending"]) {
+      find(`.${action}`).addEventListener("click", () => session.timer(action));
+    }
+    view.mode.addEventListener("click", () => session.timer("continuous"));
+
+    const timerButton = find(".timer");
+    const dialog = find("dialog");
+    const form = dialog.querySelector("form");
+    const error = dialog.querySelector(".error");
+    const fields = Object.entries(ReplayClock.fields);
+    for (const [name, field] of fields) {
+      const input = form.elements.namedItem(name);
+      input.min = field.min;
+      input.max = field.max;
+      input.step = field.step;
+    }
+    timerButton.addEventListener("click", () => {
+      const settings = session.getState().timer.settings;
+      for (const [name] of fields) form.elements.namedItem(name).value = settings[name];
+      error.hidden = true;
+      dialog.showModal();
+    });
+    dialog.addEventListener("close", () => timerButton.focus());
+    find(".cancel").addEventListener("click", () => dialog.close());
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const settings = Object.fromEntries(fields.map(([name]) => [name, form.elements.namedItem(name).valueAsNumber]));
+      const validation = ReplayClock.validate(settings);
+      if (validation) {
+        error.hidden = false;
+        text(error, validation.message);
+        form.elements.namedItem(validation.name).focus();
+        return;
+      }
+      session.timer("save", settings);
+      dialog.close();
+    });
+    target.addEventListener("pointerdown", session.unlock, { passive: true });
+    target.addEventListener("keydown", session.unlock);
+    return view;
+  }
+
+  function mountSound(card) {
+    clone("sound-template", card);
+    card.insertBefore(card.querySelector(".sound-panel"), card.querySelector(".pending"));
+    const select = card.querySelector(".cue-select");
+    const preview = card.querySelector(".preview-cue");
+    const mute = card.querySelector(".mute-cue");
+    const status = card.querySelector(".cue-status");
+    for (const { id, label } of [{ id: "random", label: "随机（20 种）" }, { id: "original", label: "原版短音" }, ...ReplayAudio.clips()]) {
+      const option = doc.createElement("option");
+      option.value = id;
+      option.textContent = label;
+      select.append(option);
+    }
+    select.addEventListener("change", () => session.select(select.value));
+    preview.addEventListener("click", session.preview);
+    mute.addEventListener("click", () => session.timer("mute"));
+    return (state, message) => {
+      const { muted, continuous } = state.timer;
+      if (select.value !== state.cue.selection) select.value = state.cue.selection;
+      muteLabel(mute, muted);
+      preview.disabled = muted || continuous;
+      const label = continuous ? "连续模式已静音" : muted ? "" : message;
+      status.hidden = !label;
+      text(status, label);
+    };
+  }
+
+  function render(state, now, failed, soundStatus) {
+    lastFrame = [state, now, failed, soundStatus];
+    const timer = state.timer;
+    const clock = ReplayClock.display(timer, now);
+    const seconds = Math.ceil(clock.ms / 1000);
+    const digits = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+    const settings = timer.run && clock.phase !== "done" ? timer.run.settings : timer.settings;
+    const toggleLabel = {
+      idle: "开始专注", waiting: "开始长休", done: "开始下一轮",
+    }[clock.phase] ?? (clock.paused ? "继续" : "暂停");
+    const floating = Boolean(pip || (inline && !inline.hidden));
+    for (const view of views) {
+      view.card.dataset.phase = clock.phase;
+      text(view.label, labels[clock.phase] + (clock.paused ? " · 已暂停" : ""));
+      text(view.digits, digits);
+      view.progress.value = clock.progress;
+      text(view.toggle, toggleLabel);
+      view.mode.setAttribute("aria-checked", String(timer.continuous));
+      view.pending.hidden = !timer.run?.pending;
+      view.accept.disabled = clock.paused;
+      view.skipActive.hidden = clock.phase !== "micro";
+      if (!view.compact) {
+        text(view.summary, `学习 ${settings.focus} 分钟（含微休） · 微休 ${settings.micro} 秒 · 随机间隔 ${settings.min}–${settings.max} 分钟 · 长休 ${settings.long} 分钟`);
+        text(view.float, opening ? "正在打开…" : floating ? "收起悬浮" : "悬浮");
+        view.float.setAttribute("aria-expanded", String(floating));
+        view.float.disabled = opening;
+      }
+      if (view.sound) muteLabel(view.sound, timer.muted);
+      view.storage.hidden = !failed;
+    }
+    if (web) doc.title = clock.phase === "idle" ? "重放专注钟" : `${digits} · ${labels[clock.phase]} · 重放专注钟`;
+    renderSound(state, soundStatus);
+    renderTasks(state.tasks, now);
+  }
+
+  function repaint() {
+    if (!disposed && lastFrame) render(...lastFrame);
+  }
+
+  function mountFloat(target, label, close) {
+    clone("float-header-template", target);
+    text(target.querySelector(".float-label"), label);
+    target.querySelector(".collapse").addEventListener("click", close);
+    return mountClock(target, true);
+  }
+
+  function hideInline() {
+    inline.querySelector("dialog[open]")?.close();
+    inline.hidden = true;
+    repaint();
+    root.querySelector(".float-button").focus();
+  }
+
+  function showInline() {
+    if (!inline) {
+      inline = doc.createElement("aside");
+      inline.className = "replay-surface float compact";
+      inline.id = "inline-view";
+      inline.setAttribute("aria-label", "页内浮窗");
+      mountFloat(inline, "页内浮窗", hideInline);
+      const note = doc.createElement("p");
+      note.className = "details";
+      note.textContent = "跨窗口置顶可用支持该功能的桌面浏览器。";
+      if (win.location.protocol === "file:") {
+        const preview = doc.createElement("a");
+        preview.href = "http://127.0.0.1:8765/";
+        preview.textContent = " 本地预览";
+        note.append(preview);
+      }
+      inline.append(note);
+      doc.body.append(inline);
+    }
+    inline.hidden = false;
+    inline.querySelector(".collapse").focus();
+  }
+
+  async function toggleFloat() {
+    if (opening) return;
+    if (pip) {
+      pip.close();
+      return;
+    }
+    if (inline && !inline.hidden) {
+      hideInline();
+      return;
+    }
+    session.unlock();
+    const mobile = win.navigator.userAgentData?.mobile || /Android|iPhone|iPad/.test(win.navigator.userAgent);
+    if (!win.documentPictureInPicture || mobile) {
+      showInline();
+      repaint();
+      return;
+    }
+    opening = true;
+    let floatingWindow;
+    try {
+      const request = win.documentPictureInPicture.requestWindow({ width: 380, height: 410 });
+      repaint();
+      floatingWindow = await request;
+      if (disposed) {
+        floatingWindow.close();
+        return;
+      }
+      const target = floatingWindow.document;
+      target.title = "重放专注钟";
+      target.documentElement.lang = "zh-CN";
+      const theme = target.createElement("style");
+      theme.textContent = styles;
+      target.head.append(theme);
+      target.body.className = "replay-page replay-surface pip compact";
+      const view = mountFloat(target.body, "系统置顶浮窗", () => floatingWindow.close());
+      pip = floatingWindow;
+      floatingWindow.addEventListener("pagehide", () => {
+        views.delete(view);
+        pip = null;
+        repaint();
+      }, { once: true });
+    } catch {
+      floatingWindow?.close();
+      if (!disposed) showInline();
+    } finally {
+      opening = false;
+      repaint();
+    }
+  }
+
+  const main = mountClock(root);
+  const renderSound = mountSound(main.card);
+  const renderTasks = mountReplayTasks(root, session, clone);
+  const unsubscribe = session.subscribe({
+    render,
+    visible: () => (root.isConnected && doc.visibilityState === "visible")
+      || (pip && !pip.closed && pip.document.visibilityState === "visible"),
+  });
+
+  return () => {
+    disposed = true;
+    unsubscribe();
+    pip?.close();
+    inline?.remove();
+    root.removeEventListener("pointerdown", session.unlock);
+    root.removeEventListener("keydown", session.unlock);
+    root.replaceChildren();
+  };
+}
+
+(() => {
+  const storageKey = "replay-focus-clock.v2";
+  const legacyKey = "replay-focus-clock.v1";
+  let saved;
+  let failed = false;
+  try {
+    saved = JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem(legacyKey));
+  } catch {
+    failed = true;
+  }
+  const session = createReplaySession(window, saved, state => localStorage.setItem(storageKey, JSON.stringify(state)), failed);
+  mountReplayView(document.querySelector("#main-view"), session, { web: true, styles: document.querySelector("#theme").textContent });
+})();
+  </script>
+</body>
+</html>

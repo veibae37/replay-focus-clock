@@ -1,0 +1,107 @@
+<template id="clock-template">
+  <section class="clock-card" aria-label="专注计时器">
+    <div class="card-header">
+      <span class="phase" role="status"></span>
+      <button class="float-button" type="button" aria-expanded="false">悬浮</button>
+    </div>
+    <div class="timer-area">
+      <button class="timer" type="button" aria-label="编辑计时设置" aria-haspopup="dialog"><span role="timer"></span></button>
+      <p class="edit-hint">点击倒计时调整设置</p>
+    </div>
+    <progress class="progress" max="1" value="0" aria-label="当前阶段进度"></progress>
+    <div class="actions">
+      <button class="primary toggle" type="button">开始专注</button>
+      <button class="reset" type="button">重置</button>
+      <button class="skip-active" type="button" hidden>跳过微休</button>
+    </div>
+    <div class="pending" hidden>
+      <span role="status">可以微休了</span>
+      <button class="accept" type="button">开始微休</button>
+      <button class="skip-pending" type="button">跳过</button>
+    </div>
+  </section>
+  <section class="mode-row" aria-label="计时模式">
+    <div>
+      <strong>连续模式</strong>
+      <p>随机提醒只做标记，微休和长休由你确认开始。</p>
+    </div>
+    <button class="switch" type="button" role="switch" aria-label="连续模式" aria-checked="false"></button>
+  </section>
+  <p class="details summary"></p>
+  <p class="details storage-note" role="status" hidden>暂时未能保存数据。</p>
+</template>
+<template id="sound-template">
+  <section class="sound-panel" aria-label="提示音">
+    <div class="sound-row">
+      <label>提示音 <select class="cue-select"></select></label>
+      <button class="preview-cue" type="button">试听</button>
+      <button class="mute-cue" type="button" aria-label="静音" aria-pressed="false">静音</button>
+    </div>
+    <p class="cue-status" role="status" hidden></p>
+  </section>
+</template>
+<template id="float-header-template">
+  <div class="float-header">
+    <strong class="float-label"></strong>
+    <div class="float-tools">
+      <button class="float-sound" type="button" aria-label="静音" aria-pressed="false"></button>
+      <button class="collapse" type="button">收起</button>
+    </div>
+  </div>
+</template>
+<template id="settings-template">
+  <dialog aria-label="计时设置">
+    <form novalidate>
+      <h2>计时设置</h2>
+      <p class="dialog-note">学习段包含微休，最后 10 分钟保留给专注。短学习段会缩短保护时间。计时中保存的设置从下一轮生效。</p>
+      <div class="form-grid">
+        <label>学习段（分钟）<input type="number" name="focus" required autofocus></label>
+        <label>长休（分钟）<input type="number" name="long" required></label>
+        <label>随机间隔下界（分钟）<input type="number" name="min" required></label>
+        <label>随机间隔上界（分钟）<input type="number" name="max" required></label>
+        <label>微休（秒）<input type="number" name="micro" required></label>
+      </div>
+      <p class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="cancel" type="button">取消</button>
+        <button class="primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+</template>
+<template id="tasks-template">
+  <section class="work-card" aria-label="今日任务">
+    <div class="work-head">
+      <h2>今日任务</h2>
+      <select class="task-date" aria-label="查看近 7 天"></select>
+    </div>
+    <form class="new-task work-form">
+      <input type="text" name="text" aria-label="新任务" placeholder="写下要做的事" maxlength="180" required>
+      <button class="primary" type="submit">添加任务</button>
+    </form>
+    <ul class="task-list work-list"></ul>
+    <p class="task-empty work-empty">今天还没有任务。</p>
+    <p class="task-status sr-only" role="status"></p>
+  </section>
+  <section class="work-card" aria-label="长期计划">
+    <div class="work-head"><h2>长期计划</h2></div>
+    <form class="new-plan work-form">
+      <input type="text" name="text" aria-label="新计划" placeholder="写下长期计划" maxlength="180" required>
+      <label class="due-label">目标日期（可选） <input type="date" name="due"></label>
+      <button class="primary" type="submit">添加计划</button>
+    </form>
+    <ul class="plan-list work-list"></ul>
+    <p class="plan-empty work-empty">还没有长期计划。</p>
+  </section>
+  <dialog class="work-edit" aria-label="编辑">
+    <form class="work-edit-form">
+      <h2></h2>
+      <label>内容 <input type="text" name="text" maxlength="180" required autofocus></label>
+      <label class="edit-due">目标日期（可选） <input type="date" name="due"></label>
+      <div class="dialog-actions">
+        <button class="cancel" type="button">取消</button>
+        <button class="primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+</template>

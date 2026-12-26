@@ -1,0 +1,10 @@
+{
+  "id": "replay-focus-clock",
+  "name": "重放专注钟",
+  "version": "0.2.0",
+  "minAppVersion": "1.5.0",
+  "description": "前台专注计时、随机微休、今日任务和长期计划。",
+  "author": "veibae37",
+  "authorUrl": "https://github.com/veibae37",
+  "isDesktopOnly": false
+}
